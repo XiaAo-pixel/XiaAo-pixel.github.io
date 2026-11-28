@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-webfont="off">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -91,8 +91,13 @@
       <button class="stage-btn" id="reloadBtn" type="button">重载画面</button>
       <span class="stage-hint">拖动环绕 · 滚轮缩放 · 点击灯塔与小屋 · 右上角调节氛围</span>
     </div>
-    <div class="stage-frame" id="stageFrame">
-      <iframe id="sceneFrame" src="works/cloud-lighthouse/index.html" title="云上灯塔：在云端，慢一点 交互场景" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe>
+    <div class="stage-frame" id="stageFrame" data-scene-src="works/cloud-lighthouse/index.html">
+      <img class="stage-poster" src="works/cloud-lighthouse/cover.png" alt="云上灯塔的白色灯塔、彩色小屋与云海浮岛" decoding="async">
+      <div class="stage-cover">
+        <button class="stage-play" type="button"><span class="play-icon" aria-hidden="true">▶</span><span class="play-label">开始体验</span></button>
+        <p class="stage-cover-note">点击后再加载 3D 场景</p>
+      </div>
+      <iframe id="sceneFrame" title="云上灯塔：在云端，慢一点 交互场景" allow="autoplay; fullscreen" allowfullscreen></iframe>
     </div>
     <section class="piece-notes">
       <h2>一座可以停留的小岛</h2>
@@ -114,19 +119,7 @@
   </main>
 
 </div>
-<script>
-  (function () {
-    var frame = document.getElementById('stageFrame');
-    var iframe = document.getElementById('sceneFrame');
-    document.getElementById('fsBtn').addEventListener('click', function () {
-      if (frame.requestFullscreen) { frame.requestFullscreen().catch(function () { window.open(iframe.src, '_blank'); }); }
-      else { window.open(iframe.src, '_blank'); }
-    });
-    document.getElementById('reloadBtn').addEventListener('click', function () {
-      iframe.src = iframe.src;
-    });
-  })();
-</script>
+<script src="assets/scene-stage.js"></script>
 <script src="assets/page-motion.js"></script>
 <script src="assets/visit-stats.js" defer></script>
 </body>

@@ -5,3 +5,12 @@
 @media(max-width:1050px){.masthead{left:5%;top:5%}h1{font-size:35px;letter-spacing:4px}.weather-panel{right:3%;width:215px;padding:19px}.bottom-bar{left:5%;right:3%;bottom:4%}.view-hint{display:none}.station-info{width:auto}.camera-button{padding:12px 15px}.scene-caption{bottom:16%;left:5%}.poem{font-size:12px}.subtitle{margin-bottom:23px}}
 @media(max-width:680px){.masthead{top:4%;left:6%}.eyebrow{font-size:8px;letter-spacing:2px}.brand-mark{font-size:22px}h1{font-size:29px;margin-top:15px;letter-spacing:4px}.subtitle{font-size:8px;letter-spacing:3px;margin-top:2px}.poem{display:none}.top-actions{top:4%;right:5%;gap:7px}.icon-button{height:34px;width:34px}.icon-button svg{width:17px}.weather-panel{top:auto;bottom:118px;right:5%;transform:none;width:196px;padding:16px}.panel-heading{font-size:12px;margin-bottom:18px}.control-row{font-size:12px;margin:16px 0 13px}.panel-divider{margin:18px 0 15px}.train-button{font-size:12px;height:38px}.train-note{font-size:9px}.bottom-bar{bottom:25px;left:5%;right:5%;display:block}.station-info{display:none}.camera-switcher{justify-content:center;max-width:430px;margin:auto}.camera-button{padding:12px 10px;flex:1;font-size:12px;gap:7px}.camera-button svg{width:15px}.scene-caption{left:6%;bottom:100px;font-size:9px;letter-spacing:1px}.range-caption{font-size:9px}.weather-panel.collapsed{bottom:120px}.weather-panel.collapsed .panel-heading{font-size:12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* 实时温度：点击后才请求位置，不点不发请求 */
+.sync-weather{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:38px;border:1px solid #d6b18052;border-radius:5px;background:#cc9e5b12;color:#e7c391;font-size:12px;letter-spacing:1px;transition:all .2s}
+.sync-weather:hover{background:#cc9e5b2b;border-color:#d6b180a0}
+.sync-weather:disabled{opacity:.6;cursor:wait}
+.sync-weather svg{width:16px;height:16px;color:var(--amber)}
+.sync-note{font-size:10px;letter-spacing:.4px;color:#90a1ab;text-align:center;margin:10px -6px 0;line-height:1.7}
+@media(max-width:680px){.weather-panel{max-height:calc(100vh - 140px);overflow-y:auto}.sync-weather{font-size:11px;min-height:34px}.sync-note{font-size:9px}}
+.local-now{font-size:11px;letter-spacing:.8px;color:#b7c4c9;text-align:center;margin:0 0 12px;font-variant-numeric:tabular-nums}

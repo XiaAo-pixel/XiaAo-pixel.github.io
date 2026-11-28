@@ -9,6 +9,15 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const $ = (s) => document.querySelector(s);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* 时间与夜色的本地化：0 为正午，1 为午夜；映射到场景的夜色滑块。
+   21:40 左右约 0.70，18:00 约 0.45，正午约 0.15。 */
+const pad2 = (n) => String(n).padStart(2, '0');
+const localNight = (date = new Date()) => {
+  const h = date.getHours() + date.getMinutes() / 60;
+  const factor = .5 - .5 * Math.cos((h - 12) / 24 * Math.PI * 2);
+  return .15 + .60 * factor;
+};
+const nightLabel = (v) => v < .3 ? '薄暮微蓝' : v < .7 ? '蓝调夜色' : '静谧深夜';
 let seed = 8471;
 const random = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 const range = (a,b) => a + random() * (b-a);
@@ -137,7 +146,7 @@ function signTexture(text,sub){return canvasTexture(768,256,(c,w,h)=>{c.fillStyl
 const sign=signTexture('松 隐 站','S O N G Y I N   S T A T I O N');
 box(2.7,.76,.12,darkWood,-.7,3.56,.44);mesh(new THREE.PlaneGeometry(2.65,.75),mat('#ffffff',.8,{map:sign,emissive:'#d6b974',emissiveMap:sign,emissiveIntensity:.25}),-.7,3.56,.51);
 
-// Station clock, actual hands: time in this small world starts at 21:40.
+// Station clock, actual hands: follow the visitor's local time.
 const clockFace=canvasTexture(256,256,(c,w,h)=>{c.fillStyle='#e8dfc4';c.beginPath();c.arc(128,128,121,0,Math.PI*2);c.fill();c.strokeStyle='#344144';for(let i=0;i<60;i++){const a=i*Math.PI/30;c.lineWidth=i%5?2:5;c.beginPath();c.moveTo(128+Math.sin(a)*(i%5?111:102),128-Math.cos(a)*(i%5?111:102));c.lineTo(128+Math.sin(a)*116,128-Math.cos(a)*116);c.stroke();}c.fillStyle='#344144';c.font='bold 25px serif';c.textAlign='center';c.textBaseline='middle';for(const [n,x,y]of[['12',128,40],['3',216,129],['6',128,216],['9',40,129]])c.fillText(n,x,y);});
 const clockGroup=new THREE.Group();clockGroup.position.set(4.65,3.54,.74);scene.add(clockGroup);
 cylinder(.065,.065,3.55,iron,4.65,2.43,.72);box(.85,.075,.09,iron,4.29,3.98,.72);
@@ -145,7 +154,8 @@ const rim=cylinder(.44,.44,.16,iron,0,0,0,clockGroup,40);rim.rotation.x=Math.PI/
 mesh(new THREE.CircleGeometry(.385,48),mat('#fff6dc',.8,{map:clockFace,emissive:'#d3b879',emissiveIntensity:.25}),0,0,.087,clockGroup);
 const hourHand=new THREE.Group(),minuteHand=new THREE.Group();clockGroup.add(hourHand,minuteHand);
 box(.038,.21,.018,iron,0,.085,.105,hourHand);box(.022,.29,.018,iron,0,.125,.115,minuteHand);sphere(0,0,.13,.042,.042,.02,brass,clockGroup);
-hourHand.rotation.z=-(9+40/60)*Math.PI/6;minuteHand.rotation.z=-40*Math.PI/30;
+const startMinutes=(()=>{const d=new Date();return d.getHours()*60+d.getMinutes();})();
+hourHand.rotation.z=-(startMinutes/60%12)*Math.PI/6;minuteHand.rotation.z=-(startMinutes%60)*Math.PI/30;
 
 // Slatted benches, an abandoned scarf, and a tiny travel case.
 function bench(x,z,rotation=0){const g=new THREE.Group();g.position.set(x,.7,z);g.rotation.y=rotation;scene.add(g);
@@ -224,7 +234,7 @@ const snowMax=5800, snowPositions=new Float32Array(snowMax*3),snowSpeed=new Floa
 for(let i=0;i<snowMax;i++){snowPositions[i*3]=range(-43,43);snowPositions[i*3+1]=range(0,32);snowPositions[i*3+2]=range(-29,35);snowSpeed[i]=range(.45,1.1);}
 const snowGeometry=new THREE.BufferGeometry();snowGeometry.setAttribute('position',new THREE.BufferAttribute(snowPositions,3));
 const snowPoints=new THREE.Points(snowGeometry,new THREE.PointsMaterial({map:flakeTexture,color:'#e0edf6',size:.095,transparent:true,opacity:.78,depthWrite:false,sizeAttenuation:true}));snowPoints.frustumCulled=false;scene.add(snowPoints);
-let snowIntensity=.38,wind=.18,night=.45;
+let snowIntensity=.38,wind=.18,night=localNight(),nightAuto=true;
 snowGeometry.setDrawRange(0,Math.floor(snowMax*snowIntensity));
 const smokeTexture=canvasTexture(128,128,(c,w,h)=>{const g=c.createRadialGradient(64,64,2,64,64,64);g.addColorStop(0,'rgba(220,229,235,.6)');g.addColorStop(.35,'rgba(220,229,235,.32)');g.addColorStop(1,'rgba(220,229,235,0)');c.fillStyle=g;c.fillRect(0,0,w,h);});
 const smoke=[];for(let i=0;i<24;i++){const puff=new THREE.Sprite(new THREE.SpriteMaterial({map:smokeTexture,color:'#bdcbd2',transparent:true,opacity:0,depthWrite:false}));puff.userData.life=i/24;scene.add(puff);smoke.push(puff);}
@@ -243,10 +253,124 @@ function updateRange(input){const p=(+input.value-input.min)/(input.max-input.mi
 function updateNight(){const c=new THREE.Color('#455e72').lerp(new THREE.Color('#101b2a'),night);scene.background.copy(c);scene.fog.color.copy(c);hemi.intensity=1.10-night*.78;moonLight.intensity=1.45-night*1.05;renderer.toneMappingExposure=1.07-night*.30;stars.material.opacity=.18+night*.55;}
 $('#snow').addEventListener('input',e=>{snowIntensity=e.target.value/100;snowGeometry.setDrawRange(0,Math.floor(snowMax*snowIntensity));$('#snow-value').textContent=snowIntensity===0?'雪暂歇':snowIntensity<.45?'轻雪':snowIntensity<.75?'纷纷扬扬':'漫天飞雪';$('#weather-word').textContent=snowIntensity===0?'无雪':snowIntensity<.45?'小雪':snowIntensity<.75?'中雪':'大雪';updateRange(e.target);});
 $('#wind').addEventListener('input',e=>{wind=e.target.value/100;$('#wind-value').textContent=Math.abs(wind)<.08?'无风':`${Math.abs(wind)<.45?'微风':'晚风'}向${wind<0?'西':'东'}`;updateRange(e.target);});
-$('#night').addEventListener('input',e=>{night=e.target.value/100;updateNight();$('#night-value').textContent=night<.3?'薄暮微蓝':night<.7?'蓝调夜色':'静谧深夜';updateRange(e.target);});
+$('#night').addEventListener('input',e=>{nightAuto=false;night=e.target.value/100;updateNight();$('#night-value').textContent=nightLabel(night);updateRange(e.target);});
+$('#night').value=Math.round(night*100);
+$('#night-value').textContent=nightLabel(night);
 document.querySelectorAll('input[type=range]').forEach(updateRange);updateNight();
+/* 每分钟把夜色往本地时间推一次；用户一旦拖动夜色滑块就交给用户。 */
+function syncNightToClock(date){
+ if(!nightAuto)return;
+ const target=localNight(date);
+ if(Math.abs(target-night)<.005)return;
+ night=target;
+ $('#night').value=Math.round(night*100);
+ $('#night-value').textContent=nightLabel(night);
+ updateRange($('#night'));
+ updateNight();
+}
 $('#panel-toggle').addEventListener('click',()=>{const collapsed=$('.weather-panel').classList.toggle('collapsed');$('#panel-toggle').setAttribute('aria-expanded',String(!collapsed));});
 if(innerWidth<680){$('.weather-panel').classList.add('collapsed');$('#panel-toggle').setAttribute('aria-expanded','false');}
+/* 实时温度：只在用户点击后请求位置；wttr.in 免费、无 key、CORS 开放。
+   30 分钟缓存；拒绝定位或失败时保留场景设定的 -6°C。 */
+const WEATHER_CACHE_KEY='xiaao-station-weather';
+let weatherBusy=false,lastTempText='';
+function formatTemp(value){
+ const n=Number(value);
+ if(!isFinite(n))return null;
+ const r=Math.round(n);
+ return (r<0?'\u2212':'')+Math.abs(r)+'°C';
+}
+function applyTemperature(value,meta){
+ const text=formatTemp(value);
+ if(!text)return null;
+ lastTempText=text;
+ const temp=$('#local-temp');
+ if(temp){
+  temp.textContent=text;
+  temp.title=meta&&meta.cached?'30 分钟内读取的实时温度':'实时温度 · 数据来自 wttr.in';
+ }
+ updateNowLine();
+ const word=$('#weather-word');
+ if(word){
+  word.textContent='此刻';
+  word.title='降雪强度仍是场景设定；温度来自此地实时数据';
+ }
+ return text;
+}
+function readWeatherCache(){
+ try{
+  const raw=sessionStorage.getItem(WEATHER_CACHE_KEY);
+  if(!raw)return null;
+  const data=JSON.parse(raw);
+  if(!data||!isFinite(Number(data.temp))||!isFinite(Number(data.ts)))return null;
+  if(Date.now()-Number(data.ts)>30*60*1000)return null;
+  return {temp:Number(data.temp)};
+ }catch(e){return null;}
+}
+function writeWeatherCache(value){
+ try{sessionStorage.setItem(WEATHER_CACHE_KEY,JSON.stringify({temp:value,ts:Date.now()}));}catch(e){}
+}
+function updateNowLine(){
+ const el=$('#local-now');
+ if(!el)return;
+ el.textContent=`此刻 ${$('#local-time').textContent} · ${$('#local-temp').textContent}`;
+}
+function setSyncNote(text){const el=$('#sync-note');if(el)el.textContent=text;}
+function setSyncBusy(busy,label){
+ const btn=$('#sync-weather');
+ if(!btn)return;
+ btn.disabled=busy;
+ const span=$('#sync-weather-label');
+ if(span&&label)span.textContent=label;
+}
+async function syncWeather(){
+ if(weatherBusy)return;
+ weatherBusy=true;
+ setSyncBusy(true,'定位中…');
+ setSyncNote('正在请求位置；只用于读取此刻天气。');
+ try{
+  if(!navigator.geolocation)throw {code:2};
+  const pos=await new Promise((resolve,reject)=>{
+   navigator.geolocation.getCurrentPosition(resolve,reject,{timeout:8000,maximumAge:30*60*1000,enableHighAccuracy:false});
+  });
+  setSyncBusy(true,'读取中…');
+  setSyncNote('正在向 wttr.in 读取此地天气…');
+  const lat=pos.coords.latitude.toFixed(2),lon=pos.coords.longitude.toFixed(2);
+  const controller=typeof AbortController==='function'?new AbortController():null;
+  const timer=controller?setTimeout(()=>controller.abort(),10000):0;
+  let res;
+  try{
+   res=await fetch(`https://wttr.in/${lat},${lon}?format=j1&lang=zh`,controller?{cache:'no-store',signal:controller.signal}:{cache:'no-store'});
+  }finally{
+   clearTimeout(timer);
+  }
+  if(!res.ok)throw new Error('HTTP '+res.status);
+  const data=await res.json();
+  const current=data.current_condition&&data.current_condition[0];
+  const temp=current?parseFloat(current.temp_C):NaN;
+  if(!isFinite(temp))throw new Error('bad-weather');
+  const text=applyTemperature(temp,{});
+  writeWeatherCache(temp);
+  setSyncNote('已显示此地实时温度；30 分钟内再次打开会直接使用。');
+  setSyncBusy(false,(text||'更新')+' · 更新');
+ }catch(err){
+  const denied=err&&err.code===1;
+  setSyncNote(denied?'没有获得定位权限，保留现有温度。':'暂时读不到此地天气，保留现有温度。');
+  setSyncBusy(false,lastTempText?lastTempText+' · 重试':'重试读取');
+ }finally{
+  weatherBusy=false;
+ }
+}
+const cachedWeather=readWeatherCache();
+if(cachedWeather){
+ const cachedText=applyTemperature(cachedWeather.temp,{cached:true});
+ setSyncNote('显示 30 分钟内读取过的此地温度；可重新读取。');
+ setSyncBusy(false,cachedText?cachedText+' · 更新':'更新此地温度');
+}else{
+ setSyncNote('点击后请求位置，仅用于读取此刻温度；不读取时保持场景设定。');
+}
+const syncWeatherBtn=$('#sync-weather');
+if(syncWeatherBtn)syncWeatherBtn.addEventListener('click',syncWeather);
 function immersive(){document.body.classList.toggle('immersive');$('#immersive').setAttribute('aria-pressed',String(document.body.classList.contains('immersive')));}
 $('#immersive').addEventListener('click',immersive);$('#exit-immersive').addEventListener('click',immersive);
 document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;if(e.key.toLowerCase()==='h')immersive();if(e.key==='Escape')document.body.classList.remove('immersive');if(['1','2','3'].includes(e.key))setView(['overview','bench','window'][+e.key-1]);});
@@ -272,7 +396,7 @@ $('#sound').addEventListener('click',async()=>{
  await audioContext.resume();audioEnabled=!audioEnabled;audioGain.gain.setTargetAtTime(audioEnabled?.15:0,audioContext.currentTime,.6);$('#sound').classList.toggle('sound-on',audioEnabled);$('#sound').setAttribute('aria-pressed',String(audioEnabled));$('#sound').setAttribute('aria-label',audioEnabled?'关闭环境声音':'开启环境声音');}catch{$('#sound').title='当前浏览器无法播放环境声音';}
 });
 
-let elapsed=0,lastTime=performance.now(),frames=0,qualityMeasured=false;
+let elapsed=0,lastTime=performance.now(),frames=0,qualityMeasured=false,lastClockMinute=-1;
 // Merge only fixed scenery; train, clock hands, particles, and instancing stay live.
 // This removes hundreds of draw calls without changing the visible model.
 scene.updateMatrixWorld(true);
@@ -289,7 +413,14 @@ function animate(now){requestAnimationFrame(animate);const dt=Math.max(0,Math.mi
  snowGeometry.attributes.position.needsUpdate=true;
  smoke.forEach((s,i)=>{const life=(elapsed*.055+i/24)%1;s.position.set(1.7+life*wind*7+Math.sin(life*9+i)*life*.5,6.98+life*7,-2.9+Math.sin(life*5+i)*life*.6);const size=.55+life*2.5;s.scale.set(size,size*1.15,1);s.material.opacity=Math.sin(life*Math.PI)*.21;s.material.rotation=life*.8+i;});
  updateTrain(dt);
- const minutes=21*60+40+Math.floor(elapsed/60);$('#local-time').textContent=`${String(Math.floor(minutes/60)%24).padStart(2,'0')}:${String(minutes%60).padStart(2,'0')}`;hourHand.rotation.z=-(minutes/60%12)*Math.PI/6;minuteHand.rotation.z=-(minutes%60)*Math.PI/30;
+ const nowDate=new Date(),minutes=nowDate.getHours()*60+nowDate.getMinutes();
+ if(minutes!==lastClockMinute){
+  lastClockMinute=minutes;
+  $('#local-time').textContent=`${pad2(Math.floor(minutes/60))}:${pad2(minutes%60)}`;
+  hourHand.rotation.z=-(minutes/60%12)*Math.PI/6;minuteHand.rotation.z=-(minutes%60)*Math.PI/30;
+  updateNowLine();
+  syncNightToClock(nowDate);
+ }
  composer.render();
  if(++frames===3)$('#loading').classList.add('loaded');
  // Lower render resolution once when a device cannot keep a comfortable frame rate.
@@ -301,4 +432,4 @@ renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();$
 renderer.domElement.addEventListener('webglcontextrestored',()=>location.reload());
 
 // Read-only diagnostics for maintenance and browser verification.
-window.snowlight={get state(){return{view:currentView,snow:snowIntensity,wind,night,train:trainState,trainX:train.position.x,renderCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,elapsed,ready:frames>2};}};
+window.snowlight={get state(){return{view:currentView,snow:snowIntensity,wind,night,nightAuto,train:trainState,trainX:train.position.x,renderCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,elapsed,localTime:$('#local-time').textContent,temp:$('#local-temp').textContent,ready:frames>2};}};

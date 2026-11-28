@@ -46,12 +46,14 @@
   }
 
   function coverHtml(item) {
-    // 缩略图路径由 PDF 文件名唯一决定：files/笔记.pdf → thumbs/笔记.png；
-    // 文件是否存在交给 <img> 的 onerror 兜底（渲染后统一挂监听）。
+    // 缩略图路径由 PDF 文件名唯一决定：files/笔记.pdf → thumbs/笔记.webp；
+    // 优先用体积小得多的 WebP，缺图时回退到编辑器生成的 PNG。
+    // 真正开始加载由 IntersectionObserver 控制，不在这里写 src。
     var stem = String(item.file || '').replace(/^files\//, '').replace(/\.pdf$/i, '');
-    var src = 'pdf/thumbs/' + encodeURIComponent(stem) + '.png';
+    var webp = 'pdf/thumbs/' + encodeURIComponent(stem) + '.webp';
+    var png = 'pdf/thumbs/' + encodeURIComponent(stem) + '.png';
     return '<span class="pdf-cover" style="--hue:' + titleHue(item.title) + '">' +
-      '<img loading="lazy" src="' + esc(src) + '" alt="">' +
+      '<img data-src="' + esc(webp) + '" data-fallback="' + esc(png) + '" decoding="async" alt="">' +
       '</span>';
   }
 
@@ -123,18 +125,51 @@
     });
     host.innerHTML = html.join('');
 
-    // 缩略图加载失败 → 换成渐变占位封面
+    var imgs = Array.prototype.slice.call(host.querySelectorAll('.pdf-cover img[data-src]'));
+
+    function loadCover(img) {
+      var src = img.getAttribute('data-src');
+      if (!src) return;
+      img.removeAttribute('data-src');
+      img.src = src;
+    }
+
+    // 缩略图加载失败：WebP 缺失时回退到 PNG，再失败才换成渐变占位封面
     Array.prototype.forEach.call(host.querySelectorAll('.pdf-cover img'), function (img) {
       img.addEventListener('error', function () {
+        var fallback = img.getAttribute('data-fallback');
+        if (fallback) {
+          img.removeAttribute('data-fallback');
+          img.src = fallback;
+          return;
+        }
         img.closest('.pdf-cover').classList.add('no-thumb');
       });
     });
-    // 个别环境 lazy 加载不触发时的兜底：3 秒后还没开始加载的强制立即加载
+
+    // 只加载视口附近的封面，滚动到哪加载到哪；不再一次性拉整面书架
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          io.unobserve(entry.target);
+          loadCover(entry.target);
+        });
+      }, { rootMargin: '200px 0px' });
+      imgs.forEach(function (img) { io.observe(img); });
+    } else {
+      imgs.forEach(loadCover);
+    }
+
+    // 个别环境 IntersectionObserver 不触发时的兜底：仍只推近视口的图
     setTimeout(function () {
-      Array.prototype.forEach.call(host.querySelectorAll('.pdf-cover img[loading="lazy"]'), function (img) {
-        if (!img.complete) img.loading = 'eager';
+      var vh = window.innerHeight || 800;
+      imgs.forEach(function (img) {
+        if (!img.getAttribute('data-src')) return;
+        var rect = img.getBoundingClientRect();
+        if (rect.top < vh * 1.3 && rect.bottom > -vh * 0.3) loadCover(img);
       });
-    }, 3000);
+    }, 2500);
   }
 
   function load() {

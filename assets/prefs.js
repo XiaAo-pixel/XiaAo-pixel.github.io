@@ -7,6 +7,15 @@
 (function () {
   'use strict';
 
+  /* prefs.js 在站内各层目录的页面里都可能被引用（根目录、pdf/reader.html、
+     自动生成的 /statistics/ 等笔记页）。字体 URL 要相对 prefs.js 自己解析，
+     不能写成相对当前文档的 "assets/fonts/..."。 */
+  var ASSET_BASE = (function () {
+    var script = document.currentScript;
+    if (script && script.src) return script.src.replace(/[^/]*$/, '');
+    return 'assets/';
+  })();
+
   var THEME_KEY = 'xiaao-theme';
   var FONT_KEY = 'xiaao-font';
   var HEIGHT_KEY = 'xiaao-card-height';
@@ -61,6 +70,81 @@
     return root.getAttribute('data-font') === 'serif' ? 'serif' : 'sans';
   }
 
+  /* ---- 衬线字体：按需、延后加载 ----
+     两个 woff2 各 10MB 左右，不能放在首屏关键路径。
+     只在使用衬线模式、且当前页面确实使用这套字体时，等 window.load
+     之后（或用户主动切换时）再用 FontFace API 注册、加载；
+     字体到达前由 --font-serif 里的系统宋体回退链渲染。 */
+  var SERIF_FAMILY = 'Source Han Serif SC Web';
+  /* 字体 CDN：jsDelivr 按 commit 固定，字体更新后同步改这里的 hash。
+     加载顺序：本机已安装 -> jsDelivr -> 站点自己的 GitHub Pages（兜底）。 */
+  var FONT_CDN = 'https://cdn.jsdelivr.net/gh/XiaAo-pixel/XiaAo-pixel.github.io@08f5d8e/assets/fonts/';
+  var serifFaces = null;
+  var serifRequested = false;
+
+  function usesSerifWebfont() {
+    if (root.getAttribute('data-webfont') === 'off') return false;
+    if (currentFont() !== 'serif') return false;
+    if (!document.body) return false;
+    try {
+      return window.getComputedStyle(document.body).fontFamily.indexOf(SERIF_FAMILY) !== -1;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function getSerifFaces() {
+    if (serifFaces) return serifFaces;
+    if (!window.FontFace || !document.fonts) return null;
+    var fontBase = ASSET_BASE + 'fonts/';
+    try {
+      serifFaces = [
+        new FontFace(SERIF_FAMILY,
+          'local("Source Han Serif SC"), local("Source Han Serif SC Medium"), ' +
+          'url("' + FONT_CDN + 'SourceHanSerifSC-Medium.woff2") format("woff2"), ' +
+          'url("' + fontBase + 'SourceHanSerifSC-Medium.woff2") format("woff2")',
+          { weight: '400 500', display: 'swap' }),
+        new FontFace(SERIF_FAMILY,
+          'local("Source Han Serif SC Bold"), ' +
+          'url("' + FONT_CDN + 'SourceHanSerifSC-Bold.woff2") format("woff2"), ' +
+          'url("' + fontBase + 'SourceHanSerifSC-Bold.woff2") format("woff2")',
+          { weight: '600 900', display: 'swap' })
+      ];
+    } catch (e) {
+      serifFaces = null;
+    }
+    return serifFaces;
+  }
+
+  function loadSerifWebfont() {
+    if (serifRequested) return;
+    if (!usesSerifWebfont()) return;
+    var faces = getSerifFaces();
+    if (!faces) return;
+    serifRequested = true;
+    faces.forEach(function (face) {
+      try {
+        document.fonts.add(face);
+      } catch (e) { /* 已经注册过就忽略 */ }
+      face.load().catch(function () {
+        serifRequested = false;
+      });
+    });
+  }
+
+  function scheduleSerifWebfont() {
+    if (root.getAttribute('data-webfont') === 'off') return;
+    var run = function () {
+      if ('requestIdleCallback' in window) {
+        window.requestIdleCallback(loadSerifWebfont, { timeout: 2500 });
+      } else {
+        window.setTimeout(loadSerifWebfont, 1200);
+      }
+    };
+    if (document.readyState === 'complete') run();
+    else window.addEventListener('load', run, { once: true });
+  }
+
   function applyTheme(theme, persist) {
     theme = theme === 'dark' ? 'dark' : 'light';
     root.setAttribute('data-theme', theme);
@@ -73,6 +157,7 @@
     else root.removeAttribute('data-font');
     if (persist) save(FONT_KEY, font);
     updateControls();
+    if (font === 'serif') window.setTimeout(loadSerifWebfont, 0);
   }
 
   function updateControls() {
@@ -159,4 +244,6 @@
   } else {
     createControls();
   }
+
+  scheduleSerifWebfont();
 })();

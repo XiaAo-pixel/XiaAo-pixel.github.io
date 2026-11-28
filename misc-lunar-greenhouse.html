@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-webfont="off">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -87,8 +87,13 @@
       <a class="stage-btn" href="works/lunar-greenhouse/index.html" target="_blank" rel="noopener">独立窗口打开</a>
       <button class="stage-btn" id="reloadBtn" type="button">重载画面</button>
     </div>
-    <div class="stage-frame" id="stageFrame">
-      <iframe id="sceneFrame" src="works/lunar-greenhouse/index.html" title="静海温室：月面育苗记交互场景" allow="fullscreen" allowfullscreen></iframe>
+    <div class="stage-frame" id="stageFrame" data-scene-src="works/lunar-greenhouse/index.html">
+      <img class="stage-poster" src="works/lunar-greenhouse/cover.jpg" alt="静海基地的透明穹顶和月面上的长阴影" decoding="async">
+      <div class="stage-cover">
+        <button class="stage-play" type="button"><span class="play-icon" aria-hidden="true">▶</span><span class="play-label">开始体验</span></button>
+        <p class="stage-cover-note">点击后再加载 3D 场景</p>
+      </div>
+      <iframe id="sceneFrame" title="静海温室：月面育苗记交互场景" allow="fullscreen" allowfullscreen></iframe>
     </div>
     <section class="piece-notes">
       <h2>第一次值班</h2>
@@ -99,19 +104,7 @@
   </main>
 
 </div>
-<script>
-  (function () {
-    var frame = document.getElementById('stageFrame');
-    var iframe = document.getElementById('sceneFrame');
-    document.getElementById('fsBtn').addEventListener('click', function () {
-      if (frame.requestFullscreen) { frame.requestFullscreen().catch(function () { window.open(iframe.src, '_blank'); }); }
-      else { window.open(iframe.src, '_blank'); }
-    });
-    document.getElementById('reloadBtn').addEventListener('click', function () {
-      iframe.src = iframe.src;
-    });
-  })();
-</script>
+<script src="assets/scene-stage.js"></script>
 <script src="assets/page-motion.js"></script>
 <script src="assets/visit-stats.js" defer></script>
 </body>

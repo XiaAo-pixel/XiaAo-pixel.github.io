@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-webfont="off">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>杂记 · 雪夜候车站：山间的一盏灯 | XiaAo</title>
-  <meta name="description" content="雪落在山间小站，暖灯映着木屋与站台。切换三个镜头，调节风雪和夜色，等一列小火车缓缓进站。">
+  <meta name="description" content="雪落在山间小站，暖灯映着木屋与站台。切换三个镜头，调节风雪和夜色；站牌时间跟随本地，点一下可读取此地温度。">
   <meta property="og:title" content="雪夜候车站：山间的一盏灯">
   <meta property="og:description" content="山很远，雪很轻。还有一盏灯，在等你。可交互的 Three.js 雪夜场景。">
   <meta property="og:image" content="works/snowlight-station/cover.svg">
@@ -92,8 +92,13 @@
       <button class="stage-btn" id="reloadBtn" type="button">重载画面</button>
       <span class="stage-hint">拖动环顾 · 滚轮远近 · 1/2/3 切换镜头 · H 纯净画面</span>
     </div>
-    <div class="stage-frame" id="stageFrame">
-      <iframe id="sceneFrame" src="works/snowlight-station/index.html" title="雪夜候车站：山间的一盏灯 交互场景" allow="autoplay; fullscreen" allowfullscreen></iframe>
+    <div class="stage-frame" id="stageFrame" data-scene-src="works/snowlight-station/index.html">
+      <img class="stage-poster" src="works/snowlight-station/cover.svg" alt="雪夜候车站：雪屋与暖灯的插画封面" decoding="async">
+      <div class="stage-cover">
+        <button class="stage-play" type="button"><span class="play-icon" aria-hidden="true">▶</span><span class="play-label">开始体验</span></button>
+        <p class="stage-cover-note">点击后再加载 3D 场景</p>
+      </div>
+      <iframe id="sceneFrame" title="雪夜候车站：山间的一盏灯 交互场景" allow="autoplay; fullscreen; geolocation" allowfullscreen></iframe>
     </div>
 
     <section class="piece-notes">
@@ -103,32 +108,21 @@
       <h2>在车站停留一会儿</h2>
       <ul>
         <li><b>三个镜头</b>：站台全景看松林与铁轨，长椅旁靠近灯光，站房窗边看看暖色的室内轮廓；也可以拖动环顾、滚轮缩放。</li>
-        <li><b>风雪与夜色</b>：从无雪到漫天飞雪，从微风到向东或向西的晚风，从薄暮微蓝到静谧深夜，都可以慢慢调节。</li>
+        <li><b>风雪与夜色</b>：从无雪到漫天飞雪，从微风到向东或向西的晚风，从薄暮微蓝到静谧深夜，都可以慢慢调节；打开页面时夜色会先按你的本地时间设置，拖动后由你接管。</li>
+        <li><b>此地的此刻</b>：站牌上的时间与夜色跟随你的本地时间；点「读取此地温度」并允许定位后，会显示你所在位置的实时温度（30 分钟内缓存，仅在你点击时请求）。</li>
         <li><b>列车进站</b>：点击按钮召来小火车。它会减速靠站，停留 12 秒后离开；正常模式下也会不时自行到来。</li>
         <li><b>安静地看</b>：右上角可以开启轻柔风声，或按 H 隐藏界面。声音默认关闭；手机上的天气面板默认收起，点“调整这一刻”即可展开。</li>
       </ul>
       <h2>制作札记</h2>
       <p>木屋、积雪、松树、铁轨与列车均由 Three.js 几何体生成，窗内纹理也由代码绘制。冷色月光、暖色窗灯与薄雾构成画面的层次；雪花和轻烟一起随风改变方向。静态模型做了合并，松林使用实例化渲染，性能不足时会自动降低画面开销。运行资源随网站一同托管，无需连接外部素材服务。</p>
-      <p class="muted">画面中的 21:40 与 −6°C 是场景设定，并非实时天气。开启系统“减少动态效果”时，自动列车会停用，仍可手动召来。</p>
+      <p class="muted">时钟与夜色会跟随你的本地时间；温度默认是场景设定 −6°C，点天气面板里的「读取此地温度」并允许定位后，显示你所在位置的实时温度（数据来自 wttr.in，仅在你点击时请求）。开启系统“减少动态效果”时，自动列车会停用，仍可手动召来。</p>
     </section>
 
     <footer>最后更新：2026-11-28</footer>
   </main>
 
 </div>
-<script>
-  (function () {
-    var frame = document.getElementById('stageFrame');
-    var iframe = document.getElementById('sceneFrame');
-    document.getElementById('fsBtn').addEventListener('click', function () {
-      if (frame.requestFullscreen) { frame.requestFullscreen().catch(function () { window.open(iframe.src, '_blank'); }); }
-      else { window.open(iframe.src, '_blank'); }
-    });
-    document.getElementById('reloadBtn').addEventListener('click', function () {
-      iframe.src = iframe.src;
-    });
-  })();
-</script>
+<script src="assets/scene-stage.js"></script>
 <script src="assets/page-motion.js"></script>
 <script src="assets/visit-stats.js" defer></script>
 </body>
