@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090c0c" />
+  <meta name="description" content="在寂静的月面，照料一座生长中的温室。可交互的 Three.js 月球基地。" />
+  <title>静海温室：月面育苗记</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23111615'/%3E%3Cpath d='M16 25V14M16 19C5 19 6 8 6 8s10-1 10 11M16 15C16 5 27 5 27 5s1 10-11 10' fill='none' stroke='%23d2ec9e' stroke-width='2'/%3E%3C/svg%3E" />
+  <script type="module" crossorigin src="./assets/index-CJI3faq2.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-NpMyzlPe.css">
+</head>
+<body>
+  <div id="scene" aria-label="可交互的月球温室三维场景"></div>
+  <div class="vignette"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="月面温室，返回基地全景"><svg viewBox="0 0 38 38" fill="none"><circle cx="19" cy="19" r="17" stroke="currentColor" stroke-width=".8"/><path d="M19 29V16m0 7C9 23 10 13 10 13s9-1 9 10m0-5C19 9 28 9 28 9s1 9-9 9" stroke="currentColor" stroke-width="1.5"/></svg><span>月面温室<small>LUNAR GREENHOUSE</small></span></a>
+    <nav aria-label="主导航"><button class="nav-active" id="observation">观测站<span></span></button><button data-view="nursery" aria-pressed="false">育苗台</button><button data-dialog="archive">基地档案</button><button data-dialog="guide">操作指南</button></nav>
+    <div class="mission"><span class="live-dot"></span><span>基地运行中</span><i></i><span class="mono">LUNA — 07</span></div>
+  </header>
+  <main class="overlay">
+    <section class="intro" id="intro">
+      <div class="eyebrow"><span></span> A LITTLE LIFE, BEYOND EARTH</div>
+      <h1>在寂静之地，<br>种下一片<span>绿。</span></h1>
+      <p>离家三十八万公里。<br>让生命，在另一片土地上继续生长。</p>
+      <div class="location"><svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5" stroke="currentColor"/><path d="M8 0v4m0 8v4M0 8h4m8 0h4" stroke="currentColor"/></svg><span>静海基地</span><span class="mono">00°41′ N · 23°26′ E</span></div>
+    </section>
+    <div class="earth-caption"><span class="line"></span><span>地球<small>OUR ONLY HOME</small></span></div>
+    <div class="scene-label" id="dome-label"><span class="label-pin"></span><div>生物再生温室<small>HABITAT / G–01</small></div></div>
+    <aside class="control-panel" aria-label="基地控制">
+      <div class="panel-heading"><span>环境控制</span><span class="mono">CONTROL</span></div>
+      <div class="control-row"><div class="control-icon"><svg viewBox="0 0 24 24"><path d="M9 17h6m-5 3h4M8 13a6 6 0 1 1 8 0c-1 1-1 2-1 2H9s0-1-1-2Z"/><path d="M12 1v2M2 8l2 1m16 0 2-1"/></svg></div><div class="control-name">种植灯<small id="light-status">暖光 · 已开启</small></div><button id="lights-toggle" class="switch on" role="switch" aria-checked="true" aria-label="种植灯"><span></span></button></div>
+      <div class="light-level"><span>光照强度</span><input id="light-level" type="range" min="10" max="100" value="75" aria-label="光照强度"/><output id="light-value">75%</output></div>
+      <div class="control-row"><div class="control-icon"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 9h16M4 13h16m-8 0v7"/></svg></div><div class="control-name">穹顶遮阳板<small id="shade-status">已收起 · 接收日照</small></div><button id="shade-toggle" class="switch" role="switch" aria-checked="false" aria-label="穹顶遮阳板"><span></span></button></div>
+      <div class="control-row"><div class="control-icon"><svg viewBox="0 0 24 24"><path d="M4 15V9h12l4 5v3H4m2-8V5h7v4m-1-4V2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg></div><div class="control-name">月球车巡行<small id="rover-status">巡行中 · 0.35 m/s</small></div><button id="rover-toggle" class="switch on" role="switch" aria-checked="true" aria-label="月球车巡行"><span></span></button></div>
+      <div class="sun-directions" role="group" aria-label="日照方向"><span>日照方向</span><button data-sun="east" aria-pressed="true">东照</button><button data-sun="west" aria-pressed="false">西照</button></div>
+    </aside>
+    <section class="nursery-card" aria-labelledby="nursery-title" hidden>
+      <div class="nursery-heading"><h2 id="nursery-title">生菜育苗台</h2><span id="harvest-count"></span></div>
+      <p id="crop-status" role="status"></p>
+      <div class="nursery-actions"><button id="crop-action"></button><button id="leave-nursery">返回全景</button></div>
+    </section>
+    <section class="telemetry" aria-label="温室环境模拟读数"><div class="telemetry-title"><span class="live-dot"></span>温室生态<span>模拟读数</span></div><div class="readings"><div><small>舱内温度</small><strong>24.6<em>°C</em></strong></div><div><small>相对湿度</small><strong>68<em>%</em></strong></div><div><small>生长周期</small><strong>018<em>DAY</em></strong></div></div></section>
+    <div class="view-caption" id="view-caption"><span class="view-line"></span><div><strong id="view-title">月面上的一小片绿洲</strong><span id="view-description">透明穹顶之下，生命正悄然生长。</span></div></div>
+    <div class="mini-map" aria-label="基地平面示意图"><div><span>基地导航</span><span class="mono">N ↑</span></div><svg viewBox="0 0 180 100" role="img" aria-label="温室、生活舱、太阳能板和月球车的位置"><ellipse cx="87" cy="54" rx="72" ry="36" class="map-route"/><path d="M68 41H39V24H22v29h46" class="map-building"/><circle cx="87" cy="51" r="23" class="map-dome"/><path d="m71 35 16 39 15-39-38 14 45 11m-22-32v46m-23-25h45" class="map-frame"/><path d="M127 29h25v9h-25zm0 17h25v9h-25z" class="map-solar"/><circle id="map-rover" cx="110" cy="83" r="3.5"/><circle cx="87" cy="51" r="2" fill="#cee3a8"/></svg><span class="map-scale">20 m <i></i></span></div>
+  </main>
+  <footer class="bottom-bar">
+    <div class="view-switcher" role="group" aria-label="选择观察视角"><span class="view-prefix">观察视角</span><button class="view-button active" data-view="overview" aria-pressed="true"><svg viewBox="0 0 20 20"><path d="m3 7 7-4 7 4-7 4-7-4Zm0 4 7 4 7-4M3 15l7 4 7-4"/></svg>基地全景<kbd>1</kbd></button><button class="view-button" data-view="interior" aria-pressed="false"><svg viewBox="0 0 20 20"><path d="M3 16V9a7 7 0 0 1 14 0v7H3Zm7-14v14M3 9h14"/></svg>温室内部<kbd>2</kbd></button><button class="view-button" data-view="rover" aria-pressed="false"><svg viewBox="0 0 20 20"><rect x="3" y="5" width="14" height="10" rx="2"/><circle cx="10" cy="10" r="3"/></svg>月球车跟随<kbd>3</kbd></button></div>
+    <div class="utilities"><button id="reset-view" title="重置当前视角（R）" aria-label="重置当前视角"><svg viewBox="0 0 20 20"><path d="M4 7a6 6 0 1 1 0 6M4 3v4h4"/></svg></button><button id="fullscreen" title="沉浸模式（F）" aria-label="切换沉浸模式" aria-pressed="false"><svg viewBox="0 0 20 20"><path d="M3 7V3h4m6 0h4v4M3 13v4h4m6 0h4v-4"/></svg></button><button id="performance" class="perf" title="显示性能统计" aria-expanded="false"><span class="live-dot"></span><span id="fps">--</span><small>FPS</small></button></div>
+  </footer>
+  <div class="interaction-hint"><span>拖动旋转</span><i>·</i><span>滚轮缩放</span><i>·</i><span>探索这片寂静</span></div>
+  <div id="performance-details" hidden></div>
+  <div id="toast" role="status"></div>
+  <div id="loading"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="28"/><ellipse cx="40" cy="40" rx="15" ry="28"/><path d="M12 40h56M17 25h46M17 55h46"/></svg><span>正在唤醒月面温室</span><small>PREPARING YOUR LITTLE WORLD</small></div>
+  <dialog id="info-dialog"><button id="close-dialog" aria-label="关闭">×</button><div id="dialog-content"></div></dialog>
+</body>
+</html>
