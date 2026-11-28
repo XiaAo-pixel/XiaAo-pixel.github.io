@@ -753,7 +753,7 @@ blockquote {
 .entry .t { font-weight: 700; margin-bottom: .2rem; }
 .entry .d { font-size: .9rem; color: var(--muted); }
 
-/* ---- 杂记场景外层页：先看封面，点「开始体验」后再加载 iframe ---- */
+/* ---- 杂记场景外层页：场景提前加载，封面作为加载中的海报 ---- */
 .stage-frame { position: relative; }
 .stage-frame > iframe {
   position: absolute;
@@ -779,15 +779,12 @@ blockquote {
   inset: 0;
   z-index: 1;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: .85rem;
-  padding: 1.2rem;
-  text-align: center;
-  background: linear-gradient(180deg, rgba(8, 14, 22, .08), rgba(8, 14, 22, .62));
-  cursor: pointer;
-  transition: opacity .35s ease, visibility .35s ease;
+  justify-content: flex-end;
+  padding: 0 1rem 1.15rem;
+  background: linear-gradient(180deg, rgba(8, 14, 22, 0) 55%, rgba(8, 14, 22, .42));
+  pointer-events: none;
+  transition: opacity .45s ease, visibility .45s ease;
 }
 .stage-frame.is-ready .stage-poster,
 .stage-frame.is-ready .stage-cover {
@@ -795,40 +792,35 @@ blockquote {
   visibility: hidden;
   pointer-events: none;
 }
-.stage-play {
+.stage-loader {
   display: inline-flex;
   align-items: center;
-  gap: .55rem;
-  padding: .78rem 1.6rem;
+  gap: .5rem;
+  padding: .45rem .9rem;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, .42);
-  background: rgba(12, 20, 30, .38);
-  color: #fff;
-  font-family: inherit;
-  font-size: .98rem;
-  letter-spacing: .06em;
-  cursor: pointer;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
-  transition: background .2s, border-color .2s, transform .2s;
-}
-.stage-play:hover {
-  background: rgba(255, 255, 255, .2);
-  border-color: #fff;
-  transform: translateY(-1px);
-}
-.stage-play:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-.stage-play:disabled { cursor: wait; opacity: .78; transform: none; }
-.stage-play .play-icon { font-size: .72em; line-height: 1; }
-.stage-cover-note {
-  margin: 0;
+  border: 1px solid rgba(255, 255, 255, .18);
+  background: rgba(8, 14, 22, .38);
   color: rgba(255, 255, 255, .82);
-  font-size: .82rem;
-  letter-spacing: .03em;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, .4);
+  font-size: .78rem;
+  letter-spacing: .06em;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
-.stage-frame.is-slow .stage-cover-note { color: #ffd9a0; }
+.stage-loader-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: stagePulse 1.3s ease-in-out infinite;
+}
+@keyframes stagePulse {
+  0%, 100% { opacity: .25; transform: scale(.8); }
+  50% { opacity: 1; transform: scale(1); }
+}
+.stage-frame.is-slow .stage-loader {
+  color: #ffd9a0;
+  border-color: rgba(255, 217, 160, .3);
+}
 
 /* 首页访问统计 */
 .visit-stats {
