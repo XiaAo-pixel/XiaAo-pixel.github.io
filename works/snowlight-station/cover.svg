@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img" aria-label="雪夜候车站：蓝灰色群山中亮着暖灯的木屋">
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#142b3e"/><stop offset="1" stop-color="#4b687c"/></linearGradient>
+  <linearGradient id="snow" x2="0" y2="1"><stop stop-color="#8aa4b5"/><stop offset="1" stop-color="#4c687d"/></linearGradient>
+  <linearGradient id="window" x2="0" y2="1"><stop stop-color="#ffe0a1"/><stop offset=".65" stop-color="#f7b962"/><stop offset="1" stop-color="#b96b39"/></linearGradient>
+  <radialGradient id="light"><stop stop-color="#ffd18a" stop-opacity=".48"/><stop offset="1" stop-color="#ffd18a" stop-opacity="0"/></radialGradient>
+  <filter id="haze"><feGaussianBlur stdDeviation="8"/></filter>
+  <g id="pine"><path d="M0 0-23 40h10l-23 35h15l-28 43H49L21 75h15L13 40h10Z" fill="#193641"/><path d="m0 0-12 22H12Z" fill="#7492a5"/></g>
+ </defs>
+ <path fill="url(#sky)" d="M0 0h960v540H0z"/>
+ <path d="m0 213 64-60 43 21 68-62 55 37 75-81 51 38 44-15 61 53 89-67 45 20 70-40 65 54 53-11 85 76 92-51v244H0Z" fill="#334e62"/>
+ <path d="m0 244 126-77 75 63 83-42 78 60 126-74 89 58 87-47 91 66 104-72 101 76v180H0Z" fill="#2b4759"/>
+ <path d="M0 330q190-60 395-20t565-25v255H0Z" fill="url(#snow)"/>
+ <g opacity=".8"><use href="#pine" x="86" y="191"/><use href="#pine" x="155" y="174"/><use href="#pine" x="237" y="195"/><use href="#pine" x="722" y="158"/><use href="#pine" x="818" y="195"/><use href="#pine" x="902" y="174"/></g>
+ <g transform="translate(0 23)"><path d="m0 407 960 53v16L0 423" fill="#20333e"/><path d="m0 440 960 55v8L0 448" fill="#253a47"/><path d="m0 409 960 53M0 441l960 55" stroke="#c1d0da" stroke-width="3"/><g stroke="#2c414e" stroke-width="9"><path d="m18 408-3 34m53-31-3 35m53-32-3 36m53-33-3 36m53-33-3 36m53-33-3 36m53-33-3 36m53-33-3 36m53-33-3 36m53-33-3 36m53-33-3 36m53-33-3 36m53-33-3 36m53-33-3 36m53-33-3 36m53-33-3 36m53-33-3 36m53-33-3 36m53-33-3 36"/></g></g>
+ <path d="m185 385 454-5 135 37-32 23-581-32Z" fill="#405563"/><path d="m185 376 454-5 135 37-32 21-581-32Z" fill="#abc1cd"/>
+ <ellipse cx="460" cy="376" rx="230" ry="65" fill="url(#light)"/>
+ <path d="M287 250h284v131H287Z" fill="#75503a"/><path d="m571 250 68-38v160l-68 9Z" fill="#4d3a30"/>
+ <g stroke="#46372e" stroke-width="2" opacity=".65"><path d="M287 272h284M287 290h284M287 308h284M287 326h284M287 344h284M287 362h284"/></g>
+ <path d="m266 252 66-82h287l43 46-83 52Z" fill="#382e29"/><path d="m260 245 71-88h290l49 55-92 47Z" fill="#bfd0da"/><path d="m331 157 290 0 49 55-14-3-39-39-41 77-316-2Z" fill="#a4bac9"/>
+ <path d="M529 146h31v45h-31Z" fill="#4f4d4b"/><path d="M525 140h40v10h-40Z" fill="#c5d5df"/>
+ <path d="M544 138q-25-22-8-47t-7-37" fill="none" stroke="#a8bdcb" stroke-width="20" opacity=".22" filter="url(#haze)"/>
+ <g fill="url(#window)" stroke="#392e25" stroke-width="7"><path d="M311 282h56v65h-56Z"/><path d="M476 282h56v65h-56Z"/><path d="M402 279h40v100h-40Z"/><path d="m587 280 34-15v64l-34 12Z"/></g>
+ <g stroke="#604128" stroke-width="4"><path d="M339 282v65m-28-32h56m137-33v65m-28-32h56m-54-36v96m-20-48h40M604 273v61"/></g>
+ <g fill="#e1e8e6"><path d="M304 346h69v7h-69Z"/><path d="M469 346h69v7h-69Z"/></g>
+ <rect x="383" y="253" width="79" height="20" rx="2" fill="#243a39"/><text x="422" y="267" text-anchor="middle" font-size="12" fill="#ddc493" font-family="serif">松 隐 站</text>
+ <circle cx="562" cy="285" r="14" fill="#e4d7b7" stroke="#263b44" stroke-width="4"/><path d="m562 278 0 7-8 5" fill="none" stroke="#304048" stroke-width="2"/>
+ <path d="M205 286v99m-7 0h15m-8-102h18" stroke="#203440" stroke-width="6"/><path d="M213 284h20v28h-20Z" fill="url(#window)" stroke="#283d44" stroke-width="3"/><path d="m209 283 14-10 14 10Z" fill="#c3d0d5"/><circle cx="223" cy="299" r="53" fill="url(#light)"/>
+ <g fill="#654b3b" stroke="#342f2d" stroke-width="3"><path d="m655 362 63 7v14l-63-7Z"/><path d="m654 383 68 7-17 10-68-7Z"/><path d="m650 393 0 16m57-10v15" fill="none" stroke-width="5"/></g><path d="m655 361 63 7" stroke="#d0dce1" stroke-width="4"/>
+ <g fill="#e0e8ec" opacity=".65"><circle cx="58" cy="87" r="2"/><circle cx="164" cy="58" r="1.4"/><circle cx="279" cy="101" r="2"/><circle cx="410" cy="42" r="1.8"/><circle cx="606" cy="63" r="2.1"/><circle cx="748" cy="55" r="1.4"/><circle cx="887" cy="90" r="2"/><circle cx="202" cy="138" r="1.5"/><circle cx="351" cy="112" r="1.5"/><circle cx="684" cy="133" r="2"/><circle cx="796" cy="109" r="1.2"/><circle cx="936" cy="235" r="2.1"/><circle cx="52" cy="263" r="1.5"/><circle cx="115" cy="358" r="2.2"/><circle cx="781" cy="334" r="1.6"/><circle cx="856" cy="389" r="2"/></g>
+</svg>

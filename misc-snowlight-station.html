@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>杂记 · 雪夜候车站：山间的一盏灯 | XiaAo</title>
+  <meta name="description" content="雪落在山间小站，暖灯映着木屋与站台。切换三个镜头，调节风雪和夜色，等一列小火车缓缓进站。">
+  <meta property="og:title" content="雪夜候车站：山间的一盏灯">
+  <meta property="og:description" content="山很远，雪很轻。还有一盏灯，在等你。可交互的 Three.js 雪夜场景。">
+  <meta property="og:image" content="works/snowlight-station/cover.svg">
+  <link rel="preload" as="image" href="assets/wallpaper.jpg" type="image/jpeg" fetchpriority="high">
+  <script src="assets/prefs.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* 场景舞台：沿用站点配色变量 */
+    .stage-bar { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin: 1rem 0 .6rem; }
+    .stage-btn {
+      padding: .5rem 1.05rem; border-radius: 999px; border: 1px solid var(--rule);
+      background: var(--entry-bg); color: inherit; font-size: .9rem; cursor: pointer;
+      text-decoration: none; transition: border-color .15s, transform .15s, box-shadow .15s;
+    }
+    .stage-btn:hover { border-color: var(--accent); transform: translateY(-1px); box-shadow: 0 6px 16px rgba(50, 60, 110, .14); text-decoration: none; }
+    .stage-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .stage-hint { color: var(--muted); font-size: .85rem; }
+    .stage-frame {
+      position: relative; height: min(76vh, 800px); min-height: 560px;
+      border: 1px solid var(--rule); border-radius: 16px; overflow: hidden;
+      background: #142431; box-shadow: 0 14px 40px rgba(20, 28, 60, .18);
+    }
+    .stage-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+    .stage-frame:fullscreen { height: 100%; border-radius: 0; border: 0; }
+    .piece-meta { display: flex; gap: .8rem; flex-wrap: wrap; color: var(--muted); font-size: .88rem; margin: .2rem 0 0; }
+    .piece-meta span { padding: .18rem .7rem; border: 1px solid var(--rule); border-radius: 999px; background: var(--entry-bg); }
+    .piece-notes { margin-top: 1.4rem; }
+    .piece-notes h2 { font-size: 1.05rem; margin: 1.2rem 0 .5rem; }
+    .piece-notes ul { margin: .4rem 0 .4rem 1.2rem; line-height: 1.85; }
+    .piece-notes li { margin: .18rem 0; }
+    @media (max-width: 740px) { .stage-frame { height: 72vh; min-height: 560px; } }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <aside class="sidebar">
+    <a class="brand" href="index.html">
+      <img class="avatar" src="assets/avatar.jpg" alt="头像">
+      <span class="name">XiaAo</span>
+    </a>
+    <nav>
+      <a class="nav-item" href="index.html">🏠 主页</a>
+      <div class="nav-group">
+        <a class="nav-item" href="courses.html">📚 课程笔记</a>
+        <div class="subnav">
+          <a href="/statistics/">数理统计</a>
+          <a href="/optimization/">最优化方法</a>
+          <a href="/stochastic/">应用随机过程</a>
+          <a href="/ode/">常微分方程</a>
+          <a href="/realanalysis/">实变函数</a>
+        </div>
+      </div>
+      <div class="nav-group">
+        <a class="nav-item active" href="misc.html">✏️ 杂记</a>
+        <div class="subnav">
+          <a href="misc-sea-train.html">海上列车</a>
+          <a class="active" href="misc-snowlight-station.html">雪夜候车站</a>
+        </div>
+      </div>
+      <div class="nav-group">
+        <a class="nav-item" href="hobbies.html">🎨 兴趣爱好</a>
+        <div class="subnav">
+          <a href="hobby-novel.html">小说</a>
+          <a href="hobby-anime.html">动漫</a>
+          <a href="hobby-travel.html">旅行</a>
+        </div>
+      </div>
+      <a class="nav-item" href="pdfs.html">📄 PDF 笔记</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+    <h1>雪夜候车站：山间的一盏灯</h1>
+    <p class="muted">山很远，雪很轻。还有一盏灯，在等你。</p>
+    <div class="piece-meta">
+      <span>2026-11-28</span><span>交互 3D 场景</span><span>Three.js · 程序化场景</span><span>可选环境音</span>
+    </div>
+
+    <div class="stage-bar">
+      <button class="stage-btn primary" id="fsBtn" type="button">全屏体验</button>
+      <a class="stage-btn" href="works/snowlight-station/index.html" target="_blank" rel="noopener">独立窗口打开</a>
+      <button class="stage-btn" id="reloadBtn" type="button">重载画面</button>
+      <span class="stage-hint">拖动环顾 · 滚轮远近 · 1/2/3 切换镜头 · H 纯净画面</span>
+    </div>
+    <div class="stage-frame" id="stageFrame">
+      <iframe id="sceneFrame" src="works/snowlight-station/index.html" title="雪夜候车站：山间的一盏灯 交互场景" allow="autoplay; fullscreen" allowfullscreen></iframe>
+    </div>
+
+    <section class="piece-notes">
+      <h2>关于这件小作品</h2>
+      <p>深色松林环抱着一座小小的木质站房，远山隐没在蓝灰色夜雾里。厚雪盖住屋顶，窗户与站台灯透出琥珀色的光。长椅旁留着一条围巾和一只旅行箱，雪地上还有几行浅浅的脚印。烟囱的轻烟慢慢升起，偶尔一列亮着暖窗的小火车驶来，停留片刻，又驶向夜色。</p>
+      <p>这是一处不用赶时间的地方。可以什么也不做，只看雪落下来。</p>
+      <h2>在车站停留一会儿</h2>
+      <ul>
+        <li><b>三个镜头</b>：站台全景看松林与铁轨，长椅旁靠近灯光，站房窗边看看暖色的室内轮廓；也可以拖动环顾、滚轮缩放。</li>
+        <li><b>风雪与夜色</b>：从无雪到漫天飞雪，从微风到向东或向西的晚风，从薄暮微蓝到静谧深夜，都可以慢慢调节。</li>
+        <li><b>列车进站</b>：点击按钮召来小火车。它会减速靠站，停留 12 秒后离开；正常模式下也会不时自行到来。</li>
+        <li><b>安静地看</b>：右上角可以开启轻柔风声，或按 H 隐藏界面。声音默认关闭；手机上的天气面板默认收起，点“调整这一刻”即可展开。</li>
+      </ul>
+      <h2>制作札记</h2>
+      <p>木屋、积雪、松树、铁轨与列车均由 Three.js 几何体生成，窗内纹理也由代码绘制。冷色月光、暖色窗灯与薄雾构成画面的层次；雪花和轻烟一起随风改变方向。静态模型做了合并，松林使用实例化渲染，性能不足时会自动降低画面开销。运行资源随网站一同托管，无需连接外部素材服务。</p>
+      <p class="muted">画面中的 21:40 与 −6°C 是场景设定，并非实时天气。开启系统“减少动态效果”时，自动列车会停用，仍可手动召来。</p>
+    </section>
+
+    <footer>最后更新：2026-11-28</footer>
+  </main>
+
+</div>
+<script>
+  (function () {
+    var frame = document.getElementById('stageFrame');
+    var iframe = document.getElementById('sceneFrame');
+    document.getElementById('fsBtn').addEventListener('click', function () {
+      if (frame.requestFullscreen) { frame.requestFullscreen().catch(function () { window.open(iframe.src, '_blank'); }); }
+      else { window.open(iframe.src, '_blank'); }
+    });
+    document.getElementById('reloadBtn').addEventListener('click', function () {
+      iframe.src = iframe.src;
+    });
+  })();
+</script>
+<script src="assets/page-motion.js"></script>
+<script src="assets/visit-stats.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#142431">
+  <meta name="description" content="一座藏在山间的候车站，一盏为晚归的人亮着的灯。可交互的 Three.js 雪夜。">
+  <title>雪夜候车站：山间的一盏灯 | XiaAo</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="assets/scene.js"></script>
+</head>
+<body>
+  <main id="experience" aria-label="雪夜候车站 3D 场景">
+    <canvas id="scene" aria-label="可拖动视角的山间雪夜车站"></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+    <header class="masthead ui">
+      <div class="eyebrow"><span class="brand-mark">✳</span> SOMEWHERE, SLOWLY</div>
+      <h1>雪夜候车站<span class="title-dot">。</span></h1>
+      <p class="subtitle">SNOWLIGHT STATION</p>
+      <div class="poem"><p>山很远，雪很轻。</p><p>还有一盏灯，在等你。</p></div>
+    </header>
+    <div class="top-actions ui">
+      <a class="icon-button" href="../../misc.html" target="_top" aria-label="返回杂记" title="返回杂记"><svg viewBox="0 0 24 24"><path d="m3 11 9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></svg></a>
+      <button id="sound" class="icon-button" aria-label="开启环境声音" aria-pressed="false" title="环境声音">
+        <svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path class="sound-waves" d="M15 8c2 2 2 6 0 8m3-11c4 4 4 10 0 14"/><path class="sound-mute" d="m16 10 5 5m0-5-5 5"/></svg>
+      </button>
+      <button id="immersive" class="icon-button" aria-label="进入纯净画面" title="纯净画面 · H"><svg viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button>
+    </div>
+    <aside class="weather-panel ui" aria-label="雪夜氛围设置">
+      <button id="panel-toggle" class="panel-heading" aria-expanded="true" aria-controls="weather-controls"><span><svg viewBox="0 0 24 24"><path d="M4 7h16M4 17h16M8 4v6m8 4v6"/></svg>调整这一刻</span><svg class="collapse-icon" viewBox="0 0 24 24"><path d="m7 14 5-5 5 5"/></svg></button>
+      <div id="weather-controls">
+        <div class="control-row"><label for="snow">降雪强度</label><output id="snow-value" for="snow">轻雪</output></div>
+        <input id="snow" type="range" min="0" max="100" value="38" aria-label="降雪强度">
+        <div class="range-caption"><span>无雪</span><span>漫天</span></div>
+        <div class="control-row"><label for="wind">风向</label><output id="wind-value" for="wind">微风向东</output></div>
+        <input id="wind" type="range" min="-100" max="100" value="18" aria-label="风向与风力">
+        <div class="range-caption"><span>向西</span><span>向东</span></div>
+        <div class="control-row"><label for="night">夜色深浅</label><output id="night-value" for="night">蓝调夜色</output></div>
+        <input id="night" type="range" min="0" max="100" value="45" aria-label="夜色深浅">
+        <div class="range-caption"><span>暮蓝</span><span>深夜</span></div>
+        <div class="panel-divider"></div>
+        <button id="call-train" class="train-button"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="15" rx="4"/><path d="M5 11h14M9 3v8m6-8v8M8 21l2-3m6 3-2-3"/><path d="M8 15h1m6 0h1"/></svg><span>列车进站</span></button>
+        <p class="train-note" id="train-note" role="status" aria-live="polite">不着急，下一班温暖总会来。</p>
+      </div>
+    </aside>
+    <footer class="bottom-bar ui">
+      <div class="station-info"><div class="station-name"><span class="live-dot"></span>松隐站 <span class="station-en">SONGYIN</span></div><div class="weather-info"><span id="local-time">21:40</span><span class="thin-divider"></span><span>−6°C</span><span class="weather-word" id="weather-word">小雪</span></div></div>
+      <nav class="camera-switcher" aria-label="镜头选择">
+        <button class="camera-button active" data-view="overview" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="m3 11 9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></svg><span>站台全景</span></button>
+        <button class="camera-button" data-view="bench" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 5h14v7H5zM3 15h18M6 12v8m12-8v8M5 8h14"/></svg><span>长椅旁</span></button>
+        <button class="camera-button" data-view="window" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM12 4v16M5 12h14M3 20h18"/></svg><span>站房窗边</span></button>
+      </nav>
+      <div class="view-hint"><span class="mouse-icon"></span><span>拖动环顾 · 滚轮远近</span></div>
+    </footer>
+    <div class="scene-caption ui"><span class="caption-line"></span><span id="view-caption">在山间，等一场不必赶的相逢。</span></div>
+    <button id="exit-immersive">返回控制界面 <span>H</span></button>
+    <div id="loading"><span class="loading-star">✳</span><p>正在点亮山间的灯…</p></div>
+    <div id="error" hidden><h2>雪夜暂时没能亮起来</h2><p>请使用支持 WebGL 2 的新版 Chrome 或 Edge，并开启浏览器图形加速。</p><button onclick="location.reload()">重新进入</button></div>
+  </main>
+</body>
+</html>
