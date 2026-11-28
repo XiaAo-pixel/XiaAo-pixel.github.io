@@ -21,6 +21,7 @@ editor/.server.pid
 /desktop/release/
 /desktop/.cache/
 /node_modules/
+/works/cloud-lighthouse/node_modules/
 
 # 把便携版 EXE 放在工程根目录时，不要让「一键发布」把它提交进仓库
 /HomepageStudio-*-portable.exe

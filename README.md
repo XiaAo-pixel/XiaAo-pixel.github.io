@@ -4,6 +4,12 @@
 
 线上地址：https://xiaao-pixel.github.io
 
+## 杂记中的交互作品
+
+- **云上灯塔：在云端，慢一点**：介绍页为 `misc-cloud-lighthouse.html`，独立场景为 `works/cloud-lighthouse/index.html`。可调节云量、风力、灯束亮度与屋顶配色，支持三种时段、建筑点击、近景、沉浸模式和 PNG 导出。
+- 场景源码位于 `works/cloud-lighthouse/src/`，在 `works/cloud-lighthouse/` 中运行 `npm ci`、`npm run build` 可重新生成独立 HTML。发布只需提交场景输出、封面和栏目页；本地依赖已忽略，开发源码不参与 Jekyll 输出。
+- 偏好使用浏览器本地存储，不上传到服务器；“恢复默认”还原场景设置，环境音始终由访问者主动开启。
+
 ## 两种版式
 
 | 版式 | 用在哪些页 | 长相 |

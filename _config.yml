@@ -15,3 +15,8 @@ exclude:
   - package-lock.json
   - node_modules/
   - desktop/
+  - works/cloud-lighthouse/src/
+  - works/cloud-lighthouse/build.mjs
+  - works/cloud-lighthouse/server.mjs
+  - works/cloud-lighthouse/tests/
+  - works/cloud-lighthouse/node_modules/

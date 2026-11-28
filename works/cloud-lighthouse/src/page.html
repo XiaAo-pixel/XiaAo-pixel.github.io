@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e8f1eb">
+  <meta name="description" content="一座云海中的小岛，一盏始终为你亮起的灯。可交互的 Three.js 微缩世界。">
+  <title>云上灯塔 · 在云端，慢一点</title>
+  <style>/* APP_STYLES */</style>
+</head>
+<body data-time="day">
+  <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="i-dusk" viewBox="0 0 24 24"><path d="M3 17h18M5 21h14M6 14a6 6 0 0 1 12 0M12 2v3M3 7l2 2m16-2-2 2"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.2A9 9 0 0 1 9.8 3.5 9 9 0 1 0 20.5 14.2Z"/><path d="M18 2v4m-2-2h4"/></symbol>
+    <symbol id="i-light" viewBox="0 0 24 24"><path d="M8 15a7 7 0 1 1 8 0l-1 3H9l-1-3Zm1 6h6M12 1v2"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 8M3 4v6h6"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="m11 4-6 5H2v6h3l6 5V4Zm4 4a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 4 12 8-12 8V4Z"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></symbol>
+    <symbol id="i-drag" viewBox="0 0 24 24"><path d="M9 11V5a2 2 0 0 1 4 0v6-2a2 2 0 0 1 4 0v2a2 2 0 0 1 4 0v4c0 4-3 7-7 7-3 0-5-1-7-4l-4-5c-1-2 1-4 3-2l3 3"/></symbol>
+    <symbol id="i-house" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8M5 9v12h14V9M10 21v-7h4v7"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 6h5l2-3h4l2 3h5v15H3V6Z"/><circle cx="12" cy="13" r="4"/></symbol>
+    <symbol id="i-tune" viewBox="0 0 24 24"><path d="M4 7h7m6 0h3M4 17h3m6 0h7"/><circle cx="14" cy="7" r="3"/><circle cx="10" cy="17" r="3"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  </defs></svg>
+  <div class="sky-glow" aria-hidden="true"></div><div class="sky-grain" aria-hidden="true"></div>
+  <header class="header">
+    <a class="brand" href="./index.html" aria-label="云上灯塔首页"><span class="brand-mark"><svg viewBox="0 0 32 40" fill="none"><path d="M10 35h12L20 15h-8l-2 20Z"/><path d="M9 14h14M12 14V7h8v7M9 7l7-5 7 5M5 36h22M15 23h2m-1-13v2M3 11l-3 1m29-1 3 1"/></svg></span><span>云屿<span class="brand-sub">CLOUD ISLE</span></span></a>
+    <div class="header-note">一个可以停留的微缩世界<span class="tiny-line"></span>EST. 2026</div>
+    <div class="header-actions">
+      <a class="back-link" id="back-to-misc" href="../../misc.html" target="_top" hidden>返回杂记</a>
+      <button class="icon-button" id="settings-toggle" aria-label="打开岛屿定制" aria-expanded="false" aria-controls="settings-panel" title="岛屿定制"><svg><use href="#i-tune"/></svg></button>
+      <button class="icon-button" id="zen-toggle" aria-label="进入沉浸模式" title="沉浸模式 · Z"><svg><use href="#i-eye"/></svg></button>
+      <button class="icon-button" id="fullscreen" aria-label="进入全屏" title="全屏"><svg><use href="#i-expand"/></svg></button>
+    </div>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="title">
+      <div class="eyebrow"><span></span> ABOVE THE EVERYDAY</div>
+      <h1 id="title">云上<span>灯塔</span><i>。</i></h1>
+      <p class="english-title">The lighthouse<br> above the clouds.</p>
+      <div class="intro-divider"></div>
+      <p class="poem">让风经过，让时间慢下来。<br>在云海深处，留一盏灯。</p>
+      <button class="explore" id="explore"><span class="explore-orbit">◎</span> 环岛漫游 <span class="explore-state" id="tour-state">开启</span></button>
+      <div class="scene-note"><span class="note-line"></span><span id="mood">日光正好，海风很轻。</span></div>
+    </section>
+    <div id="stage" role="img" aria-label="悬浮云岛的可交互三维场景。拖动旋转，滚轮缩放；可用下方按钮控制灯塔与小屋。" tabindex="0"></div>
+    <div class="location-card"><span class="location-kicker">远离喧嚣 · 浮岛来信</span><span class="weather"><svg><use href="#i-sun" id="weather-icon"/></svg><b id="weather-name">晴空 · 白昼</b><span id="scene-clock">14:30</span></span><span class="location-caption" id="weather-caption">云层之上，一切刚刚好</span></div>
+    <div class="object-label" id="lighthouse-label"><button id="lighthouse-hotspot"><span class="hotspot-dot"></span><span>守望灯塔<small id="light-status">灯光已亮</small></span><svg><use href="#i-light"/></svg></button><span class="label-stem"></span></div>
+    <div class="object-label house-label" id="house-label"><button id="house-hotspot"><span class="hotspot-dot"></span><span>风栖小屋<small>靠近看看</small></span><svg><use href="#i-house"/></svg></button><span class="label-stem"></span></div>
+    <div class="compass" aria-hidden="true"><span>N</span><svg viewBox="0 0 72 72"><circle cx="36" cy="36" r="30"/><path d="M36 3v8m0 50v8M3 36h8m50 0h8"/><g id="compass-arrow"><path d="m36 18-7 22 7-4 7 4-7-22Z"/><path d="m36 54-7-14 7 4 7-4-7 14Z"/></g></svg></div>
+    <div id="loading"><span class="loader-orbit"></span><span>正在等一朵云…</span></div>
+    <div id="error" hidden><h2>这片云需要 WebGL 2</h2><p>请在支持硬件加速的现代浏览器中打开。</p><button onclick="location.reload()">重新载入</button></div>
+  </main>
+  <section id="settings-panel" class="settings-panel" aria-label="岛屿定制" hidden>
+    <div class="settings-heading"><div><span class="settings-eyebrow">MAKE IT YOUR LITTLE WORLD</span><h2>调一调，自己的云岛</h2></div><button class="icon-button" id="settings-close" aria-label="关闭岛屿定制"><svg><use href="#i-close"/></svg></button></div>
+    <div class="setting-row"><label for="cloud-amount">云量</label><output id="cloud-value" for="cloud-amount">60%</output><input id="cloud-amount" type="range" min="0" max="100" step="5" value="60"></div>
+    <div class="setting-row"><label for="wind-strength">风力</label><output id="wind-value" for="wind-strength">微风</output><input id="wind-strength" type="range" min="0" max="100" step="5" value="40"></div>
+    <div class="setting-row"><label for="beam-strength">灯束亮度</label><output id="beam-value" for="beam-strength">70%</output><input id="beam-strength" type="range" min="10" max="100" step="5" value="70"></div>
+    <div class="setting-title">屋顶配色</div><div class="roof-picker" role="group" aria-label="屋顶配色"><button data-roof="terracotta" class="roof-choice selected" aria-pressed="true"><span style="--swatch:#ba5142"></span>陶红</button><button data-roof="sage" class="roof-choice" aria-pressed="false"><span style="--swatch:#6f8d73"></span>鼠尾草</button><button data-roof="slate" class="roof-choice" aria-pressed="false"><span style="--swatch:#617d99"></span>雾蓝</button></div>
+    <label class="setting-check"><input id="show-labels" type="checkbox" checked>显示建筑标记</label>
+    <div class="setting-title">换个角度停留</div><div class="view-picker"><button data-view="island">全岛</button><button data-view="lighthouse">灯塔</button><button data-view="waterfall">瀑布</button></div>
+    <div class="settings-bottom"><span>偏好只保存在当前浏览器</span><button id="restore-settings">恢复默认</button></div>
+  </section>
+  <button class="zen-exit" id="zen-exit" hidden>显示界面 <span>Esc</span></button>
+  <footer>
+    <div class="control-dock" aria-label="场景控制">
+      <div class="time-picker" role="group" aria-label="选择时段">
+        <button class="time-button active" data-mode="day" aria-pressed="true"><svg><use href="#i-sun"/></svg><span>白昼</span></button>
+        <button class="time-button" data-mode="dusk" aria-pressed="false"><svg><use href="#i-dusk"/></svg><span>黄昏</span></button>
+        <button class="time-button" data-mode="night" aria-pressed="false"><svg><use href="#i-moon"/></svg><span>星夜</span></button>
+      </div>
+      <div class="dock-divider"></div>
+      <button class="dock-icon selected" id="light-toggle" aria-label="关闭灯塔灯光" aria-pressed="true" title="灯塔灯光 · L"><svg><use href="#i-light"/></svg></button>
+      <button class="dock-icon" id="focus-house" aria-label="拉近小屋" title="靠近小屋 · H"><svg><use href="#i-house"/></svg></button>
+      <button class="dock-icon" id="reset" aria-label="回到初始视角" title="回到初始视角 · R"><svg><use href="#i-reset"/></svg></button>
+      <div class="dock-divider"></div>
+      <button class="dock-icon" id="sound" aria-label="开启环境音" aria-pressed="false" title="环境音"><svg><use href="#i-sound"/></svg><span class="off-slash"></span></button>
+      <button class="dock-icon" id="pause" aria-label="暂停动画" aria-pressed="false" title="暂停动画 · 空格"><svg><use href="#i-pause" id="pause-icon"/></svg></button>
+      <button class="dock-icon" id="capture" aria-label="保存场景图片" title="保存此刻"><svg><use href="#i-camera"/></svg></button>
+    </div>
+    <div class="footer-line"><span class="footer-caption">一方小岛，一点心安。</span><span class="gesture-hint"><svg><use href="#i-drag"/></svg>拖动环绕<span>·</span>滚轮缩放<span>·</span>点击建筑探索</span><span class="footer-edition">A LITTLE WORLD OF QUIET</span></div>
+  </footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>/* APP_SCRIPT */</script>
+</body>
+</html>

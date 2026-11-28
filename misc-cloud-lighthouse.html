@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>杂记 · 云上灯塔：在云端，慢一点 | XiaAo</title>
+  <meta name="description" content="云海之上的低多边形浮岛：白昼、黄昏与星夜，旋转灯光与风中草木，云量、风力和屋顶配色随心调节。">
+  <meta property="og:title" content="云上灯塔：在云端，慢一点">
+  <meta property="og:description" content="让风经过，让时间慢下来。可以亲手定制的 Three.js 云岛。">
+  <meta property="og:image" content="works/cloud-lighthouse/cover.png">
+  <link rel="preload" as="image" href="assets/wallpaper.jpg" type="image/jpeg" fetchpriority="high">
+  <script src="assets/prefs.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* 场景舞台：沿用站点配色变量 */
+    .stage-bar { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin: 1rem 0 .6rem; }
+    .stage-btn {
+      padding: .5rem 1.05rem; border-radius: 999px; border: 1px solid var(--rule);
+      background: var(--entry-bg); color: inherit; font-size: .9rem; cursor: pointer;
+      text-decoration: none; transition: border-color .15s, transform .15s, box-shadow .15s;
+    }
+    .stage-btn:hover { border-color: var(--accent); transform: translateY(-1px); box-shadow: 0 6px 16px rgba(50, 60, 110, .14); text-decoration: none; }
+    .stage-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .stage-hint { color: var(--muted); font-size: .85rem; }
+    .stage-frame {
+      position: relative; height: min(80vh, 850px); min-height: 660px;
+      border: 1px solid var(--rule); border-radius: 16px; overflow: hidden;
+      background: #e8f1eb; box-shadow: 0 14px 40px rgba(20, 28, 60, .18);
+    }
+    .stage-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+    .stage-frame:fullscreen { height: 100%; border-radius: 0; border: 0; }
+    .piece-meta { display: flex; gap: .8rem; flex-wrap: wrap; color: var(--muted); font-size: .88rem; margin: .2rem 0 0; }
+    .piece-meta span { padding: .18rem .7rem; border: 1px solid var(--rule); border-radius: 999px; background: var(--entry-bg); }
+    .piece-notes { margin-top: 1.4rem; }
+    .piece-notes h2 { font-size: 1.05rem; margin: 1.2rem 0 .5rem; }
+    .piece-notes ul { margin: .4rem 0 .4rem 1.2rem; line-height: 1.85; }
+    .piece-notes li { margin: .18rem 0; }
+    @media (max-width: 740px) { .stage-frame { height: 780px; min-height: 680px; } }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <aside class="sidebar">
+    <a class="brand" href="index.html">
+      <img class="avatar" src="assets/avatar.jpg" alt="头像">
+      <span class="name">XiaAo</span>
+    </a>
+    <nav>
+      <a class="nav-item" href="index.html">🏠 主页</a>
+      <div class="nav-group">
+        <a class="nav-item" href="courses.html">📚 课程笔记</a>
+        <div class="subnav">
+          <a href="/statistics/">数理统计</a>
+          <a href="/optimization/">最优化方法</a>
+          <a href="/stochastic/">应用随机过程</a>
+          <a href="/ode/">常微分方程</a>
+          <a href="/realanalysis/">实变函数</a>
+        </div>
+      </div>
+      <div class="nav-group">
+        <a class="nav-item active" href="misc.html">✏️ 杂记</a>
+        <div class="subnav">
+          <a href="misc-sea-train.html">海上列车</a>
+          <a class="active" href="misc-cloud-lighthouse.html">云上灯塔</a>
+          <a href="misc-snowlight-station.html">雪夜候车站</a>
+        </div>
+      </div>
+      <div class="nav-group">
+        <a class="nav-item" href="hobbies.html">🎨 兴趣爱好</a>
+        <div class="subnav">
+          <a href="hobby-novel.html">小说</a>
+          <a href="hobby-anime.html">动漫</a>
+          <a href="hobby-travel.html">旅行</a>
+        </div>
+      </div>
+      <a class="nav-item" href="pdfs.html">📄 PDF 笔记</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+    <h1>云上灯塔：在云端，慢一点</h1>
+    <p class="muted">让风经过，让时间慢下来。在云海深处，留一盏灯。</p>
+    <div class="piece-meta">
+      <span>2026-11-28</span><span>交互微缩场景</span><span>Three.js · 低多边形</span><span>可定制云岛</span>
+    </div>
+    <div class="stage-bar">
+      <button class="stage-btn primary" id="fsBtn" type="button">全屏体验</button>
+      <a class="stage-btn" href="works/cloud-lighthouse/index.html" target="_blank" rel="noopener">新窗口打开</a>
+      <button class="stage-btn" id="reloadBtn" type="button">重载画面</button>
+      <span class="stage-hint">拖动环绕 · 滚轮缩放 · 点击灯塔与小屋 · 右上角调节氛围</span>
+    </div>
+    <div class="stage-frame" id="stageFrame">
+      <iframe id="sceneFrame" src="works/cloud-lighthouse/index.html" title="云上灯塔：在云端，慢一点 交互场景" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe>
+    </div>
+    <section class="piece-notes">
+      <h2>一座可以停留的小岛</h2>
+      <p>白色灯塔守着云海，红顶小屋靠着木栈道。风把树冠吹向一边，细小的瀑布从层叠岩壁坠入云中，几只海鸟绕岛盘旋。这里没有终点，也没有需要完成的任务，只是一个可以短暂停留的微缩世界。</p>
+      <h2>把云岛调成喜欢的模样</h2>
+      <ul>
+        <li><b>三种时光</b>：晴朗白昼、暖色黄昏与静谧星夜。灯塔光束缓慢旋转，小屋的窗光会随夜色亮起。</li>
+        <li><b>岛屿定制</b>：右上角调节云量、风力与灯束亮度，给小屋换上陶红、鼠尾草或雾蓝屋顶，也可以隐藏建筑标记。偏好仅保存在当前浏览器。</li>
+        <li><b>靠近一点</b>：点击灯塔开关灯光，点击小屋拉近镜头；定制面板还可以切换全岛、灯塔与瀑布视角。</li>
+        <li><b>安静停留</b>：开启环境音听风与水，选择环岛漫游缓缓转一圈；沉浸模式隐藏界面，按 Esc 回来。</li>
+        <li><b>带走这一刻</b>：相机按钮可保存当前画面的 PNG 明信片。动画可随时暂停，触屏也支持单指环绕、双指缩放。</li>
+      </ul>
+      <h2>操作小抄</h2>
+      <p>点击画布后，<b>1 / 2 / 3</b> 切换时段，<b>L</b> 开关灯塔，<b>H</b> 靠近小屋，<b>R</b> 恢复全岛，<b>空格</b> 暂停动画，<b>Z</b> 切换沉浸模式；方向键环绕，<b>+ / −</b> 缩放。定制面板中的“恢复默认”可以清除这座岛的个性化设置。</p>
+      <h2>制作札记</h2>
+      <p>岛屿、分层岩石、建筑、草木与海鸟都由程序生成。草叶使用实例化几何与顶点位移，瀑布由变形水面、流动水纹与细小水滴组成。Three.js 与界面资源已打包在一个 HTML 中，没有外部模型、贴图或字体依赖。</p>
+    </section>
+    <footer>最后更新：2026-11-28</footer>
+  </main>
+
+</div>
+<script>
+  (function () {
+    var frame = document.getElementById('stageFrame');
+    var iframe = document.getElementById('sceneFrame');
+    document.getElementById('fsBtn').addEventListener('click', function () {
+      if (frame.requestFullscreen) { frame.requestFullscreen().catch(function () { window.open(iframe.src, '_blank'); }); }
+      else { window.open(iframe.src, '_blank'); }
+    });
+    document.getElementById('reloadBtn').addEventListener('click', function () {
+      iframe.src = iframe.src;
+    });
+  })();
+</script>
+<script src="assets/page-motion.js"></script>
+<script src="assets/visit-stats.js" defer></script>
+</body>
+</html>
