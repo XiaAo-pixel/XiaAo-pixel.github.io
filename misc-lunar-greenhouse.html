@@ -87,11 +87,7 @@
       <a class="stage-btn" href="works/lunar-greenhouse/index.html" target="_blank" rel="noopener">独立窗口打开</a>
       <button class="stage-btn" id="reloadBtn" type="button">重载画面</button>
     </div>
-    <div class="stage-frame" id="stageFrame" data-scene-src="works/lunar-greenhouse/index.html">
-      <img class="stage-poster" src="works/lunar-greenhouse/cover.jpg" alt="静海基地的透明穹顶和月面上的长阴影" decoding="async">
-      <div class="stage-cover">
-        <span class="stage-loader" role="status" aria-live="polite"><span class="stage-loader-dot" aria-hidden="true"></span><span class="stage-note">正在准备场景…</span></span>
-      </div>
+    <div class="stage-frame" id="stageFrame">
       <iframe id="sceneFrame" src="works/lunar-greenhouse/index.html" title="静海温室：月面育苗记交互场景" allow="fullscreen" allowfullscreen></iframe>
     </div>
     <section class="piece-notes">
@@ -103,7 +99,19 @@
   </main>
 
 </div>
-<script src="assets/scene-stage.js"></script>
+<script>
+  (function () {
+    var frame = document.getElementById('stageFrame');
+    var iframe = document.getElementById('sceneFrame');
+    document.getElementById('fsBtn').addEventListener('click', function () {
+      if (frame.requestFullscreen) { frame.requestFullscreen().catch(function () { window.open(iframe.src, '_blank'); }); }
+      else { window.open(iframe.src, '_blank'); }
+    });
+    document.getElementById('reloadBtn').addEventListener('click', function () {
+      iframe.src = iframe.src;
+    });
+  })();
+</script>
 <script src="assets/page-motion.js"></script>
 <script src="assets/visit-stats.js" defer></script>
 </body>
