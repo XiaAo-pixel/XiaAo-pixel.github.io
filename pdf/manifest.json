@@ -2,6 +2,13 @@
   "version": 1,
   "pdfs": [
     {
+      "file": "files/期末复习计划表.pdf",
+      "title": "期末复习计划表",
+      "category": "期末",
+      "size": 225947,
+      "added": "2026-11-30"
+    },
+    {
       "file": "files/贝叶斯统计方法基础教程（中译本）.pdf",
       "title": "贝叶斯统计方法基础教程（中译本）",
       "category": "统计",
