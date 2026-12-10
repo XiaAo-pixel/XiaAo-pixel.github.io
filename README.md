@@ -56,7 +56,7 @@ homepage/
 │   └── <课程代号>/.sections.json         生成清单（本地文件，不进仓库）
 ├── _layouts/note.html  笔记页模板（卡片版 / 整页阅读版都在这一个文件里）
 ├── assets/
-│   ├── outline.js       笔记页侧栏：本节大纲 + 随滚动高亮
+│   ├── note.js          笔记页：章节树 / 搜索 / 本页大纲 / 手机抽屉 / 证明折叠 / 专注阅读
 │   ├── bg-light.svg     内置浅色插画背景（无壁纸时的兜底）
 │   ├── bg-dark.svg      内置深色插画背景（无壁纸时的兜底）
 │   ├── wallpaper.jpg    （可选）你自己的壁纸，放进来就自动生效
@@ -327,14 +327,7 @@ python -m http.server 8765
 
 **本地预览的说明**：首页「最近更新」线上由 GitHub 云端的 Jekyll 渲染；本地双击或 `python -m http.server` 打开时会显示页面里内置的静态清单，不会再露出花括号代码。书封面页的分章目录等 Jekyll 生成内容，本地完整预览仍需安装 Ruby + Jekyll（进阶，可选），或直接 push 看线上效果。
 
-想单独看笔记页的版式（不装 Ruby），可以用仓库里的模拟脚本：先 `split-notes.ps1` 生成小节页，再
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File _preview\make-handmade.ps1
-# 然后浏览器打开 http://127.0.0.1:8765/_preview/handmade/ch01-03.html
-```
-
-它会用真实的小节内容和真实的 `style.css` / `outline.js` 拼出笔记页，用来调版式、验证侧栏大纲。`_preview/` 已在 `.gitignore` 与 `_config.yml` 里排除。
+想单独看笔记页的新版式（不装 Ruby），可以在本地用 `_preview/note-ui/` 的 LiquidJS 夹具渲染真实模板与已校验正文，再用 Edge 检查章节树、搜索、抽屉、大纲和证明折叠。该目录已在 `.gitignore` 与 `_config.yml` 里排除，不属于站点发布内容。
 
 ## 更新上线
 

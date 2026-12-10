@@ -346,7 +346,7 @@ nav { display: flex; flex-direction: column; gap: .25rem; }
   font-weight: 600;
 }
 
-/* 书目录：bookdown 式，侧栏常驻全书章节；当前章展开它的各个小节 */
+/* 书目录：任意章都可展开；当前章默认展开，其余章保留上次的展开状态（note.js） */
 .subnav.book-toc {
   max-height: 46vh;
   overflow-y: auto;
@@ -354,78 +354,75 @@ nav { display: flex; flex-direction: column; gap: .25rem; }
   scrollbar-width: thin;
   margin-bottom: .8rem;
 }
-.subnav.book-toc a {
-  font-size: .82rem;
-  line-height: 1.4;
-  padding: .22rem .5rem;
-}
 .subnav.book-toc::-webkit-scrollbar { width: 6px; }
 .subnav.book-toc::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 3px; }
 
-/* 章名（不可展开的小标题），当前章的小节缩进挂在它下面 */
-.book-chapter {
-  margin-top: .3rem;
+.chapter-group { margin: 0 0 .12rem; }
+.chapter-group > summary {
+  display: flex;
+  align-items: center;
+  gap: .42rem;
+  padding: .4rem .45rem;
+  border-radius: 8px;
   color: var(--text);
-  font-weight: 700;
-  font-size: .85rem !important;
+  font-size: .84rem;
+  font-weight: 650;
+  line-height: 1.35;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
 }
-.book-chapter:first-child { margin-top: 0; }
+.chapter-group > summary::-webkit-details-marker { display: none; }
+.chapter-group > summary::before {
+  content: "▸";
+  flex: none;
+  width: .8em;
+  color: var(--muted);
+  font-size: .72rem;
+  transition: transform .15s;
+}
+.chapter-group[open] > summary::before { transform: rotate(90deg); }
+.chapter-group > summary:hover { background: var(--accent-weak); }
+.chapter-group > summary:focus-visible { outline-offset: 1px; }
+.book-chapter-no {
+  flex: none;
+  color: var(--muted);
+  font-size: .68rem;
+  font-weight: 500;
+  letter-spacing: .02em;
+  font-variant-numeric: tabular-nums;
+}
+.book-chapter-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.book-sections {
+  margin: 0 0 .2rem .42rem;
+  padding-left: .55rem;
+  border-left: 1px solid var(--rule);
+}
 .book-section {
   display: block;
-  margin-left: .55rem;
-  padding-left: .75rem !important;
-  border-left: 2px solid var(--rule);
-  border-radius: 0 8px 8px 0;
+  margin: 0;
+  padding: .24rem .45rem !important;
+  border-radius: 7px;
   color: var(--muted);
+  font-size: .78rem;
+  line-height: 1.45;
+  text-decoration: none;
+  overflow-wrap: anywhere;
 }
-.book-section:hover { border-left-color: var(--rule); }
+.book-section:hover { color: var(--accent); background: var(--accent-weak); }
 .book-section.active {
   color: var(--accent);
   background: var(--accent-weak);
-  border-left-color: var(--accent);
-  font-weight: 600;
+  font-weight: 650;
+  box-shadow: inset 2px 0 0 var(--accent);
 }
-
-/* 当前小节内的大纲（h3/h4/h5）：挂在 .book-section.active 下面 */
-.book-outline { margin: .1rem 0 .35rem .55rem; }
-.book-outline > summary {
-  list-style: none;
-  cursor: pointer;
-  font-size: .74rem;
-  letter-spacing: .08em;
-  color: var(--muted);
-  padding: .18rem .5rem;
-  border-radius: 8px;
-  user-select: none;
-}
-.book-outline > summary::-webkit-details-marker { display: none; }
-.book-outline > summary::before {
-  content: "▸";
-  display: inline-block;
-  width: .9em;
-  transition: transform .15s;
-}
-.book-outline[open] > summary::before { transform: rotate(90deg); }
-.book-outline > summary:hover { color: var(--accent); background: var(--accent-weak); }
-.book-outline a {
-  display: block;
-  color: var(--muted);
-  text-decoration: none;
-  font-size: .78rem;
-  line-height: 1.4;
-  padding: .16rem .5rem .16rem .95rem;
-  border-left: 2px solid var(--rule);
-  border-radius: 0 8px 8px 0;
-}
-.book-outline a:hover { color: var(--accent); background: var(--accent-weak); }
-.book-outline a.current { color: var(--accent); font-weight: 600; border-left-color: var(--accent); }
-.book-outline .ol-kids { margin-left: .5rem; }
-.book-outline .ol-kids a { padding-left: 1.1rem; font-size: .75rem; }
-.book-outline .ol-node:empty { display: none; }
-/* 窄屏默认收起，点「本节大纲」才展开，免得目录占掉整个屏幕 */
-@media (max-width: 900px) {
-  .book-outline:not([open]) .subnav-book-outline { display: none; }
-}
+.book-section[hidden], .chapter-group[hidden] { display: none !important; }
+.book-toc-empty { margin: .2rem .45rem .6rem; color: var(--muted); font-size: .76rem; }
 
 /* 只给读屏软件的说明文字（侧栏里区分「第N章」与「第N.M节」） */
 .sr {
@@ -441,6 +438,7 @@ nav { display: flex; flex-direction: column; gap: .25rem; }
 /* 章节翻页条：页底「上一章 / 下一章」 */
 .pager {
   display: flex;
+  flex-direction: row;
   justify-content: space-between;
   gap: 1rem;
   margin-top: 2.6rem;
@@ -471,14 +469,17 @@ nav { display: flex; flex-direction: column; gap: .25rem; }
 /* ---- 右侧内容区 ---- */
 .content { padding: 2.2rem 2.5rem 1.6rem; min-width: 0; }
 
-/* ============ 章节笔记页：整页阅读版式（仿 Harvard bookdown） ============
-   左边一整条固定侧栏（书名 + 全书章节 + 当前章各小节 + 本节大纲），右边正文居中一栏。
-   侧栏吸顶、目录独立滚动；正文不再套磨砂卡片，更接近一本书的阅读感。 */
+/* ============ 章节笔记页：整页阅读版式（仿 bookdown） ============
+   左栏：书名 + 全书可展开章节树 + 书内搜索；中间正文；宽屏右栏：本页大纲。
+   侧栏吸顶、目录独立滚动；正文不再套磨砂卡片，更接近一本书的阅读感。
+   窄屏把左栏折成抽屉，顶部只留一条「目录 / 书名 / 大纲」工具栏。 */
 .page-note {
+  --note-sidebar-w: 272px;
+  --note-outline-w: 200px;
   max-width: none;
   margin: 0;
   min-height: 100vh;
-  grid-template-columns: 300px minmax(0, 1fr);
+  grid-template-columns: var(--note-sidebar-w) minmax(0, 1fr);
   background: transparent;
   border: none;
   border-radius: 0;
@@ -495,63 +496,103 @@ nav { display: flex; flex-direction: column; gap: .25rem; }
   display: flex;
   flex-direction: column;
   overflow: hidden;                 /* 只有目录内部滚动，侧栏本身不整体滚动 */
-  padding: 1.6rem 1.1rem 1.2rem;
+  padding: 1.25rem 1rem 1rem;
   background: var(--side-bg);
   border-right: 1px solid var(--rule);
 }
 .page-note .brand {
-  margin-bottom: .9rem;
-  padding-bottom: .9rem;
+  margin-bottom: .55rem;
+  padding-bottom: .7rem;
   border-bottom: 1px solid var(--rule);
 }
-.page-note nav { min-height: 0; }
+.page-note .sidebar-prefs { margin: 0 0 .5rem; gap: .3rem; }
+.page-note .sidebar-prefs .pref-btn { min-height: 28px; padding: .24rem .55rem; font-size: .74rem; }
+.page-note .note-nav { display: flex; flex-direction: column; align-items: stretch; gap: .2rem; flex: 1 1 auto; min-height: 0; }
+.page-note .nav-item { flex: none; }
+.page-note .note-nav > a { width: 100%; }
+.note-home { display: block; padding: .3rem .55rem; font-size: .82rem; text-align: left; }
 /* 书名：一条带底色的「本书」入口 */
 .note-book {
   display: block;
   flex: none;
-  padding: .45rem .7rem;
-  margin: .1rem 0 .5rem;
+  padding: .42rem .65rem;
+  margin: .05rem 0 .25rem;
   border-radius: 10px;
   background: var(--entry-bg);
   border: 1px solid var(--rule);
   color: var(--text);
   font-weight: 700;
-  font-size: .95rem;
+  font-size: .92rem;
+  text-align: left;
   text-decoration: none;
 }
 .note-book::before { content: "📖 "; }
 .note-book:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
-/* 目录（章 + 当前章的小节 + 本节大纲）在侧栏里独立滚动 */
+/* 目录（全书章节树）在侧栏里独立滚动 */
 .page-note .subnav.book-toc {
   max-height: none;
   flex: 1 1 auto;
   min-height: 0;
+  flex-direction: column;
+  flex-wrap: nowrap;
   margin: 0;
-  padding-left: .5rem;
+  padding-left: .1rem;
   overflow-y: auto;
 }
-.page-note .book-section.active { font-size: .85rem; }
-.page-note .book-outline a { font-size: .8rem; }
-.page-note .book-outline .ol-kids a { font-size: .77rem; }
-/* 页面顶部的返回条 */
+.sidebar-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .4rem;
+  margin-top: .55rem;
+  padding-top: .55rem;
+  border-top: 1px solid var(--rule);
+}
+.sidebar-top { color: var(--muted); font-size: .72rem; text-decoration: none; white-space: nowrap; }
+.sidebar-top:hover { color: var(--accent); text-decoration: none; }
+/* 页面顶部的面包屑与阅读工具 */
 .note-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  margin: 0 0 1.6rem;
-  padding: 0 0 .8rem;
+  margin: 0 0 1.5rem;
+  padding: 0 0 .75rem;
   border-bottom: 1px solid var(--rule);
-  font-size: .84rem;
+  font-size: .8rem;
 }
-.note-bar .back { color: var(--muted); }
-.note-bar .back:hover { color: var(--accent); text-decoration: none; }
+.crumbs { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: .35rem; min-width: 0; color: var(--muted); }
+.crumbs a { color: var(--muted); text-decoration: none; }
+.crumbs a:hover { color: var(--accent); text-decoration: none; }
+.crumb-sep { opacity: .55; }
+.crumb-current { color: var(--text); font-weight: 600; }
+.note-actions { display: flex; flex: none; gap: .4rem; }
+.note-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .3rem;
+  min-height: 32px;
+  padding: .28rem .65rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--entry-bg);
+  color: var(--muted);
+  font: inherit;
+  font-size: .76rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.note-action:hover { color: var(--accent); border-color: var(--accent); background: var(--accent-weak); }
+.note-action[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); background: var(--accent-weak); }
 /* 正文：居中一栏，行宽控制在适合阅读的范围；纸张浮在“书桌”背景上 */
 .page-note .content {
-  max-width: 880px;
-  margin: 1.6rem auto 2.4rem;
-  width: 100%;
-  padding: 3.2rem 3rem 4rem;
+  max-width: 840px;
+  margin: 1.4rem auto 2.2rem;
+  width: calc(100% - 2rem);
+  padding: 2.7rem 3rem 3.5rem;
   background:
     radial-gradient(640px 380px at 84% -8%, var(--note-sheet-glow-a), transparent 70%),
     radial-gradient(520px 340px at 8% 0%, var(--note-sheet-glow-b), transparent 70%),
@@ -1123,43 +1164,26 @@ body:not(.note-page) .sidebar[data-mobile-nav] [hidden] { display: none !importa
 /* 上传的照片头像（替换姓氏圆标后生效） */
 img.avatar { object-fit: cover; display: block; }
 
-/* ---- 笔记页窄屏：侧栏折到正文上方，大纲默认收起 ---- */
+/* ---- 笔记页窄屏：单栏正文，目录/大纲由 note.js 折成抽屉 ---- */
 @media (max-width: 900px) {
   .page-note { grid-template-columns: 1fr; min-height: 0; margin: 0; }
-  .page-note .sidebar {
+  .page-note .content {
+    width: auto;
+    padding: 1.7rem 1.15rem 2.2rem;
+    margin: .8rem .7rem 1.4rem;
+    border-radius: 16px;
+  }
+  .page-note .content h1 { font-size: 1.55rem; }
+  .page-note .note-actions { display: none; }
+  .note-bar { margin: 0 0 .85rem; padding-bottom: .45rem; font-size: .74rem; }
+  /* 没有 JS 时仍把完整目录铺在正文上方，不把导航藏起来 */
+  html:not(.js) .page-note .sidebar {
     position: static;
     height: auto;
-    padding: 1.2rem 1.1rem 1rem;
     border-right: none;
     border-bottom: 1px solid var(--rule);
   }
-  .page-note nav {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: .3rem;
-  }
-  .page-note .subnav.book-toc {
-    flex-basis: 100%;
-    width: 100%;
-    max-height: 46vh;
-    margin-top: .3rem;
-    /* 站内其它页面的窄屏规则会把 .subnav 变成横排，这里要改回竖排的章节树 */
-    flex-direction: column;
-    flex-wrap: nowrap;
-    align-items: stretch;
-    margin-left: 0;
-    padding-left: .5rem;
-    border-left: 2px solid var(--rule);
-  }
-  .page-note .book-chapter { flex: none; }
-  .page-note .book-section { flex: none; }
-  .page-note .content {
-    width: auto;
-    padding: 1.8rem 1.2rem 2.4rem;
-    margin: 1rem .8rem 1.6rem;
-    border-radius: 16px;
-  }
+  html:not(.js) .page-note .note-nav { flex-direction: column; }
 }
 
 /* ---- PDF 笔记书架（pdfs.html）---- */
@@ -1285,4 +1309,479 @@ img.avatar { object-fit: cover; display: block; }
   .lb-prev { left: calc(50% - 52px); }
   .lb-next { left: calc(50% + 10px); }
   .lb-img { max-height: 64vh; }
+}
+
+/* ==========================================================================
+   笔记页阅读导航（note.js 增强）
+   目录树 / 书内搜索 / 本页大纲 / 手机抽屉 / 证明折叠 / 专注阅读 / 阅读记忆
+   ========================================================================== */
+
+/* 顶部阅读进度：只做视觉提示，不拦截指针 */
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  height: 3px;
+  pointer-events: none;
+}
+.reading-progress span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform .1s linear;
+}
+
+/* 书内搜索：只筛章节标题，不读取正文，输入即筛选 */
+.book-search { position: relative; flex: none; margin: .2rem 0 0; }
+.book-search-input {
+  width: 100%;
+  min-height: 34px;
+  padding: .38rem 1.9rem .38rem .62rem;
+  border: 1px solid var(--rule);
+  border-radius: 9px;
+  background: var(--entry-bg);
+  color: var(--text);
+  font: inherit;
+  font-size: .8rem;
+  line-height: 1.4;
+}
+.book-search-input::placeholder { color: var(--muted); opacity: .85; }
+.book-search-input:focus {
+  outline: 2px solid var(--accent-weak);
+  border-color: var(--accent);
+}
+.book-search-key {
+  position: absolute;
+  top: 50%;
+  right: .42rem;
+  transform: translateY(-50%);
+  padding: 0 .28rem;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: .68rem;
+  line-height: 1.4;
+  pointer-events: none;
+}
+.book-search-status {
+  flex: none;
+  min-height: 1.1em;
+  margin: 0 0 .25rem;
+  color: var(--muted);
+  font-size: .7rem;
+  line-height: 1.4;
+}
+.book-search-status:empty { display: none; }
+
+/* 宽屏三栏：本页大纲常驻右栏；中等屏幕改为按需抽屉 */
+@media (min-width: 1280px) {
+  .page-note {
+    grid-template-columns: var(--note-sidebar-w) minmax(0, 1fr) var(--note-outline-w);
+  }
+  .page-note.no-outline { grid-template-columns: var(--note-sidebar-w) minmax(0, 1fr); }
+  .page-note.no-outline .page-outline { display: none; }
+  .page-note .page-outline {
+    display: block;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .note-action-outline { display: none; }
+}
+.page-outline {
+  display: none;
+  padding: 1.35rem .85rem 1.5rem 1rem;
+  border-left: 1px solid var(--rule);
+  background: var(--side-bg);
+  overflow-y: auto;
+}
+.page-outline::-webkit-scrollbar { width: 6px; }
+.page-outline::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 3px; }
+.page-outline-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .4rem;
+  margin: 0 0 .55rem;
+}
+.page-outline-title {
+  color: var(--muted);
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+}
+.outline-list { display: flex; flex-direction: column; align-items: stretch; gap: .02rem; }
+.outline-link {
+  display: block;
+  width: 100%;
+  padding: .24rem .42rem;
+  border-left: 2px solid transparent;
+  border-radius: 0 7px 7px 0;
+  color: var(--muted);
+  font-size: .76rem;
+  line-height: 1.45;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.outline-link[data-level="1"] { padding-left: .95rem; font-size: .73rem; }
+.outline-link[data-level="2"] { padding-left: 1.35rem; font-size: .72rem; }
+.outline-link:hover { color: var(--accent); background: var(--accent-weak); text-decoration: none; }
+.outline-link.current {
+  color: var(--accent);
+  border-left-color: var(--accent);
+  background: var(--accent-weak);
+  font-weight: 600;
+}
+.ol-dot {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-right: .32rem;
+  border-radius: 50%;
+  background: var(--muted);
+  opacity: .55;
+  vertical-align: middle;
+}
+.outline-link[data-kind="定义"] .ol-dot { background: var(--box-accent-2); }
+.outline-link[data-kind="定理"] .ol-dot,
+.outline-link[data-kind="命题"] .ol-dot { background: var(--box-accent); }
+.outline-link[data-kind="引理"] .ol-dot,
+.outline-link[data-kind="推论"] .ol-dot { background: var(--box-accent-5); }
+.outline-link[data-kind="例"] .ol-dot,
+.outline-link[data-kind="例题"] .ol-dot { background: var(--box-accent-3); }
+.outline-link.current .ol-dot { opacity: 1; }
+.outline-empty { margin: .35rem .42rem; color: var(--muted); font-size: .74rem; line-height: 1.55; }
+.outline-empty[hidden] { display: none; }
+
+/* 手机 / 平板才出现的抽屉按钮与遮罩 */
+.note-mobilebar { display: none; }
+.drawer-close {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  background: var(--entry-bg);
+  color: var(--muted);
+  font: inherit;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.drawer-close:hover { color: var(--accent); border-color: var(--accent); background: var(--accent-weak); }
+.note-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: rgba(12, 16, 28, .42);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+.note-scrim[hidden] { display: none; }
+body.note-drawer-open { overflow: hidden; }
+
+@media (max-width: 900px) {
+  html.note-js body.note-page { padding-top: 56px; }
+  /* 16px 避免 iOS 聚焦输入框时自动放大页面 */
+  .book-search-input { font-size: 16px; }
+  .book-search-key { display: none; }
+  html.note-js .note-mobilebar {
+    display: flex;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 60;
+    height: 56px;
+    align-items: center;
+    gap: .35rem;
+    padding: .3rem .5rem;
+    background: var(--side-bg);
+    border-bottom: 1px solid var(--rule);
+    box-shadow: 0 2px 12px rgba(30, 40, 70, .06);
+  }
+  .note-mobilebtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .28rem;
+    flex: none;
+    min-height: 44px;
+    padding: .3rem .55rem;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: .8rem;
+    cursor: pointer;
+  }
+  .note-mobilebtn:hover { background: var(--accent-weak); color: var(--accent); }
+  .note-mobilebtn-ico { color: var(--muted); font-size: .92rem; line-height: 1; }
+  .note-mobilebar-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: .82rem;
+    font-weight: 650;
+  }
+  html.note-js .drawer-close { display: inline-flex; }
+  html.note-js .page-note .sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 80;
+    width: min(88vw, 330px);
+    height: 100dvh;
+    padding: 1.1rem 1rem calc(1rem + env(safe-area-inset-bottom));
+    border-right: 1px solid var(--rule);
+    border-radius: 0 16px 16px 0;
+    box-shadow: 0 24px 60px rgba(10, 16, 32, .28);
+    transform: translateX(-104%);
+    transition: transform .22s cubic-bezier(.22, 1, .36, 1);
+  }
+  html.note-js body.note-drawer-toc .page-note .sidebar { transform: none; }
+  html.note-js .page-note .sidebar .drawer-close { position: absolute; top: .55rem; right: .55rem; }
+  html.note-js .page-note .sidebar .brand { padding-right: 2.4rem; }
+  /* 抽屉里的目录项加大触控面积 */
+  .chapter-group > summary { min-height: 40px; }
+  .book-section { padding: .36rem .5rem !important; }
+  .outline-link { padding: .38rem .45rem; }
+}
+
+/* 平板：大纲从右侧滑出；>=1280 时它是常驻第三栏，按钮隐藏 */
+@media (max-width: 1279px) {
+  html.note-js .page-note .page-outline {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 80;
+    width: min(88vw, 340px);
+    height: 100dvh;
+    padding: 1rem .9rem calc(1rem + env(safe-area-inset-bottom));
+    border-left: 1px solid var(--rule);
+    border-radius: 16px 0 0 16px;
+    box-shadow: -20px 0 60px rgba(10, 16, 32, .28);
+    transform: translateX(104%);
+    transition: transform .22s cubic-bezier(.22, 1, .36, 1);
+  }
+  html.note-js body.note-drawer-outline .page-outline { transform: none; }
+  html.note-js .outline-close { display: inline-flex; }
+  .page-outline-head { flex: none; }
+  .outline-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+}
+
+/* 证明默认展开，标题旁的圆角按钮可单独收起，便于复习时只看结论 */
+.proof-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: .32rem;
+  margin: .35rem 0 .2rem;
+  padding: .16rem .58rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--entry-bg);
+  color: var(--muted);
+  font: inherit;
+  font-size: .74rem;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.proof-toggle:hover { color: var(--accent); border-color: var(--accent); background: var(--accent-weak); }
+.proof-chev { font-size: .68rem; line-height: 1; transition: transform .15s; }
+.proof-toggle[aria-expanded="false"] .proof-chev { transform: rotate(-90deg); }
+.proof-hidden { display: none !important; }
+/* 折叠证明时临时包住证明内容，不能继承「语义容器」的卡片外观 */
+.page-note .content > div.proof-wrap { margin: 0; padding: 0; border: 0; background: none; }
+
+/* 定理 / 定义块：轻量底纹与色条，标签用强调色，不再整块浓色 */
+.page-note .content blockquote {
+  margin: 1rem 0;
+  padding: .7rem 1rem .75rem;
+  border-left: 3px solid var(--accent);
+  border-radius: 4px 10px 10px 4px;
+  background: var(--tint-theorem);
+}
+.page-note .content blockquote > p:first-child > strong:first-child { color: var(--accent); }
+/* 定义 / 定理 / 例子用很淡的色相区分，避免整块浓色卡片 */
+.page-note .content blockquote[data-kind="定义"] { border-left-color: var(--box-accent-2); background: var(--tint-def); }
+.page-note .content blockquote[data-kind="定理"],
+.page-note .content blockquote[data-kind="命题"] { border-left-color: var(--box-accent); background: var(--tint-theorem); }
+.page-note .content blockquote[data-kind="引理"],
+.page-note .content blockquote[data-kind="推论"] { border-left-color: var(--box-accent-5); background: var(--tint-lemma); }
+.page-note .content blockquote[data-kind="例"],
+.page-note .content blockquote[data-kind="例题"] { border-left-color: var(--box-accent-3); background: var(--tint-example); }
+.page-note .content blockquote[data-kind="假设"] { border-left-color: var(--box-accent-4); background: var(--tint-note); }
+.page-note .content h2,
+.page-note .content h3,
+.page-note .content h4,
+.page-note .content h5,
+.page-note .content h6,
+.page-note .content blockquote[id],
+.page-note .content p[id],
+.page-note .content div[id] { scroll-margin-top: 78px; }
+.page-note #top { scroll-margin-top: 70px; }
+.note-page [hidden] { display: none !important; }
+
+/* 上次阅读位置：底部轻提示，不自动跳转，避免打断从页首开始的阅读 */
+.resume-chip {
+  position: fixed;
+  left: 50%;
+  bottom: 1rem;
+  transform: translateX(-50%);
+  z-index: 85;
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  max-width: min(430px, calc(100vw - 2rem));
+  padding: .55rem .6rem .55rem .85rem;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  font-size: .78rem;
+  line-height: 1.45;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.resume-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.resume-text strong { font-weight: 600; }
+.resume-go {
+  flex: none;
+  min-height: 30px;
+  padding: .2rem .6rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-size: .75rem;
+  cursor: pointer;
+}
+.resume-dismiss {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.resume-dismiss:hover { background: var(--accent-weak); color: var(--accent); }
+
+/* 专注阅读：隐藏目录、工具栏和大纲，只留正文与退出按钮 */
+body.note-focus .page-note { grid-template-columns: minmax(0, 1fr) !important; }
+body.note-focus .page-note .sidebar,
+body.note-focus .page-outline,
+body.note-focus .note-mobilebar,
+body.note-focus .note-bar,
+body.note-focus .note-scrim { display: none !important; }
+body.note-focus.note-page { padding-top: 0 !important; }
+body.note-focus .page-note .content { max-width: 820px; margin: 1.6rem auto 2rem; }
+.focus-exit { display: none; }
+body.note-focus .focus-exit {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 95;
+  min-height: 38px;
+  padding: .35rem .8rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--muted);
+  font: inherit;
+  font-size: .78rem;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+body.note-focus .focus-exit:hover { color: var(--accent); border-color: var(--accent); }
+body.note-focus .resume-chip,
+body.note-drawer-open .resume-chip { display: none; }
+
+@media (max-width: 900px) {
+  body.note-focus .page-note .content { margin: .8rem .5rem 1.2rem; padding: 1.5rem 1rem 2rem; }
+  .resume-chip { left: .6rem; right: auto; bottom: calc(.6rem + env(safe-area-inset-bottom)); transform: none; }
+}
+@media (max-width: 560px) {
+  /* 手机面包屑只留「书名 / 章」，避免在 320px 上折成两行 */
+  .crumbs > :nth-child(-n + 2) { display: none; }
+}
+
+/* 减少动态效果：抽屉与平滑滚动直接到位 */
+@media (prefers-reduced-motion: reduce) {
+  .chapter-group > summary::before,
+  .proof-chev,
+  .reading-progress span { transition: none; }
+  html.note-js .page-note .sidebar,
+  html.note-js .page-note .page-outline { transition: none; }
+}
+
+/* 没有 JS（或 note.js 未加载）时隐藏无功能的搜索 / 专注入口，保留原生目录与翻页 */
+html:not(.js) .book-search,
+html:not(.js) .note-actions,
+html:not(.js) .sidebar-foot,
+html.js:not(.note-js) .book-search,
+html.js:not(.note-js) .note-actions,
+html.js:not(.note-js) .sidebar-foot { display: none !important; }
+@media (max-width: 900px) {
+  /* note.js 没加载时不要把目录固定到屏幕外，回退成正文上方的普通目录 */
+  html.js:not(.note-js) .page-note .sidebar {
+    position: static;
+    height: auto;
+    padding: 1.2rem 1rem;
+    border-right: none;
+    border-bottom: 1px solid var(--rule);
+  }
+  html.js:not(.note-js) .page-note .subnav.book-toc { max-height: 60vh; }
+}
+
+@media print {
+  .note-mobilebar,
+  .page-outline,
+  .page-note .sidebar,
+  .reading-progress,
+  .note-bar,
+  .note-scrim,
+  .focus-exit,
+  .proof-toggle,
+  .resume-chip { display: none !important; }
+  body.note-page { background: #fff; padding: 0 !important; color: #111; }
+  body.note-page::after { display: none; }
+  .page-note .content a { color: #111; text-decoration: underline; }
+  .page-note { display: block; }
+  .page-note .content {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    background: #fff;
+  }
+  .proof-hidden { display: block !important; }
 }

@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ page.title }} | XiaAo</title>
+  <script>document.documentElement.classList.add('js');</script>
   <script src="/assets/prefs.js"></script>
   <link rel="stylesheet" href="/style.css">
   <script>
@@ -17,21 +18,20 @@
   <script defer src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <script defer src="/assets/mermaid-init.js"></script>
 {% endif %}
-  <script defer src="/assets/outline.js"></script>
+  <script defer src="/assets/note.js"></script>
 </head>
-<body class="note-page">
-{% comment %} 笔记页 = 独立整页阅读版式（仿 Harvard bookdown）：
-     左侧栏「书名 + 全书章节 + 当前章各小节 + 当前小节内大纲」，右侧正文。
-     侧栏不列站内其它栏目，避免臃肿——从「← 主页」或书名回总览再进。
+<body class="note-page" data-note-kind="{{ page.kind | default: 'note' }}" data-course="{{ page.course }}">
+{% comment %} 笔记页 = 独立整页阅读版式（仿 bookdown）：
+     左侧「书名 + 可展开章节树 + 书内搜索」，中间正文，宽屏右侧「本页大纲」。
+     窄屏把左侧折成抽屉，顶部只留「目录 / 书名 / 大纲」一条工具栏。
 
      实现注意：**不要**在这里用 where / sort / push 过滤器。
      GitHub Pages 的 Liquid 下 `where: "course", page.course` 与 `sort: "order"`
      会抛 "comparison of Array with Array failed"，所以书名 / 章节 / 翻页
-     全部用「单遍循环 + order 分组 + url 前缀判章」算出来。 {% endcomment %}
+     全部用「单遍循环 + order 分组」算出来。
 
-{% comment %} 本页所在章的 url 前缀，例如 /statistics/ch07-01.html → /statistics/ch07-
-     用它判断某个页面是不是「本章的小节」（同一章的所有小节页共享这个前缀） {% endcomment %}
-{% assign chapter_prefix = page.url | split: "." | first | slice: 0, 16 %}
+     本页既服务「一章多页」的小节页（kind: note），也服务使用同一版式的
+     书的封面（kind: book）；封面没有 order，因此不会有当前章和翻页。 {% endcomment %}
 
 {% comment %} 第 1 遍：找本书封面页 {% endcomment %}
 {% assign cover = nil %}
@@ -39,47 +39,101 @@
   {% if p.course == page.course and p.kind == "book" %}{% assign cover = p %}{% endif %}
 {% endfor %}
 
+<div class="reading-progress" aria-hidden="true"><span></span></div>
+
+<header class="note-mobilebar">
+  <button type="button" class="note-mobilebtn" data-drawer-open="toc" aria-controls="note-sidebar" aria-expanded="false">
+    <span class="note-mobilebtn-ico" aria-hidden="true">☰</span><span>目录</span>
+  </button>
+  <span class="note-mobilebar-title">{{ cover.title | default: page.title }}</span>
+  <button type="button" class="note-mobilebtn" data-drawer-open="outline" aria-controls="page-outline" aria-expanded="false">
+    <span>大纲</span><span class="note-mobilebtn-ico" aria-hidden="true">☷</span>
+  </button>
+</header>
+
 <div class="page page-note">
 
-  <aside class="sidebar">
+  <aside class="sidebar" id="note-sidebar" aria-label="本书目录">
+    <button type="button" class="drawer-close" data-drawer-close aria-label="关闭目录">×</button>
     <a class="brand" href="/index.html">
       <img class="avatar" src="/assets/avatar.jpg" alt="头像">
       <span class="name">XiaAo</span>
     </a>
-    <nav>
-      <a class="nav-item" href="/index.html">← 主页</a>
+    <nav class="note-nav" aria-label="全书章节">
+      <a class="nav-item note-home" href="/courses.html">← 课程笔记</a>
       <a class="note-book" href="{{ cover.url | default: '/courses.html' }}">{{ cover.title | default: page.course }}</a>
-      <div class="subnav book-toc" aria-label="本书目录">
+
+      <div class="book-search" role="search">
+        <label class="sr" for="book-search">搜索本书章节</label>
+        <input id="book-search" class="book-search-input" type="search" placeholder="搜索章节…" autocomplete="off" spellcheck="false">
+        <kbd class="book-search-key" aria-hidden="true">/</kbd>
+      </div>
+      <p class="book-search-status" id="book-search-status" role="status" aria-live="polite"></p>
+
+      <div class="subnav book-toc">
 {% comment %} 第 2 遍：site.pages 按 url 排序，ch<章>-<节> 本身就是阅读顺序。
-     order 一变就是新的一章：出一行章名（标题取该章第一节的 chapter 字段）；
-     属于本章（url 前缀相同）的页面再作为小节列出来，当前小节高亮。 {% endcomment %}
+     order 一变就开一个新 <details>（整章可展开），当前章默认展开；
+     章标题取该章第一节的 chapter 字段。 {% endcomment %}
 {% assign last_order = "" %}
 {% assign last_chapter = "" %}
 {% for p in site.pages %}
   {% if p.course == page.course and p.order %}
     {% if p.order != last_order %}
+      {% if last_order != "" %}
+          </div>
+        </details>
+      {% endif %}
       {% assign last_order = p.order %}
       {% assign last_chapter = p.chapter | default: p.title %}
-      <a class="book-chapter" href="{{ p.url }}"><span class="sr">第 {{ p.order }} 章 </span>{{ last_chapter }}</a>
+        <details class="chapter-group" data-chapter="{{ p.order }}"{% if p.order == page.order %} open{% endif %}>
+          <summary class="book-chapter">
+            <span class="book-chapter-no">第 {{ p.order | plus: 0 }} 章</span>
+            <span class="book-chapter-name">{{ last_chapter }}</span>
+          </summary>
+          <div class="book-sections">
     {% endif %}
-    {% assign in_chapter = false %}
-    {% if p.order == page.order %}{% assign in_chapter = true %}{% endif %}
-    {% if in_chapter %}
-      <a class="book-section{% if p.url == page.url %} active{% endif %}" href="{{ p.url }}"><span class="sr">{{ last_chapter }} </span>{{ p.title | split: "·" | last | strip }}</a>
-    {% endif %}
+            <a class="book-section{% if p.url == page.url %} active{% endif %}" href="{{ p.url }}"{% if p.url == page.url %} aria-current="page"{% endif %}>{{ p.title | split: "·" | last | strip }}</a>
   {% endif %}
 {% endfor %}
+{% if last_order != "" %}
+          </div>
+        </details>
+{% endif %}
       </div>
+      <p class="book-toc-empty" hidden>没有匹配的章节</p>
     </nav>
+    <div class="sidebar-foot">
+      <button type="button" class="note-action focus-toggle" data-focus-toggle aria-pressed="false">专注阅读</button>
+      <a class="sidebar-top" href="#top">回到顶部 ↑</a>
+    </div>
   </aside>
 
-  <main class="content">
+  <div class="note-scrim" data-drawer-close aria-hidden="true" hidden></div>
+
+  <main class="content" id="top">
     <div class="note-bar">
-      <a class="back" href="{{ cover.url | default: '/courses.html' }}">← 返回《{{ cover.title | default: page.course }}》</a>
-      <a href="/index.html">主页</a>
+      <nav class="crumbs" aria-label="当前位置">
+        <a href="/courses.html">课程笔记</a>
+        {% if cover %}
+          <span class="crumb-sep" aria-hidden="true">/</span>
+          {% if page.url == cover.url %}
+            <span aria-current="page">{{ cover.title }}</span>
+          {% else %}
+            <a href="{{ cover.url }}">{{ cover.title }}</a>
+          {% endif %}
+        {% endif %}
+        {% if page.chapter %}
+          <span class="crumb-sep" aria-hidden="true">/</span>
+          <span class="crumb-current" aria-current="page">{{ page.chapter }}</span>
+        {% endif %}
+      </nav>
+      <div class="note-actions">
+        <button type="button" class="note-action note-action-outline" data-drawer-open="outline" aria-controls="page-outline" aria-expanded="false">本页大纲</button>
+        <button type="button" class="note-action focus-toggle" data-focus-toggle aria-pressed="false">专注阅读</button>
+      </div>
     </div>
     <h1>{{ page.title }}</h1>
-    <p class="muted">{{ page.date | date: "%Y-%m-%d" }}</p>
+    <p class="muted note-date">{{ page.date | date: "%Y-%m-%d" }}</p>
 
     {{ content }}
 
@@ -100,13 +154,24 @@
     {% endif %}
   {% endif %}
 {% endfor %}
+    {% if prev or next %}
     <nav class="pager" aria-label="小节翻页">
       {% if prev %}<a class="prev" href="{{ prev.url }}"><span class="hint">← 上一节</span><span class="t">{{ prev.title | split: "·" | last | strip }}</span></a>{% else %}<span class="prev" aria-hidden="true"></span>{% endif %}
       {% if next %}<a class="next" href="{{ next.url }}"><span class="hint">下一节 →</span><span class="t">{{ next.title | split: "·" | last | strip }}</span></a>{% else %}<span class="next" aria-hidden="true"></span>{% endif %}
     </nav>
+    {% endif %}
 
     <footer>最后更新：{{ page.date | date: "%Y-%m-%d" }}</footer>
   </main>
+
+  <aside class="page-outline" id="page-outline" aria-label="本页大纲">
+    <div class="page-outline-head">
+      <span class="page-outline-title">本页大纲</span>
+      <button type="button" class="drawer-close outline-close" data-drawer-close aria-label="关闭本页大纲">×</button>
+    </div>
+    <nav class="outline-list" aria-label="本页标题与定义定理"></nav>
+    <p class="outline-empty" hidden>本页暂无分节标题</p>
+  </aside>
 
 </div>
 <script src="/assets/visit-stats.js" defer></script>
