@@ -9,7 +9,7 @@ date: 2026-10-26
 
 本章用幂级数法（power series method）研究常微分方程。首先通过优级数证明解析解的存在性；随后讨论二阶线性方程在常点与正则奇点附近的解，并用几类典型方程说明计算方法。
 
-## 4.1 柯西解析解理论
+## 4.1 Cauchy 解析解理论
 
 考虑初值问题（initial value problem）
 
@@ -20,7 +20,7 @@ y(x_0)=y_0,
 \end{cases}
 $$
 
-其中 $$f$$ 在包含 $$(x_0,y_0)$$ 的区域 $$\Omega\subseteq\mathbb{R}\times\mathbb{R}^n$$ 内为解析函数（analytic function）。皮卡定理（Picard theorem）已经保证局部解的存在唯一性；接下来要证明，这个解本身也是解析的。
+其中 $$f$$ 在包含 $$(x_0,y_0)$$ 的区域 $$\Omega\subseteq\mathbb{R}\times\mathbb{R}^n$$ 内为解析函数（analytic function）。Picard 定理（Picard theorem）已经保证局部解的存在唯一性；接下来要证明，这个解本身也是解析的。
 
 > **定义：优级数（majorant series）。** 考虑两个幂级数
 >
@@ -104,9 +104,9 @@ $$
 >
 > 因此可以继续对根式作幂级数展开。这就给出了 $$y_k=y_{0k}+z$$ 的解析表达式。$$\square$$
 
-> **定理：柯西解析解定理（Cauchy's analytic existence theorem）。** 若 $$f(x,y)$$ 在 $$(x_0,y_0)$$ 附近解析，则上述初值问题有唯一的局部解析解；选定前述 $$a,b,M$$ 后，解至少在 $$\vert x-x_0\vert <\rho$$ 内解析。
+> **定理：Cauchy 解析解定理（Cauchy's analytic existence theorem）。** 若 $$f(x,y)$$ 在 $$(x_0,y_0)$$ 附近解析，则上述初值问题有唯一的局部解析解；选定前述 $$a,b,M$$ 后，解至少在 $$\vert x-x_0\vert <\rho$$ 内解析。
 >
-> **证明。** 解析性蕴含局部利普希茨条件，故唯一性由皮卡定理得到。下面证明解析性。
+> **证明。** 解析性蕴含局部 Lipschitz 条件，故唯一性由 Picard 定理得到。下面证明解析性。
 >
 > 写成
 >
@@ -143,7 +143,7 @@ $$
 >
 > **校订说明。** 原笔记的二阶系数中漏写了链式法则的乘积与求和，这里已补全。
 
-> **例：里卡蒂方程（Riccati equation）。** 对于 $$y'+y^2=x$$，设 $$y=\sum_{n\ge0}c_nx^n$$。代入后得到
+> **例：Riccati 方程（Riccati equation）。** 对于 $$y'+y^2=x$$，设 $$y=\sum_{n\ge0}c_nx^n$$。代入后得到
 >
 > $$
 > \sum_{k\ge1}kc_kx^{k-1}
@@ -164,7 +164,7 @@ $$
 
 ## 4.2 用幂级数求解二阶线性方程
 
-考虑 $$A(x)y''+B(x)y'+C(x)y=0$$，其中 $$A,B,C$$ 为解析函数。能否直接使用普通的 泰勒级数，取决于最高阶导数的系数在展开点是否为零。
+考虑 $$A(x)y''+B(x)y'+C(x)y=0$$，其中 $$A,B,C$$ 为解析函数。能否直接使用普通的 Taylor 级数，取决于最高阶导数的系数在展开点是否为零。
 
 ### 4.2.1 常点处的幂级数解
 
@@ -174,7 +174,7 @@ $$
 y''+p(x)y'+q(x)y=0.
 $$
 
-> **定理。** 若 $$p,q$$ 在以 $$x_0$$ 为中心、半径为 $$r$$ 的圆盘内解析，则对任意给定的 $$y(x_0),y'(x_0)$$，初值问题的唯一解也在该圆盘内解析。相应地，它的 泰勒级数在 $$\vert x-x_0\vert <r$$ 内收敛。
+> **定理。** 若 $$p,q$$ 在以 $$x_0$$ 为中心、半径为 $$r$$ 的圆盘内解析，则对任意给定的 $$y(x_0),y'(x_0)$$，初值问题的唯一解也在该圆盘内解析。相应地，它的 Taylor 级数在 $$\vert x-x_0\vert <r$$ 内收敛。
 >
 > **证明思路。** 令 $$w=(y,y')^{\mathsf T}$$，则
 >
@@ -186,7 +186,7 @@ $$
 >
 > **校订说明。** 这里的半径指系数幂级数的解析半径，而不是仅指实轴上的区间。原笔记试图让前一节估计中的 $$\beta\to\infty$$，但其中的 $$M$$ 也可能依赖 $$\beta$$，不能直接据此取极限。
 
-> **例：埃尔米特方程（Hermite equation）。** 考虑 $$y''-2xy'+\lambda y=0$$。设 $$y=\sum_{n\ge0}c_nx^n$$，则
+> **例：Hermite 方程（Hermite equation）。** 考虑 $$y''-2xy'+\lambda y=0$$。设 $$y=\sum_{n\ge0}c_nx^n$$，则
 >
 > $$
 > \sum_{k\ge0}(k+2)(k+1)c_{k+2}x^k
@@ -200,9 +200,9 @@ $$
 > c_{n+2}=\frac{2n-\lambda}{(n+2)(n+1)}c_n,\qquad n\ge0.
 > $$
 >
-> 当 $$\lambda=2N$$、$$N\in\mathbb{Z}_{\ge0}$$ 时，与 $$N$$ 同奇偶的那一支级数可以终止；将另一支的初始系数置零，就得到一个 $$N$$ 次多项式解。经通常的归一化后，它称为 埃尔米特多项式（Hermite polynomial）。注意：并非任意偶整数 $$\lambda$$ 都产生多项式解，也不是此时的每个解都是多项式。
+> 当 $$\lambda=2N$$、$$N\in\mathbb{Z}_{\ge0}$$ 时，与 $$N$$ 同奇偶的那一支级数可以终止；将另一支的初始系数置零，就得到一个 $$N$$ 次多项式解。经通常的归一化后，它称为 Hermite 多项式（Hermite polynomial）。注意：并非任意偶整数 $$\lambda$$ 都产生多项式解，也不是此时的每个解都是多项式。
 
-> **例：勒让德方程（Legendre equation）。** 在 $$x=0$$ 附近考虑
+> **例：Legendre 方程（Legendre equation）。** 在 $$x=0$$ 附近考虑
 >
 > $$
 > (1-x^2)y''-2xy'+\lambda(\lambda+1)y=0.
@@ -216,11 +216,11 @@ $$
 >
 > 因而，偶次和奇次系数分别构成一条递推链。
 
-### 4.2.2 奇点与 弗罗贝尼乌斯方法
+### 4.2.2 奇点与 Frobenius 方法
 
 若 $$A(x_0)=0$$，则需要研究奇点（singular point）附近的解。普通幂级数往往不足以描述它们；下面两个例子说明为何要引入更一般的幂。
 
-> **例：欧拉方程（Euler equation）。** 对于 $$x^2y''-2y=0$$，尝试 $$y=x^\rho$$，得到
+> **例：Euler 方程（Euler equation）。** 对于 $$x^2y''-2y=0$$，尝试 $$y=x^\rho$$，得到
 >
 > $$
 > \rho(\rho-1)-2=0,\qquad \rho=2\ \text{或}\ -1.
@@ -253,7 +253,7 @@ $$
 >
 > 的表达式称为指数为 $$\rho$$ 的广义幂级数。涉及非整数幂或对数时，需要选定 $$x_0$$ 一侧的区间，或在复平面中选定一个分支。以下平移至 $$x_0=0$$ 后，默认在 $$x>0$$ 上讨论。
 
-> **弗罗贝尼乌斯定理（Frobenius theorem）。** 设方程可写成
+> **Frobenius 定理（Frobenius theorem）。** 设方程可写成
 >
 > $$
 > (x-x_0)^2P(x)y''+(x-x_0)Q(x)y'+R(x)y=0,
@@ -273,7 +273,7 @@ $$
 > y=\sum_{n\ge0}c_n(x-x_0)^{n+\rho},\qquad c_0\ne0.
 > $$
 
-> **说明。** 先回忆常系数的 欧拉型方程 $$x^2y''+p_0xy'+q_0y=0$$。代入 $$y=x^\rho$$，可得
+> **说明。** 先回忆常系数的 Euler 型方程 $$x^2y''+p_0xy'+q_0y=0$$。代入 $$y=x^\rho$$，可得
 >
 > $$
 > \rho(\rho-1)+p_0\rho+q_0=0.
@@ -362,11 +362,11 @@ $$
 > y_2(x)=C\,y_1(x)\ln x+\sum_{n\ge0}b_nx^{n+\rho_2}.
 > $$
 >
-> 这里的常数 $$C$$ 可能为零，不能预先将其固定为 $$1$$；半整数阶 贝塞尔方程就是不需要对数项的例子。
+> 这里的常数 $$C$$ 可能为零，不能预先将其固定为 $$1$$；半整数阶 Bessel 方程就是不需要对数项的例子。
 
-### 4.2.3 贝塞尔方程与 贝塞尔函数
+### 4.2.3 Bessel 方程与 Bessel 函数
 
-考虑 贝塞尔方程（Bessel equation）
+考虑 Bessel 方程（Bessel equation）
 
 $$
 x^2y''+xy'+(x^2-\alpha^2)y=0,\qquad \alpha\ge0.
@@ -399,7 +399,7 @@ $$
 c_{2k}=\frac{(-1)^kc_0}{2^{2k}(\rho+1)(\rho+2)\cdots(\rho+k)\,k!}.
 $$
 
-取 $$c_0=1/[2^\rho\Gamma(\rho+1)]$$，便得到第一类 贝塞尔函数（Bessel function of the first kind）
+取 $$c_0=1/[2^\rho\Gamma(\rho+1)]$$，便得到第一类 Bessel 函数（Bessel function of the first kind）
 
 $$
 J_\rho(x)=\sum_{k=0}^{\infty}
@@ -434,7 +434,7 @@ $$
    y_2(x)=C\,J_\alpha(x)\ln x+\sum_{n\ge0}b_nx^{n-\alpha}.
    $$
 
-> **说明：第二类 贝塞尔函数（Bessel function of the second kind）。** 当 $$\alpha\notin\mathbb{Z}$$ 时，定义 诺伊曼函数（Neumann function）
+> **说明：第二类 Bessel 函数（Bessel function of the second kind）。** 当 $$\alpha\notin\mathbb{Z}$$ 时，定义 Neumann 函数（Neumann function）
 >
 > $$
 > Y_\alpha(x)=\frac{J_\alpha(x)\cos(\pi\alpha)-J_{-\alpha}(x)}{\sin(\pi\alpha)}.

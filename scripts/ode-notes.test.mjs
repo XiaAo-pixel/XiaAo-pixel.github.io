@@ -40,6 +40,22 @@ test('all five canonical chapters keep numbered sections and Chinese terminology
   assert.match(sources[0], /通解（general solution）/);
 });
 
+test('eponyms retain original names in both source and generated notes', async () => {
+  const pages = await Promise.all(manifest.map(p => read(`notes/ode/${p.file}`)));
+  const corpus = [...sources, ...pages].join('\n');
+  const transliteratedNames = /格朗沃尔|阿尔泽拉|阿斯科利|皮卡|林德勒夫|佩亚诺|奥斯古德|柯西|利普希茨|巴拿赫|佐恩|刘维尔|斯图姆|弗洛凯|弗罗贝尼乌斯|伯努利|里卡蒂|克莱罗|米勒|欧拉|朗斯基|达朗贝尔|约当|克拉默|傅里叶|泰勒|埃尔米特|勒让德|贝塞尔|诺伊曼|阿贝尔|罗尔|狄利克雷|罗宾|希尔伯特|普吕弗|庞加莱|布劳威尔|雅可比/;
+  assert.equal(corpus.match(transliteratedNames)?.[0], undefined, 'unexpected transliterated name');
+  for (const label of ['Gronwall 不等式', 'Arzelà–Ascoli 引理', 'Picard–Lindelöf 定理',
+    'Peano 定理', 'Cauchy 解析解定理', 'Frobenius 定理', 'Sturm 比较定理', 'Cauchy–Schwarz 不等式']) {
+    assert.ok(sources.some(s => s.includes(label)), label);
+    assert.ok(pages.some(s => s.includes(label)), label);
+  }
+  assert.doesNotMatch(corpus, /([A-Za-zÀ-ž]+(?:–[A-Za-zÀ-ž]+)*)（\1）/);
+  // Gamma is a Greek letter rather than a person's name.
+  assert.ok(corpus.includes('伽马函数（Gamma function）'));
+  assert.match(await read('ode/index.html'), /人名保留原文/);
+});
+
 test('canonical and generated math stays kramdown-safe and balanced', async () => {
   const pages = await Promise.all(manifest.map(p => read(`notes/ode/${p.file}`)));
   for (const s of [...sources, ...pages]) {

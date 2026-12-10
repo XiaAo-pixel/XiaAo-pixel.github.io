@@ -7,7 +7,7 @@ order: 3
 date: 2026-10-26
 ---
 
-本章讨论线性微分方程组（linear system of differential equations）的一般理论、常系数方程组的矩阵指数解法、高阶线性方程，以及周期系数方程组的弗洛凯理论（Floquet theory）。
+本章讨论线性微分方程组（linear system of differential equations）的一般理论、常系数方程组的矩阵指数解法、高阶线性方程，以及周期系数方程组的 Floquet 理论（Floquet theory）。
 
 ## 3.1 一般理论
 
@@ -33,7 +33,7 @@ $$
 > \frac{d}{dx}\Vert y(x)\Vert \le\Vert A(x)\Vert \Vert y(x)\Vert +\Vert f(x)\Vert \le M\Vert y(x)\Vert +N.
 > $$
 >
-> 在零点处可用积分不等式，或先对 $$\sqrt{\Vert y\Vert ^2+\varepsilon^2}$$ 作同样的估计，再令 $$\varepsilon\downarrow0$$。由格朗沃尔不等式（Gronwall inequality），解向右延拓时保持有界；反向参数化后同理可得向左的估计。因此解可以延拓到 $$(a,b)$$。$$\square$$
+> 在零点处可用积分不等式，或先对 $$\sqrt{\Vert y\Vert ^2+\varepsilon^2}$$ 作同样的估计，再令 $$\varepsilon\downarrow0$$。由 Gronwall 不等式（Gronwall inequality），解向右延拓时保持有界；反向参数化后同理可得向左的估计。因此解可以延拓到 $$(a,b)$$。$$\square$$
 
 ### 3.1.1 齐次方程
 
@@ -63,13 +63,13 @@ $$
 >
 > **证明。** 在 $$\mathbb{R}^n$$ 中选取一组基 $$y_0^{(1)},\ldots,y_0^{(n)}$$，经上述映射 $$T$$ 得到的解 $$y_i(x)$$ 就是所求的基本解组。$$\square$$
 
-> **定义。** 对齐次方程的任意 $$n$$ 个解 $$y_1,\ldots,y_n$$，定义**朗斯基行列式（Wronskian determinant）**为
+> **定义。** 对齐次方程的任意 $$n$$ 个解 $$y_1,\ldots,y_n$$，定义**Wronskian 行列式（Wronskian determinant）**为
 >
 > $$
 > W(y_1,\ldots,y_n)(x):=\det\bigl(y_1(x)\ \cdots\ y_n(x)\bigr).
 > $$
 
-> **引理（刘维尔恒等式（Liouville identity））。** 对任意 $$x_0,x\in(a,b)$$，都有
+> **引理（Liouville 恒等式（Liouville identity））。** 对任意 $$x_0,x\in(a,b)$$，都有
 >
 > $$
 > W(x)=W(x_0)\exp\left(\int_{x_0}^x\operatorname{tr}A(s)\,ds\right).
@@ -111,7 +111,7 @@ $$
 > 2. $$W(x)\equiv0$$，$$x\in(a,b)$$；
 > 3. 存在 $$x_0\in(a,b)$$，使 $$W(x_0)=0$$。
 >
-> **证明。** 线性相关显然推出 $$W\equiv0$$。反过来，若 $$W(x_0)=0$$，则存在不全为零的常数 $$c_i$$，使 $$\sum_i c_i y_i(x_0)=0$$。由初值问题的唯一性，$$\sum_i c_i y_i(x)\equiv0$$。第二、第三个条件之间的等价性也可直接由刘维尔恒等式得到。$$\square$$
+> **证明。** 线性相关显然推出 $$W\equiv0$$。反过来，若 $$W(x_0)=0$$，则存在不全为零的常数 $$c_i$$，使 $$\sum_i c_i y_i(x_0)=0$$。由初值问题的唯一性，$$\sum_i c_i y_i(x)\equiv0$$。第二、第三个条件之间的等价性也可直接由 Liouville 恒等式得到。$$\square$$
 
 > **定义。** 若 $$y_1,\ldots,y_n$$ 是 $$y'=Ay$$ 的基本解组，则称
 >
@@ -159,7 +159,7 @@ $$
 
 因此，关键在于求出对应**齐次方程**的基本矩阵。
 
-#### 达朗贝尔降阶法（d'Alembert reduction of order）
+#### d'Alembert 降阶法（d'Alembert reduction of order）
 
 对于 $$y'=A(x)y$$，若已知一个非零解 $$\varphi_1(x)$$，在某个分量不为零的子区间上，不妨调整分量顺序，使 $$\varphi_{11}(x)\ne0$$，并令
 
@@ -249,7 +249,7 @@ $$
 e^{Ax}=\operatorname{diag}(e^{\lambda_1x},\ldots,e^{\lambda_nx}).
 $$
 
-**情形2：单个约当块（Jordan block）。** 设
+**情形2：单个 Jordan 块（Jordan block）。** 设
 
 $$
 A=\begin{pmatrix}\lambda&1&&\\&\ddots&\ddots&\\&&\ddots&1\\&&&\lambda\end{pmatrix}=:A_1+N,\qquad A_1=\lambda I.
@@ -267,13 +267,13 @@ $$
 e^{Ax}=\begin{pmatrix}e^{\lambda x}&xe^{\lambda x}&\cdots&\frac{x^{n-1}}{(n-1)!}e^{\lambda x}\\&e^{\lambda x}&\cdots&\frac{x^{n-2}}{(n-2)!}e^{\lambda x}\\&&\ddots&\vdots\\&&&e^{\lambda x}\end{pmatrix}.
 $$
 
-**情形3：约当标准形（Jordan canonical form）。** 若 $$A=\operatorname{diag}(J_1,\ldots,J_k)$$，其中 $$J_i$$ 为约当块，则
+**情形3：Jordan 标准形（Jordan canonical form）。** 若 $$A=\operatorname{diag}(J_1,\ldots,J_k)$$，其中 $$J_i$$ 为 Jordan 块，则
 
 $$
 e^{Ax}=\operatorname{diag}(e^{J_1x},\ldots,e^{J_kx}).
 $$
 
-**情形4：一般矩阵。** 若 $$A=PBP^{-1}$$，则 $$e^{Ax}=Pe^{Bx}P^{-1}$$，从而可以通过约当标准形计算。
+**情形4：一般矩阵。** 若 $$A=PBP^{-1}$$，则 $$e^{Ax}=Pe^{Bx}P^{-1}$$，从而可以通过 Jordan 标准形计算。
 
 **进一步简化计算**
 
@@ -359,21 +359,21 @@ $$
 >
 > （2）对于齐次方程，即 $$f\equiv0$$，其解集构成 $$n$$ 维线性空间。
 
-> **定义。** 高阶方程的朗斯基行列式为
+> **定义。** 高阶方程的 Wronskian 行列式为
 >
 > $$
 > W(\varphi_1,\ldots,\varphi_n)(x)=\det\begin{pmatrix}\varphi_1&\cdots&\varphi_n\\\varphi_1'&\cdots&\varphi_n'\\\vdots&&\vdots\\\varphi_1^{(n-1)}&\cdots&\varphi_n^{(n-1)}\end{pmatrix}.
 > $$
 
-> **引理（刘维尔恒等式）。** 对齐次方程的 $$n$$ 个解，由 $$\operatorname{tr}A=-a_1$$ 可得
+> **引理（Liouville 恒等式）。** 对齐次方程的 $$n$$ 个解，由 $$\operatorname{tr}A=-a_1$$ 可得
 >
 > $$
 > W(x)=W(x_0)\exp\left(-\int_{x_0}^x a_1(s)\,ds\right).
 > $$
 
-> **定理。** 给定 $$\varphi_1,\ldots,\varphi_n\in C^\infty(a,b)$$，若它们的朗斯基行列式在 $$(a,b)$$ 上处处非零，则存在唯一一个首项系数为 $$1$$ 的 $$n$$ 阶齐次线性方程，使它们构成基本解组。
+> **定理。** 给定 $$\varphi_1,\ldots,\varphi_n\in C^\infty(a,b)$$，若它们的 Wronskian 行列式在 $$(a,b)$$ 上处处非零，则存在唯一一个首项系数为 $$1$$ 的 $$n$$ 阶齐次线性方程，使它们构成基本解组。
 >
-> **校勘说明。** 原稿只假设这些函数线性无关；对任意光滑函数而言，这还不够，必须补上 $$W(x)\ne0$$ 的条件。例如 $$1,x^2$$ 在包含 $$0$$ 的区间上线性无关，但其朗斯基行列式在 $$0$$ 处为零，不能成为该区间上连续系数二阶正规方程的基本解组。
+> **校勘说明。** 原稿只假设这些函数线性无关；对任意光滑函数而言，这还不够，必须补上 $$W(x)\ne0$$ 的条件。例如 $$1,x^2$$ 在包含 $$0$$ 的区间上线性无关，但其 Wronskian 行列式在 $$0$$ 处为零，不能成为该区间上连续系数二阶正规方程的基本解组。
 >
 > **证明。** 若这些函数都满足 $$y^{(n)}+a_1y^{(n-1)}+\cdots+a_ny=0$$，则系数必须满足
 >
@@ -389,7 +389,7 @@ $$
 > y=c_1\varphi(x)+c_2\varphi(x)\int_{x_0}^x\frac{1}{\varphi(s)^2}\exp\left(-\int_{x_0}^s p(t)\,dt\right)ds.
 > $$
 >
-> **证明。** 设 $$\psi$$ 是另一个与 $$\varphi$$ 线性无关的解。由刘维尔恒等式，
+> **证明。** 设 $$\psi$$ 是另一个与 $$\varphi$$ 线性无关的解。由 Liouville 恒等式，
 >
 > $$
 > W(x)=\begin{vmatrix}\varphi&\psi\\\varphi'&\psi'\end{vmatrix}=W(x_0)\exp\left(-\int_{x_0}^x p(s)\,ds\right).
@@ -409,7 +409,7 @@ $$
 >
 > 将积分常数并入 $$c_1$$，便得到通解。$$\square$$
 >
-> 原稿红色旁注：这是朗斯基方法（Wronskian method），在幂级数解法中也很有用。
+> 原稿红色旁注：这是 Wronskian 方法（Wronskian method），在幂级数解法中也很有用。
 
 > **命题。** 若 $$\varphi_1,\ldots,\varphi_n$$ 是齐次方程 $$y^{(n)}+a_1(x)y^{(n-1)}+\cdots+a_n(x)y=0$$ 的基本解组，则对应非齐次方程的通解为
 >
@@ -477,7 +477,7 @@ $$
 \widehat\Phi_j(x)=\begin{vmatrix}\varphi_1&\cdots&\varphi_{j-1}&0&\varphi_{j+1}&\cdots&\varphi_n\\\vdots&&\vdots&\vdots&\vdots&&\vdots\\\varphi_1^{(n-1)}&\cdots&\varphi_{j-1}^{(n-1)}&f(x)&\varphi_{j+1}^{(n-1)}&\cdots&\varphi_n^{(n-1)}\end{vmatrix}=f(x)A_{nj}(x)=f(x)W_j(x),
 $$
 
-其中 $$A_{nj}=W_j$$ 表示 $$\Phi$$ 的第 $$(n,j)$$ 个代数余子式。注意，$$\widehat\Phi_j(x)$$ 是一个标量，而不是矩阵。由克拉默法则（Cramer's rule），
+其中 $$A_{nj}=W_j$$ 表示 $$\Phi$$ 的第 $$(n,j)$$ 个代数余子式。注意，$$\widehat\Phi_j(x)$$ 是一个标量，而不是矩阵。由 Cramer 法则（Cramer's rule），
 
 $$
 \vec C'=\Phi^{-1}(x)\begin{pmatrix}0\\\vdots\\0\\f(x)\end{pmatrix}=\frac1{W(x)}\begin{pmatrix}\widehat\Phi_1(x)\\\vdots\\\widehat\Phi_n(x)\end{pmatrix}.
@@ -589,13 +589,13 @@ $$
 > \begin{cases}(\partial_t^2-\Delta_x)u=f(t,x),\\u(0,x)=u_0(x),\quad\partial_tu(0,x)=u_1(x).\end{cases}
 > $$
 >
-> **解。** 采用傅里叶变换（Fourier transform）及其逆变换的约定
+> **解。** 采用 Fourier 变换（Fourier transform）及其逆变换的约定
 >
 > $$
 > \widehat h(\xi)=(\mathcal Fh)(\xi)=\int_{\mathbb R^n}h(x)e^{-ix\cdot\xi}\,dx,\qquad \breve g(x)=(\mathcal F^{-1}g)(x)=\frac1{(2\pi)^n}\int_{\mathbb R^n}g(\xi)e^{ix\cdot\xi}\,d\xi.
 > $$
 >
-> 在函数具有足够正则性、上述运算有意义的条件下，对空间变量作傅里叶变换，得到
+> 在函数具有足够正则性、上述运算有意义的条件下，对空间变量作 Fourier 变换，得到
 >
 > $$
 > \begin{cases}\widehat u_{tt}(t,\xi)+\vert \xi\vert ^2\widehat u(t,\xi)=\widehat f(t,\xi),\\\widehat u(0,\xi)=\widehat u_0(\xi),\quad\partial_t\widehat u(0,\xi)=\widehat u_1(\xi).\end{cases}
@@ -607,13 +607,13 @@ $$
 > \widehat u(t,\xi)=\widehat u_0(\xi)\cos(t\vert \xi\vert )+\widehat u_1(\xi)\frac{\sin(t\vert \xi\vert )}{\vert \xi\vert }+\int_0^t\frac{\sin((t-s)\vert \xi\vert )}{\vert \xi\vert }\widehat f(s,\xi)\,ds.
 > $$
 >
-> 在 $$\xi=0$$ 处，正弦商按其连续极限解释。再作逆傅里叶变换，得到
+> 在 $$\xi=0$$ 处，正弦商按其连续极限解释。再作逆 Fourier 变换，得到
 >
 > $$
 > u(t,x)=\cos(t\vert \nabla\vert )u_0+\frac{\sin(t\vert \nabla\vert )}{\vert \nabla\vert }u_1+\int_0^t\frac{\sin((t-s)\vert \nabla\vert )}{\vert \nabla\vert }f(s,x)\,ds.
 > $$
 >
-> 这里 $$\vert \nabla\vert $$ 表示傅里叶符号为 $$\vert \xi\vert $$ 的算子。
+> 这里 $$\vert \nabla\vert $$ 表示 Fourier 符号为 $$\vert \xi\vert $$ 的算子。
 
 ### 3.3.3 非齐次方程的特殊情形
 
@@ -661,7 +661,7 @@ $$
 >
 > $$\square$$
 
-> **例（欧拉方程（Euler equation））★。**
+> **例（Euler 方程（Euler equation））★。**
 >
 > $$
 > x^ny^{(n)}+a_1x^{n-1}y^{(n-1)}+\cdots+a_{n-1}xy'+a_ny=0.
@@ -709,7 +709,7 @@ $$
 >
 > $$\square$$
 
-## 3.4 周期系数线性微分方程组（弗洛凯理论）
+## 3.4 周期系数线性微分方程组（Floquet 理论）
 
 设 $$A$$ 是连续实矩阵值函数，考虑
 
@@ -739,17 +739,17 @@ $$
 >
 > **证明。** 主要证明（2），其余结论可直接计算验证。
 >
-> （a）先化到复约当标准形。对一个约当块 $$J=\lambda I+N$$，由于 $$C$$ 非奇异，$$\lambda\ne0$$。选择 $$\log\lambda$$ 的一个值，定义
+> （a）先化到复 Jordan 标准形。对一个 Jordan 块 $$J=\lambda I+N$$，由于 $$C$$ 非奇异，$$\lambda\ne0$$。选择 $$\log\lambda$$ 的一个值，定义
 >
 > $$
 > J=\lambda I\left(I+\frac N\lambda\right),\qquad \log J=(\log\lambda)I+\log\left(I+\frac N\lambda\right)=(\log\lambda)I+\sum_{m\ge1}\frac{(-1)^{m+1}}m\left(\frac N\lambda\right)^m.
 > $$
 >
-> 原稿旁注：$$N$$ 为幂零矩阵（nilpotent matrix），所以这个和实际上只有有限项。比较系数即可验证 $$e^{\log J}=J$$。对各约当块分别取对数，再作相似变换，便得到 $$C$$ 的复对数；除以 $$w$$ 即得 $$R$$。
+> 原稿旁注：$$N$$ 为幂零矩阵（nilpotent matrix），所以这个和实际上只有有限项。比较系数即可验证 $$e^{\log J}=J$$。对各 Jordan 块分别取对数，再作相似变换，便得到 $$C$$ 的复对数；除以 $$w$$ 即得 $$R$$。
 >
-> （b）先看正实特征值：若 $$\lambda>0$$，则 $$\log\lambda$$ 可取实数，相应约当块也就有实对数。
+> （b）先看正实特征值：若 $$\lambda>0$$，则 $$\log\lambda$$ 可取实数，相应 Jordan 块也就有实对数。
 >
-> 若 $$\lambda$$ 是 $$C$$ 的特征值，则 $$\lambda^2$$ 是 $$C^2$$ 的特征值。实矩阵的非实特征值成共轭对出现。因此，在 $$C^2$$ 的实标准形中，除了正实特征值的约当块外，其余部分可按共轭对或成对的负实特征值块组合成如下实块：
+> 若 $$\lambda$$ 是 $$C$$ 的特征值，则 $$\lambda^2$$ 是 $$C^2$$ 的特征值。实矩阵的非实特征值成共轭对出现。因此，在 $$C^2$$ 的实标准形中，除了正实特征值的 Jordan 块外，其余部分可按共轭对或成对的负实特征值块组合成如下实块：
 >
 > $$
 > J=\begin{pmatrix}T&E&&\\&T&E&\\&&\ddots&E\\&&&T\end{pmatrix},\qquad E=I_2,\qquad T=r\begin{pmatrix}\cos\theta&-\sin\theta\\\sin\theta&\cos\theta\end{pmatrix},\quad r>0.

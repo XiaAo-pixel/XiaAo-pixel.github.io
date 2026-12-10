@@ -7,13 +7,13 @@ order: 2
 date: 2026-10-26
 ---
 
-本章建立一阶常微分方程解的存在性与唯一性理论。先介绍格朗沃尔不等式与阿尔泽拉–阿斯科利引理，再证明皮卡–林德勒夫定理、佩亚诺定理与奥斯古德唯一性定理，随后讨论解的延拓、比较原理，以及解对初始数据和参数的连续依赖与 $$C^1$$ 依赖。
+本章建立一阶常微分方程解的存在性与唯一性理论。先介绍 Gronwall 不等式与 Arzelà–Ascoli 引理，再证明 Picard–Lindelöf 定理、Peano 定理与 Osgood 唯一性定理，随后讨论解的延拓、比较原理，以及解对初始数据和参数的连续依赖与 $$C^1$$ 依赖。
 
 ## 2.1 预备知识
 
-### 2.1.1 格朗沃尔不等式
+### 2.1.1 Gronwall 不等式
 
-> **形式 1：格朗沃尔不等式（Gronwall inequality）。** 设 $$f\in C^1[a,b]$$、$$g\in C[a,b]$$，且对任意 $$x\in[a,b]$$ 都有 $$f'\le gf$$。
+> **形式 1：Gronwall 不等式（Gronwall inequality）。** 设 $$f\in C^1[a,b]$$、$$g\in C[a,b]$$，且对任意 $$x\in[a,b]$$ 都有 $$f'\le gf$$。
 >
 > 则对 $$x_0\in[a,b]$$ 及 $$x\in[x_0,b]$$，有 $$f(x)\le f(x_0)\exp\bigl(\int_{x_0}^x g(s)\,ds\bigr)$$。
 >
@@ -49,13 +49,13 @@ date: 2026-10-26
 >
 > $$
 
-### 2.1.2 阿尔泽拉–阿斯科利引理
+### 2.1.2 Arzelà–Ascoli 引理
 
 > **定义。** 若存在常数 $$K>0$$，使 $$\vert f_n(x)\vert <K$$ 对所有 $$x\in[a,b]$$ 和所有 $$n$$ 都成立，则称函数列 $$f_n\in C[a,b]$$ **一致有界（uniformly bounded）**。
 
 > **定义。** 若对任意 $$\varepsilon>0$$，都存在 $$\delta>0$$，使任意 $$x,y\in[a,b]$$ 只要满足 $$\vert x-y\vert <\delta$$，就有 $$\vert f_n(x)-f_n(y)\vert <\varepsilon$$，且同一个 $$\delta$$ 对所有 $$n$$ 都适用，则称该函数列**等度连续（equicontinuous）**。
 
-> **引理：阿尔泽拉–阿斯科利（Arzelà–Ascoli）。**
+> **引理：Arzelà–Ascoli。**
 > 若 $$f_n\in C[a,b]$$ 一致有界且等度连续，则存在子列 $$f_{n_j}\Rightarrow f\in C[a,b]$$。这里 $$\Rightarrow$$ 表示一致收敛（uniform convergence）。
 >
 > **证明。** 将 $$\mathbb{Q}\cap[a,b]$$ 枚举为 $$\{x_n\}$$。在 $$x_1$$ 处，数列 $$\{f_n(x_1)\}_{n=1}^{\infty}$$ 有界，因而可选出子列 $$f_{1,1},f_{1,2},\ldots$$，使 $$\{f_{1,n}(x_1)\}$$ 收敛。
@@ -77,12 +77,12 @@ date: 2026-10-26
 >
 > $$
 >
-> 因此 $$\{f_{n,n}\}$$ 一致柯西，从而一致收敛于某个连续函数。$$\square$$
+> 因此 $$\{f_{n,n}\}$$ 一致 Cauchy，从而一致收敛于某个连续函数。$$\square$$
 
 > **注。**
 > 若 $$M$$ 是 $$\mathbb{R}^n$$ 中的紧集，该引理同样适用于 $$\{f_n\}\subseteq C(M,\mathbb{R})$$。更一般地，若 $$X,Y$$ 为完备度量空间，$$X$$ 紧，且函数族在一致度量下完全有界（totally bounded），则它在 $$C(X,Y)$$ 中的任意序列都有一致收敛子列。度量空间版本也常以“等度连续且逐点相对紧”表述。
 
-## 2.2 皮卡–林德勒夫定理
+## 2.2 Picard–Lindelöf 定理
 
 考虑如下初值问题（initial value problem，IVP），并取闭矩形 $$D$$：
 
@@ -90,7 +90,7 @@ $$
 \begin{cases}\dfrac{dy}{dx}=f(x,y),\\y(x_0)=y_0,\end{cases}\qquad D=\{(x,y)\in\mathbb{R}^2:\vert x-x_0\vert \le a,\ \vert y-y_0\vert \le b\}.
 $$
 
-> **定义：利普希茨条件（Lipschitz condition）。**
+> **定义：Lipschitz 条件（Lipschitz condition）。**
 > 若存在常数 $$L\ge0$$，使任意 $$(x,y_1),(x,y_2)\in D$$ 都满足
 >
 > $$
@@ -98,10 +98,10 @@ $$
 >
 > $$
 >
-> 则称 $$f$$ 在 $$D$$ 上关于 $$y$$ 满足利普希茨条件。若对 $$\Omega$$ 中任意一点，都存在一个邻域 $$D$$，使上述条件成立，则称 $$f$$ 关于 $$y$$ 局部利普希茨（locally Lipschitz）。
+> 则称 $$f$$ 在 $$D$$ 上关于 $$y$$ 满足 Lipschitz 条件。若对 $$\Omega$$ 中任意一点，都存在一个邻域 $$D$$，使上述条件成立，则称 $$f$$ 关于 $$y$$ 局部 Lipschitz（locally Lipschitz）。
 
-> **定理：皮卡–林德勒夫（Picard–Lindelöf）。**
-> 若 $$f\in C(D)$$，且在 $$D$$ 上关于 $$y$$ 满足利普希茨条件，则上述柯西问题（Cauchy problem）在 $$[x_0-h,x_0+h]$$ 上存在唯一解，其中 $$M:=\max_D\vert f\vert $$，$$h:=\min\{a,b/M\}$$；$$M=0$$ 时约定 $$b/M=+\infty$$。
+> **定理：Picard–Lindelöf。**
+> 若 $$f\in C(D)$$，且在 $$D$$ 上关于 $$y$$ 满足 Lipschitz 条件，则上述 Cauchy 问题（Cauchy problem）在 $$[x_0-h,x_0+h]$$ 上存在唯一解，其中 $$M:=\max_D\vert f\vert $$，$$h:=\min\{a,b/M\}$$；$$M=0$$ 时约定 $$b/M=+\infty$$。
 >
 > **证明。**
 >
@@ -119,9 +119,9 @@ $$
 > 若连续函数 $$y$$ 满足 $$(*)$$，则由微积分基本定理可知 $$y\in C^1$$，且满足原初值问题。
 >
 > 记 $$\Phi(y)(x):=y_0+\int_{x_0}^x f(s,y(s))\,ds$$，于是只需寻找 $$y=\Phi(y)$$。
-> 这也提示我们可以通过巴拿赫不动点定理（Banach fixed-point theorem）研究该问题；下面直接构造迭代。
+> 这也提示我们可以通过 Banach 不动点定理（Banach fixed-point theorem）研究该问题；下面直接构造迭代。
 >
-> **第 2 步：构造皮卡迭代序列（Picard iteration）。**
+> **第 2 步：构造 Picard 迭代序列（Picard iteration）。**
 >
 > $$
 > y_0(x) \equiv y_0, \quad y_1(x) := \Phi(y_0) = y_0 + \int_{x_0}^{x} f(s, y_0(s))\, ds, \quad \ldots, \quad y_n := \Phi(y_{n-1}).
@@ -156,7 +156,7 @@ $$
 > 因此 $$y_n(x)=y_0+\sum_{k=1}^n(y_k-y_{k-1})$$ 一致收敛。
 >
 > 令 $$y:=\lim_{n\to\infty}y_n$$。在积分式中取极限，得到 $$y=\Phi(y)$$，
-> 故 $$y(x)$$ 解原柯西问题。
+> 故 $$y(x)$$ 解原 Cauchy 问题。
 >
 > **第 4 步：证明唯一性（uniqueness）。**
 >
@@ -167,7 +167,7 @@ $$
 >
 > $$
 >
-> 对 $$x\ge x_0$$ 应用格朗沃尔不等式，得到
+> 对 $$x\ge x_0$$ 应用 Gronwall 不等式，得到
 >
 > $$
 > \vert \varphi_1(x)-\varphi_2(x)\vert \le Ce^{L(x-x_0)},\qquad C=0,
@@ -180,7 +180,7 @@ $$
 ![通过时间反射证明初始时刻左侧的唯一性](fig/ch02_fig_2_2_1.png)
 
 > **推论：收敛速度（convergence rate）。**
-> 在相同条件下，皮卡迭代满足误差估计
+> 在相同条件下，Picard 迭代满足误差估计
 >
 > $$
 > \vert y_n(x) - y(x)\vert  \le \frac{ML^n}{(n+1)!}\ \vert x - x_0\vert ^{n+1}, \quad \forall\, x \in [x_0 - h,\ x_0 + h].
@@ -188,43 +188,43 @@ $$
 > $$
 
 > **例。** 对方程 $$\dfrac{dy}{dx}=x^2+y^2$$，经过任意点 $$(x_0,y_0)$$ 都有唯一局部解，
-> 因为 $$f(x,y)=x^2+y^2$$ 在每个有界矩形上关于 $$y$$ 满足利普希茨条件。
+> 因为 $$f(x,y)=x^2+y^2$$ 在每个有界矩形上关于 $$y$$ 满足 Lipschitz 条件。
 
 > **例。** 对方程 $$\dfrac{dy}{dx}=y^{1/3}$$，若 $$y_0\neq0$$，则经过 $$(x_0,y_0)$$ 有唯一局部解，
-> 因为 $$f(x,y)=y^{1/3}$$ 在每个与 $$y=0$$ 保持正距离的邻域上关于 $$y$$ 满足利普希茨条件。
+> 因为 $$f(x,y)=y^{1/3}$$ 在每个与 $$y=0$$ 保持正距离的邻域上关于 $$y$$ 满足 Lipschitz 条件。
 
-> **注。** 在适当的连续性和局部利普希茨条件下，皮卡–林德勒夫定理也适用于 $$y:I\subseteq\mathbb{R}\to X$$，其中 $$X$$ 为巴拿赫空间（Banach space）。原笔记写作“完备度量空间”，但普通导数与向量积分还需要线性结构，不能仅凭度量完备性直接套用上述方程形式。
+> **注。** 在适当的连续性和局部 Lipschitz 条件下，Picard–Lindelöf 定理也适用于 $$y:I\subseteq\mathbb{R}\to X$$，其中 $$X$$ 为 Banach 空间（Banach space）。原笔记写作“完备度量空间”，但普通导数与向量积分还需要线性结构，不能仅凭度量完备性直接套用上述方程形式。
 
-> **例：米勒（Miller，1923）。**
+> **例：Miller（1923）。**
 >
 > $$
 > y' = f(x,y), \quad y(0) = 0, \qquad f(x,y) = \begin{cases} 0 & ,\ x = 0,\ y \in \mathbb{R} \\ 2x & ,\ 0 \le x \le 1,\ y \le 0 \\ 2x - \dfrac{4y}{x} & ,\ 0 < x \le 1,\ 0 < y < x^2 \\ -2x & ,\ 0 < x \le 1,\ y \ge x^2 \end{cases}
 > $$
 >
-![米勒例中的解曲线示意](fig/ch02_fig_2_3_1.png)
+![Miller 例中的解曲线示意](fig/ch02_fig_2_3_1.png)
 
-$$f(x,y)$$ 连续，但在包含原点的邻域内不满足关于 $$y$$ 的利普希茨条件；注意中间区域内的差商含有 $$4/\vert x\vert $$。
+$$f(x,y)$$ 连续，但在包含原点的邻域内不满足关于 $$y$$ 的 Lipschitz 条件；注意中间区域内的差商含有 $$4/\vert x\vert $$。
 
-皮卡迭代为 $$y_0(x)\equiv0$$、$$y_1(x)=x^2$$、$$y_2(x)=-x^2$$、$$y_3(x)=x^2$$，如此交替，并不收敛。
+Picard 迭代为 $$y_0(x)\equiv0$$、$$y_1(x)=x^2$$、$$y_2(x)=-x^2$$、$$y_3(x)=x^2$$，如此交替，并不收敛。
 
 不过，$$f(x,y)$$ 关于 $$y$$ 单调不增。后面的单调性命题仍可保证向前解的唯一性。
 
-## 2.3 佩亚诺定理与奥斯古德唯一性
+## 2.3 Peano 定理与 Osgood 唯一性
 
-> **定理：佩亚诺（Peano）。**
+> **定理：Peano。**
 >
 > $$
 > \begin{cases} y' = f(x,y) \\ y(x_0) = y_0 \end{cases}, \qquad D := \{(x,y) :\ \vert x - x_0\vert  \le a,\ \vert y - y_0\vert  \le b\}.
 > $$
 >
-> 若 $$f\in C(D)$$，则该柯西问题在
+> 若 $$f\in C(D)$$，则该 Cauchy 问题在
 > $$[x_0-h,x_0+h]$$ 上**至少存在一个解**，其中 $$h:=\min\{a,b/M\}$$、$$M:=\max_D\vert f(x,y)\vert $$；$$M=0$$ 时仍约定 $$b/M=+\infty$$。
 >
 > **证明。** 为简化记号，只构造 $$[x_0,x_0+h]$$ 上的解；左侧可用反射处理，再在初始点拼接。
 >
 > 对任意正整数 $$n$$，将 $$[x_0,x_0+h]$$ 等分为 $$n$$ 段，令 $$x_k:=x_0+kh/n$$。
 >
-> 在每段 $$[x_k,x_{k+1}]$$ 上构造欧拉折线（Euler polygonal approximation）：
+> 在每段 $$[x_k,x_{k+1}]$$ 上构造 Euler 折线（Euler polygonal approximation）：
 >
 > $$
 > y_n(x) = y_0 + \sum_{j=0}^{k-1} f(x_j, y_j)(x_{j+1} - x_j) + f(x_k, y_k)(x - x_k),
@@ -232,7 +232,7 @@ $$f(x,y)$$ 连续，但在包含原点的邻域内不满足关于 $$y$$ 的利�
 >
 > $$
 
-![佩亚诺存在性证明中的欧拉折线近似](fig/ch02_fig_2_3_2.png)
+![Peano 存在性证明中的 Euler 折线近似](fig/ch02_fig_2_3_2.png)
 
 函数 $$y_n$$ 具有以下性质：
 
@@ -255,7 +255,7 @@ $$
 
 由于 $$f$$ 在紧集 $$D$$ 上连续，故一致连续；当 $$n$$ 足够大时，上述误差小于 $$\varepsilon h$$。
 
-由阿尔泽拉–阿斯科利引理，可选取子列，使 $$y_{n_k}(x)\Rightarrow y(x)$$，$$x\in[x_0,x_0+h]$$。结合一致收敛与 $$f$$ 的一致连续性，可得
+由 Arzelà–Ascoli 引理，可选取子列，使 $$y_{n_k}(x)\Rightarrow y(x)$$，$$x\in[x_0,x_0+h]$$。结合一致收敛与 $$f$$ 的一致连续性，可得
 
 $$
 \Bigl\vert \, y(x) - \Bigl[\, y_0 + \int_{x_0}^{x} f(s, y(s))\, ds\, \Bigr]\,\Bigr\vert  < \varepsilon \cdot (1 + 2h).
@@ -263,14 +263,14 @@ $$
 
 由于 $$\varepsilon>0$$ 任意，极限函数 $$y$$ 满足积分方程，因而是原方程的解。$$\square$$
 
-> **定义：奥斯古德条件（Osgood condition）。**
+> **定义：Osgood 条件（Osgood condition）。**
 > 设 $$f\in C(\Omega)$$。若对 $$y_1\neq y_2$$ 有 $$\vert f(x,y_1)-f(x,y_2)\vert \le F(\vert y_1-y_2\vert )$$，
 > 其中 $$F\in C(0,+\infty)$$、$$F(r)>0$$，且对任意 $$\varepsilon>0$$ 都有 $$\int_0^\varepsilon dr/F(r)=+\infty$$，
 >
-> 则称 $$f$$ 在 $$\Omega$$ 上关于 $$y$$ 满足奥斯古德条件。
+> 则称 $$f$$ 在 $$\Omega$$ 上关于 $$y$$ 满足 Osgood 条件。
 
-> **定理：奥斯古德（Osgood）。**
-> 在佩亚诺定理的条件下，若 $$f$$ 还满足奥斯古德条件，则初值问题的解唯一。
+> **定理：Osgood。**
+> 在 Peano 定理的条件下，若 $$f$$ 还满足 Osgood 条件，则初值问题的解唯一。
 >
 > **证明。** 假设存在两个不同的解 $$\varphi_1,\varphi_2$$。
 >
@@ -302,7 +302,7 @@ $$
 >
 > 这里的积分在 $$x^*$$ 处按反常积分理解，故得到矛盾。左侧情形通过反射同样处理。$$\square$$
 
-> **命题（向前唯一性）。** 在佩亚诺定理的条件下，若 $$f(x,y)$$ 关于 $$y$$ 单调不增，则相同初值的解在 $$x\ge x_0$$ 的共同存在区间内唯一。仅有这一单调性假设不能保证向后唯一性。
+> **命题（向前唯一性）。** 在 Peano 定理的条件下，若 $$f(x,y)$$ 关于 $$y$$ 单调不增，则相同初值的解在 $$x\ge x_0$$ 的共同存在区间内唯一。仅有这一单调性假设不能保证向后唯一性。
 >
 > **证明。** 沿用上面的 $$\varphi_1,\varphi_2,r(x),x^*$$，并考虑 $$x_1>x_0$$，则
 >
@@ -317,9 +317,9 @@ $$
 >
 > **证明。** 任取初值 $$(x_0,y_0)\in\mathbb{R}^2$$。
 >
-> 若 $$y_0\neq0$$，则由皮卡–林德勒夫定理可得局部存在唯一性。
+> 若 $$y_0\neq0$$，则由 Picard–Lindelöf 定理可得局部存在唯一性。
 >
-> 若 $$y_0=0$$，则由佩亚诺定理可得存在性。
+> 若 $$y_0=0$$，则由 Peano 定理可得存在性。
 >
 > 注意 $$y\equiv0$$ 已经是一个解。若还存在另一个解 $$\varphi$$，可选取它离开零值后的一个非零区间 $$(x^*,x_1]$$，并使 $$0<\vert \varphi\vert <1$$。此时
 >
@@ -354,7 +354,7 @@ $$
 > **定义。** 若解 $$y(x)$$ 定义在开区间上，且不能再向更大的区间延拓，则称它为最大解（maximal solution）。记其最大存在区间为 $$(T_-,T_+):=\operatorname{dom}(y)$$。
 
 > **定理。**
-> 设 $$\Omega$$ 为区域，$$f\in C(\Omega)$$。对任意 $$(x_0,y_0)\in\Omega$$，柯西问题 $$y'=f(x,y)$$、$$y(x_0)=y_0$$ 都存在最大解。
+> 设 $$\Omega$$ 为区域，$$f\in C(\Omega)$$。对任意 $$(x_0,y_0)\in\Omega$$，Cauchy 问题 $$y'=f(x,y)$$、$$y(x_0)=y_0$$ 都存在最大解。
 >
 > **证明。** 先证明较简单的情形：假设解具有局部唯一性。
 >
@@ -373,7 +373,7 @@ $$
 > 若 $$x^*<x_0$$，则同理由下确界选取 $$x_1<x^*$$，得到 $$x^*\in I_\varphi$$。
 > 因此所有 $$x^*\in(a,b)$$ 都属于 $$I$$。
 >
-> 于是 $$I=(a,b)$$。在每个 $$I_\varphi$$ 上定义 $$y_m=\varphi$$；由局部唯一性，各解在重叠区间上一致，所以定义无歧义。若没有唯一性，可改用佐恩引理（Zorn's lemma），对按延拓关系排序的解集选取极大元。
+> 于是 $$I=(a,b)$$。在每个 $$I_\varphi$$ 上定义 $$y_m=\varphi$$；由局部唯一性，各解在重叠区间上一致，所以定义无歧义。若没有唯一性，可改用 Zorn 引理（Zorn's lemma），对按延拓关系排序的解集选取极大元。
 >
 > 容易验证 $$y_m$$ 是最大解。$$\square$$
 
@@ -382,7 +382,7 @@ $$
 
 > **例。** 方程 $$y'=(x^2+y^2+1)\sin\pi y$$ 的每个最大解都在整个 $$\mathbb{R}$$ 上存在，并且单调。
 >
-> **证明。** $$f(x,y)=(x^2+y^2+1)\sin\pi y\in C^1(\mathbb{R}^2)$$，因而关于 $$y$$ 局部利普希茨。
+> **证明。** $$f(x,y)=(x^2+y^2+1)\sin\pi y\in C^1(\mathbb{R}^2)$$，因而关于 $$y$$ 局部 Lipschitz。
 >
 > 对任意整数 $$n$$，$$y=n$$ 时右端为零，故 $$y\equiv n$$ 是常值解。
 
@@ -396,7 +396,7 @@ $$
 
 > **例。** 对方程 $$y'=(y^2-2y-3)e^{(x+y)^2}$$，任意最大解的存在区间 $$(T_-,T_+)$$ 都满足 $$T_-=-\infty$$ 或 $$T_+=+\infty$$。
 >
-> **证明。** $$f(x,y)=(y^2-2y-3)e^{(x+y)^2}\in C^1(\mathbb{R}^2)$$，因而关于 $$y$$ 局部利普希茨。
+> **证明。** $$f(x,y)=(y^2-2y-3)e^{(x+y)^2}\in C^1(\mathbb{R}^2)$$，因而关于 $$y$$ 局部 Lipschitz。
 >
 > 此外，$$y\equiv3$$ 与 $$y\equiv-1$$ 都是整体解。
 
@@ -406,7 +406,7 @@ $$
 
 若 $$y_0<-1$$，解不能穿过 $$y=-1$$，并且递增。因此向右延拓时它保持有界，故 $$T_+=+\infty$$。若 $$-1<y_0<3$$，解始终夹在两条常值解之间，因而双向整体存在。$$\square$$
 
-> **例：刘维尔（Liouville）。** 方程 $$y'=x^2+y^2$$ 的每个解都有有界的最大存在区间，即其存在时限（lifespan）有限。
+> **例：Liouville。** 方程 $$y'=x^2+y^2$$ 的每个解都有有界的最大存在区间，即其存在时限（lifespan）有限。
 >
 > **证明。** 先证右端点 $$T_+<+\infty$$。若 $$T_+\le0$$，结论显然；否则可在解的存在区间内重新选取非负初始时刻 $$x_0$$。设解为 $$\varphi$$，存在区间为 $$(T_-,T_+)$$。
 >
@@ -447,7 +447,7 @@ $$
 >
 > $$
 >
-> \implies \vert y(x)\vert \le\bigl(\vert y_0\vert +M(T)(T-x_0)\bigr)e^{L(T)(x-x_0)}\qquad\text{（格朗沃尔不等式）}.
+> \implies \vert y(x)\vert \le\bigl(\vert y_0\vert +M(T)(T-x_0)\bigr)e^{L(T)(x-x_0)}\qquad\text{（Gronwall 不等式）}.
 >
 > $$
 >
@@ -482,7 +482,7 @@ $$
 > 原笔记旁注：这里并不知道原方程的解是否唯一，因此要另行构造可比较的方程。
 >
 > **证明。** 令 $$F:=A(x)\vert y\vert +B(x)+1$$、$$G:=-F$$。
-> 初值问题 $$y'=F(x,y)$$、$$y(x_0)=y_0$$ 有唯一局部解，因为 $$F$$ 关于 $$y$$ 局部利普希茨。该解严格递增，因此在最大存在区间内至多有一个零点。
+> 初值问题 $$y'=F(x,y)$$、$$y(x_0)=y_0$$ 有唯一局部解，因为 $$F$$ 关于 $$y$$ 局部 Lipschitz。该解严格递增，因此在最大存在区间内至多有一个零点。
 >
 > 情形 1：解没有零点。若 $$y(x)>0$$，则满足一阶线性方程 $$y'=A(x)y+B(x)+1$$、$$y(x_0)=y_0$$，故可在 $$(a,b)$$ 上延拓；若 $$y(x)<0$$，则改用 $$y'=-A(x)y+B(x)+1$$，结论相同。
 >
@@ -498,7 +498,7 @@ $$
 > 对 $$G$$ 同理。由第一比较原理，原方程的解在任意紧区间 $$C\subseteq(a,b)$$ 上都被这两个辅助解夹住，因而有界；于是其最大存在区间为 $$(a,b)$$。$$\square$$
 
 > **定义。**
-> 对标量方程 $$y'=f(x,y)$$，若 $$f\in C(\Omega)$$，则由佩亚诺定理可知解局部存在。
+> 对标量方程 $$y'=f(x,y)$$，若 $$f\in C(\Omega)$$，则由 Peano 定理可知解局部存在。
 > 固定同一初值。若区间 $$I$$ 上的两个解 $$y_1,y_2$$ 满足：
 >
 > $$
@@ -511,12 +511,12 @@ $$
 ![所有解夹在最小值解与最大值解之间](fig/ch02_fig_2_5_1.png)
 
 > **定理。**
-> 在佩亚诺定理的闭矩形 $$D$$ 上，若 $$f\in C(D)$$，则存在 $$\tau>0$$，使同一初值问题在 $$\vert x-x_0\vert <\tau$$ 上存在最大值解与最小值解。
+> 在 Peano 定理的闭矩形 $$D$$ 上，若 $$f\in C(D)$$，则存在 $$\tau>0$$，使同一初值问题在 $$\vert x-x_0\vert <\tau$$ 上存在最大值解与最小值解。
 > 原笔记旁注：构造 $$f_n$$，以便使用严格的比较原理。
 >
 > **证明。** 令 $$f_n(x,y)=f(x,y)+\varepsilon_n$$，其中 $$\varepsilon_n\downarrow0+$$。
 >
-> 由佩亚诺定理，初值问题 $$y'=f_n(x,y)$$、$$y(x_0)=y_0$$ 在 $$[x_0-h_n,x_0+h_n]$$ 上有解 $$\varphi_n$$，其中
+> 由 Peano 定理，初值问题 $$y'=f_n(x,y)$$、$$y(x_0)=y_0$$ 在 $$[x_0-h_n,x_0+h_n]$$ 上有解 $$\varphi_n$$，其中
 >
 > $$
 > h_n := \min\Bigl\{a,\ \frac{b}{M_n}\Bigr\}, \quad M_n := \sup_D \vert f_n(x,y)\vert .
@@ -534,7 +534,7 @@ $$
 >
 > 取 $$0<\tau<h$$，则当 $$n$$ 足够大时，$$[x_0-\tau,x_0+\tau]\subseteq[x_0-h_n,x_0+h_n]$$。
 >
-> 在 $$[x_0-\tau,x_0+\tau]$$ 上应用阿尔泽拉–阿斯科利引理，可选出一致收敛子列 $$\varphi_{n_k}\Rightarrow\varphi$$。在积分方程中取极限可知，$$\varphi$$ 解原初值问题。
+> 在 $$[x_0-\tau,x_0+\tau]$$ 上应用 Arzelà–Ascoli 引理，可选出一致收敛子列 $$\varphi_{n_k}\Rightarrow\varphi$$。在积分方程中取极限可知，$$\varphi$$ 解原初值问题。
 >
 > $$
 > \begin{cases} y' = f_n \\ y(x_0) = y_0 \end{cases} \ (\varphi_n), \qquad \begin{cases} y' = f \\ y(x_0) = y_0 \end{cases} \ (\varphi), \qquad f_n = f + \varepsilon_n \to f.
@@ -569,7 +569,7 @@ $$
 
 > **例 ★。** 初值问题 $$y'=x^2+(y+1)^2$$、$$y(0)=0$$ 的最大存在区间 $$(T_-,T_+)$$ 满足 $$T_+\in(\pi/4,1)$$。
 >
-> **证明。** 该问题的解唯一。令 $$z=y+1$$，则 $$z'=x^2+z^2$$，由前面的刘维尔例可知最大存在区间有界。
+> **证明。** 该问题的解唯一。令 $$z=y+1$$，则 $$z'=x^2+z^2$$，由前面的 Liouville 例可知最大存在区间有界。
 >
 > **第 1 步：证明 $$T_+\in[\pi/4,1]$$。** 在 $$\vert x\vert \le1$$ 时比较以下三个方程：
 >
@@ -638,7 +638,7 @@ $$
 
 前面证明的结论仍适用，包括：
 
-(1) 皮卡–林德勒夫定理；(2) 佩亚诺定理；(3) 解的延拓定理。
+(1) Picard–Lindelöf 定理；(2) Peano 定理；(3) 解的延拓定理。
 
 下面再补充线性方程组的一个基本结论。
 
@@ -655,7 +655,7 @@ $$
 \Rightarrow \frac{d}{dx}\, \Vert  y(x) \Vert  \le \Vert  A(x) \Vert  \cdot \Vert  y(x) \Vert  + \Vert  b(x) \Vert  \le M \cdot \Vert  y(x) \Vert  + N.
 $$
 
-当 $$y\neq0$$ 时，上式可直接由 $$\Vert y\Vert ^2$$ 的导数推出；在零点处可使用上右导数，或以 $$\sqrt{\Vert y\Vert ^2+\epsilon}$$ 正则化后令 $$\epsilon\downarrow0$$。由格朗沃尔不等式，$$\Vert y(x)\Vert $$ 在该紧区间内有界。$$\square$$
+当 $$y\neq0$$ 时，上式可直接由 $$\Vert y\Vert ^2$$ 的导数推出；在零点处可使用上右导数，或以 $$\sqrt{\Vert y\Vert ^2+\epsilon}$$ 正则化后令 $$\epsilon\downarrow0$$。由 Gronwall 不等式，$$\Vert y(x)\Vert $$ 在该紧区间内有界。$$\square$$
 
 ### 2.6.1 连续依赖
 
@@ -684,7 +684,7 @@ $$
 >
 > (2) $$\vert  \varphi(x\,;\, x_0^{(n)}, y_0^{(n)}) - \varphi(\tilde{x}\,;\, x_0^{(n)}, y_0^{(n)}) \vert  = \bigl\vert  \int_x^{\tilde{x}} f(s, \varphi(s))\, ds \bigr\vert  \le M\, \vert x - \tilde{x}\vert $$.
 >
-> 由阿尔泽拉–阿斯科利引理，再取子列，使 $$\varphi(x;x_0^{(n_k)},y_0^{(n_k)})\Rightarrow\widetilde\varphi(x)$$。
+> 由 Arzelà–Ascoli 引理，再取子列，使 $$\varphi(x;x_0^{(n_k)},y_0^{(n_k)})\Rightarrow\widetilde\varphi(x)$$。
 >
 > 在积分式中取极限，得到 $$\widetilde\varphi$$ 解原初值问题；由唯一性，$$\widetilde\varphi(x)=\varphi(x;x_0,y_0)$$。
 >
@@ -699,7 +699,7 @@ $$
 > **引理：定量估计（quantitative bound）。**
 > 设 $$\varphi,\psi$$ 分别是 $$y'=f(x,y)$$ 在初值 $$y(x_0)=y_0$$ 和 $$y(x_0)=\widetilde y_0$$ 下的解，且都在区间 $$I$$ 上存在。
 >
-> 若 $$f$$ 在包含两条解曲线的区域内关于 $$y$$ 满足利普希茨条件，常数为 $$L$$，则 $$\vert \varphi(x)-\psi(x)\vert \le\vert y_0-\widetilde y_0\vert e^{L\vert x-x_0\vert }$$。
+> 若 $$f$$ 在包含两条解曲线的区域内关于 $$y$$ 满足 Lipschitz 条件，常数为 $$L$$，则 $$\vert \varphi(x)-\psi(x)\vert \le\vert y_0-\widetilde y_0\vert e^{L\vert x-x_0\vert }$$。
 >
 > **证明。** 平移后不妨设 $$x_0=0$$。由积分表示，
 >
@@ -708,7 +708,7 @@ $$
 >
 > $$
 >
-> 使用利普希茨条件，再应用格朗沃尔不等式，即得结论；左侧区间用反射处理。$$\square$$
+> 使用 Lipschitz 条件，再应用 Gronwall 不等式，即得结论；左侧区间用反射处理。$$\square$$
 
 ### 2.6.2 对数据与参数的 $$C^1$$ 依赖
 
@@ -807,7 +807,7 @@ $$
 >
 > 对 $$x\in[0,h]$$，有 $$\Delta(x)\le\varepsilon_1h\vert \lambda-\lambda_0\vert +\varepsilon_1Kh\vert \lambda-\lambda_0\vert +K\int_0^x\Delta(s)\,ds$$。
 >
-> 由格朗沃尔不等式，$$\Delta(x)\le\varepsilon_1(K+1)h\vert \lambda-\lambda_0\vert e^{Kx}$$，于是
+> 由 Gronwall 不等式，$$\Delta(x)\le\varepsilon_1(K+1)h\vert \lambda-\lambda_0\vert e^{Kx}$$，于是
 >
 > $$
 > \frac{\Delta(x)}{\vert \lambda - \lambda_0\vert } \le \varepsilon_1 (K+1)\, h\, e^{Kh} < \varepsilon \quad \Rightarrow \quad \lim_{\lambda \to \lambda_0} \frac{\Delta(x)}{\vert \lambda - \lambda_0\vert } = 0.

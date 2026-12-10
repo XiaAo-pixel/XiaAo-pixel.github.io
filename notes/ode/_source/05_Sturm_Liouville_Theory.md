@@ -1,15 +1,15 @@
 ---
 layout: note
 kind: note
-title: "第5章　斯图姆–刘维尔理论"
+title: "第5章　Sturm–Liouville 理论"
 course: ode
 order: 5
 date: 2026-10-26
 ---
 
-本章研究二阶常微分方程（ordinary differential equation，ODE）的边值问题（boundary value problem，BVP）：斯图姆分离定理与比较定理、斯图姆–刘维尔问题及其特征值理论（普吕弗变换）、周期斯图姆–刘维尔问题，以及非线性方程的边值问题（打靶法、庞加莱映射与隐函数定理）。
+本章研究二阶常微分方程（ordinary differential equation，ODE）的边值问题（boundary value problem，BVP）：Sturm 分离定理与比较定理、Sturm–Liouville 问题及其特征值理论（Prüfer 变换）、周期 Sturm–Liouville 问题，以及非线性方程的边值问题（打靶法、Poincaré 映射与隐函数定理）。
 
-## 5.1 斯图姆分离定理与比较定理
+## 5.1 Sturm 分离定理与比较定理
 
 考虑方程
 
@@ -36,7 +36,7 @@ $$
 
 **编者校正：** 原旁注把矩阵第二行的 $$p,q$$ 互换；这里按状态向量 $$(y,y')^{\mathsf T}$$ 校正，并补明积分变量与齐次通解项。
 
-> **定理：斯图姆分离定理（Sturm separation theorem）。**
+> **定理：Sturm 分离定理（Sturm separation theorem）。**
 >
 > 考虑区间 $$J$$ 上的方程 $$y''+p(x)y'+q(x)y=0$$。
 >
@@ -64,13 +64,13 @@ $$
 > 同理，非零解在零点处的导数不能为零。
 >
 > (2) ① 若 $$\varphi_2=c\varphi_1$$，其中 $$c\ne0$$，则两解的零点集相同。
-> 反过来，考虑朗斯基行列式（Wronskian）
+> 反过来，考虑 Wronskian 行列式（Wronskian）
 >
 > $$
 > W(\varphi_1,\varphi_2)=\varphi_1\varphi_2'-\varphi_1'\varphi_2.
 > $$
 >
-> 原稿旁注的一阶系统与阿贝尔公式（Abel formula）为
+> 原稿旁注的一阶系统与 Abel 公式（Abel formula）为
 >
 > $$
 > \begin{pmatrix}y'\\y''\end{pmatrix}
@@ -90,7 +90,7 @@ $$
 > \psi=\frac{\varphi_1}{\varphi_2},\qquad \psi(x_1)=\psi(x_2)=0.
 > $$
 >
-> 由罗尔定理（Rolle's theorem），存在 $$c\in(x_1,x_2)$$ 使 $$\psi'(c)=0$$，即
+> 由 Rolle 定理（Rolle's theorem），存在 $$c\in(x_1,x_2)$$ 使 $$\psi'(c)=0$$，即
 >
 > $$
 > \varphi_1'(c)\varphi_2(c)-\varphi_1(c)\varphi_2'(c)=0
@@ -102,7 +102,7 @@ $$
 > 因而恰有一个零点。
 > 原稿逆向论证所用的①，仅在实际存在零点且严格交错时适用。$$\square$$
 
-> **定理：斯图姆比较定理（Sturm comparison theorem）。**
+> **定理：Sturm 比较定理（Sturm comparison theorem）。**
 >
 > 在 $$J$$ 上考虑
 >
@@ -200,7 +200,7 @@ $$
 >
 > **编者校正：** 原稿把间距写成 $$x_1-x_2$$，且误用严格小于号；$$Q\equiv m$$ 时应允许等号。
 
-> **例。** 研究贝塞尔方程（Bessel equation）
+> **例。** 研究 Bessel 方程（Bessel equation）
 >
 > $$
 > x^2y''+xy'+(x^2-\alpha^2)y=0,\qquad \alpha\ge0,
@@ -213,7 +213,7 @@ $$
 > y''+\frac1xy'+\left(1-\frac{\alpha^2}{x^2}\right)y=0.
 > $$
 >
-> 取 $$c>0$$，比较欧拉方程（Euler equation）
+> 取 $$c>0$$，比较 Euler 方程（Euler equation）
 >
 > $$
 > y''+\frac1xy'+\frac{c}{x^2}y=0
@@ -306,7 +306,7 @@ $$
 >
 > **编者校正：** 原稿求和后的上下界漏掉因子 $$2$$；同时补明 $$n$$ 为非负整数。
 
-## 5.2 斯图姆–刘维尔问题
+## 5.2 Sturm–Liouville 问题
 
 考虑
 
@@ -331,9 +331,9 @@ My(b)+Ny'(b)=0,
 \qquad (R,L)\ne(0,0),\quad(M,N)\ne(0,0).
 $$
 
-> **定义。** $$y(a)=0$$ 这样的条件称为狄利克雷边界条件（Dirichlet boundary condition）；$$y'(a)=0$$ 称为诺伊曼边界条件（Neumann boundary condition）；同一端点上的一般线性组合 $$Ky(a)+Ly'(a)=0$$ 称为罗宾边界条件（Robin boundary condition），严格说通常指函数值和导数同时出现的混合情形。
+> **定义。** $$y(a)=0$$ 这样的条件称为 Dirichlet 边界条件（Dirichlet boundary condition）；$$y'(a)=0$$ 称为 Neumann 边界条件（Neumann boundary condition）；同一端点上的一般线性组合 $$Ky(a)+Ly'(a)=0$$ 称为 Robin 边界条件（Robin boundary condition），严格说通常指函数值和导数同时出现的混合情形。
 >
-> **编者校正：** 原稿 罗宾条件中的 $$y'(b)$$ 应为 $$y'(a)$$；跨两个端点的条件不是这里的分离 罗宾条件。
+> **编者校正：** 原稿 Robin 条件中的 $$y'(b)$$ 应为 $$y'(a)$$；跨两个端点的条件不是这里的分离 Robin 条件。
 
 **化简一。** 可取 $$p\in C^1$$、$$q,r\in C$$，且 $$p,r>0$$，将 $$(*)$$ 写成
 
@@ -412,7 +412,7 @@ My\vert _{x=b}+Ny'_x\vert _{x=b}=0
 $$
 
 其中 $$0\le\alpha<\pi$$、$$0\le\beta<\pi$$，导数变换中的常数因子已吸收到边界系数中。
-最后将 $$t$$ 重命名为 $$x$$，省去波浪号，得到 **斯图姆–刘维尔问题（Sturm–Liouville problem）**：
+最后将 $$t$$ 重命名为 $$x$$，省去波浪号，得到 **Sturm–Liouville 问题（Sturm–Liouville problem）**：
 
 $$
 \begin{cases}
@@ -438,8 +438,8 @@ $$
 d(f,g)=\sqrt{\langle f-g,f-g\rangle}.
 $$
 
-若每个柯西序列（Cauchy sequence）都在 $$X$$ 中收敛，则称 $$X$$ 完备（complete）。
-完备内积空间称为**希尔伯特空间（Hilbert space）**。
+若每个 Cauchy 序列（Cauchy sequence）都在 $$X$$ 中收敛，则称 $$X$$ 完备（complete）。
+完备内积空间称为**Hilbert 空间（Hilbert space）**。
 
 **编者校正：** 原稿距离公式漏掉平方根；内积平方一般不满足三角不等式。
 
@@ -457,7 +457,7 @@ $$
 >
 > **编者校正：** 原稿定义域写成 $$\{f\in C^2[0,1]:f'(0)=f(0)=1\}$$，原图第68页也如此。
 > 该集合不是线性空间，且没有控制右端点的边界项，所以原稿声称 $$T$$ 对称不成立。
-> 无法从原稿确定本想写哪组条件；为展示其分部积分论证，下面明确改用齐次 狄利克雷条件，而非将其冒充原文：
+> 无法从原稿确定本想写哪组条件；为展示其分部积分论证，下面明确改用齐次 Dirichlet 条件，而非将其冒充原文：
 >
 > $$
 > D(T)=\{f\in C^2[0,1]:f(0)=f(1)=0\}.
@@ -484,7 +484,7 @@ $$
 >
 > 同样可验证两端的边界项分别为零，故 $$T$$ 在 $$D_1$$ 上也对称。
 
-回到 斯图姆–刘维尔问题，令
+回到 Sturm–Liouville 问题，令
 
 $$
 \mathcal L=\frac1{r(x)}\left(\frac{d^2}{dx^2}+q(x)\right),
@@ -507,7 +507,7 @@ $$
 > 分部积分可知 $$T$$ 对称。
 > 注意 $$C[0,1]$$ 在这一内积范数下并不完备；讨论完备展开时使用其完备化 $$L^2_r[0,1]$$。
 
-> **定理。** 对上述正则 斯图姆–刘维尔问题：
+> **定理。** 对上述正则 Sturm–Liouville 问题：
 >
 > (1) 存在可数无穷多个特征值
 >
@@ -554,9 +554,9 @@ $$
 > $$
 >
 > 的解。
-> 皮卡唯一性定理（Picard uniqueness theorem）保证该解唯一，并满足左端边界条件。
+> Picard 唯一性定理（Picard uniqueness theorem）保证该解唯一，并满足左端边界条件。
 > 我们要找使它满足右端边界条件的 $$\lambda$$。
-> 作 **普吕弗变换（Prüfer transform）**：
+> 作 **Prüfer 变换（Prüfer transform）**：
 >
 > $$
 > \varphi=\rho\sin\theta,\qquad\varphi'=\rho\cos\theta,
@@ -702,7 +702,7 @@ $$
 \lambda_mr+q>\lambda_nr+q.
 $$
 
-由 斯图姆比较定理，低阶特征函数的两个相邻零点之间至少有一个高阶特征函数的零点。
+由 Sturm 比较定理，低阶特征函数的两个相邻零点之间至少有一个高阶特征函数的零点。
 对相邻两阶，设 $$n\ge2$$，$$\varphi(\cdot,\lambda_n)$$ 的内零点为
 
 $$
@@ -743,9 +743,9 @@ $$
 $$
 
 **证明范围说明：** 原稿到此结束证明，并未给出完备性及一致收敛性的证明。
-上面保留了这些标准结论，但不能仅由正交性推出它们；其完整证明还需要正则 斯图姆–刘维尔算子的谱理论。
+上面保留了这些标准结论，但不能仅由正交性推出它们；其完整证明还需要正则 Sturm–Liouville 算子的谱理论。
 
-## 5.3 周期斯图姆–刘维尔问题
+## 5.3 周期 Sturm–Liouville 问题
 
 考虑
 
@@ -754,7 +754,7 @@ y''+(\lambda r+q)y=0,\qquad r,q\in C[0,1],\quad r>0.
 $$
 
 设 $$r,q$$ 可作连续的 $$1$$ 周期延拓，问是否存在非零的 $$1$$ 周期解。
-更一般地，考虑 $$y''=f(x,y,y')$$，其中 $$f$$ 连续，关于 $$y,y'$$ 满足局部利普希茨条件（local Lipschitz condition），关于 $$x$$ 为 $$1$$ 周期函数。
+更一般地，考虑 $$y''=f(x,y,y')$$，其中 $$f$$ 连续，关于 $$y,y'$$ 满足局部 Lipschitz 条件（local Lipschitz condition），关于 $$x$$ 为 $$1$$ 周期函数。
 
 > **引理。** 若解满足
 >
@@ -785,7 +785,7 @@ $$
 
 **特殊情形。** $$r\equiv1$$、$$q\equiv0$$ 时，直接解方程可得：$$\lambda=0$$ 对应常数解，$$\lambda=(2k\pi)^2$$（$$k\ge1$$）对应 $$\cos2k\pi x$$、$$\sin2k\pi x$$，其余参数没有非零 $$1$$ 周期解。
 
-> **定理（周期斯图姆–刘维尔问题）。**
+> **定理（周期 Sturm–Liouville 问题）。**
 >
 > 本节独立采用从 $$\lambda_0$$ 开始、按重数排列的编号。
 >
@@ -904,7 +904,7 @@ $$
 > f(\mu_j)=\psi'(1,\mu_j)+\frac1{\psi'(1,\mu_j)}.
 > $$
 
-![狄利克雷特征函数在右端点的导数符号](fig/ch05_fig_5_3_1.png)
+![Dirichlet 特征函数在右端点的导数符号](fig/ch05_fig_5_3_1.png)
 
 由 $$\psi'(0,\mu_j)=1$$ 及 $$\psi(\cdot,\mu_j)$$ 的内零点数为 $$j$$，可知
 
@@ -922,7 +922,7 @@ $$
 f(\nu_0)=\varphi(1,\nu_0)+\frac1{\varphi(1,\nu_0)}.
 $$
 
-最低阶 诺伊曼特征函数无零点，且 $$\varphi(0,\nu_0)=1$$，故 $$\varphi(1,\nu_0)>0$$，从而 $$f(\nu_0)\ge2$$。
+最低阶 Neumann 特征函数无零点，且 $$\varphi(0,\nu_0)=1$$，故 $$\varphi(1,\nu_0)>0$$，从而 $$f(\nu_0)\ge2$$。
 若 $$\nu_0>\mu_0$$，则 $$\psi(\cdot,\mu_0)$$ 的两个端点零点与严格比较定理迫使 $$\varphi(\cdot,\nu_0)$$ 在 $$(0,1)$$ 有零点，矛盾。$$\square$$
 
 **第四步，研究 $$f'$$。** 有
@@ -1061,7 +1061,7 @@ $$
 f''=\operatorname{tr}M''=2(J^2-IK)<0,
 $$
 
-最后的严格不等式来自柯西–施瓦茨不等式（Cauchy–Schwarz inequality）及 $$\varphi,\psi$$ 线性无关。
+最后的严格不等式来自 Cauchy–Schwarz 不等式（Cauchy–Schwarz inequality）及 $$\varphi,\psi$$ 线性无关。
 这是对原稿“计算可得”的补充计算。
 
 **第五步，特征值的存在性。** 结合以上取值与穿越方向，得到
@@ -1088,7 +1088,7 @@ $$
 二者的 $$f'$$ 均非零，故特征空间都是一维。
 若导数为负，则左右对调：$$\lambda_{2j+2}=\mu_{2j+1}$$，而 $$\lambda_{2j+1}\in(\mu_{2j},\mu_{2j+1})$$。
 
-![单特征值位于 狄利克雷特征值处的局部示意](fig/ch05_fig_5_3_3.png)
+![单特征值位于 Dirichlet 特征值处的局部示意](fig/ch05_fig_5_3_3.png)
 
 **图示说明：** 保留原稿示意图；曲线的准确穿越方向以已校正的 $$f'$$ 符号及正文为准。
 
@@ -1111,7 +1111,7 @@ $$
 > 若 $$u(0)\ne0$$，则 $$u(1)=u(0)$$，每经过一个单零点符号反转，因此零点数同样为偶数。$$\square$$
 
 最低特征函数 $$u(\cdot,\lambda_0)$$ 若有零点，就至少有两个。
-由于 $$\lambda_0<\mu_0$$，比较定理会迫使 $$\psi(\cdot,\mu_0)$$ 在这两个零点之间有内零点，与最低 狄利克雷特征函数无内零点矛盾。
+由于 $$\lambda_0<\mu_0$$，比较定理会迫使 $$\psi(\cdot,\mu_0)$$ 在这两个零点之间有内零点，与最低 Dirichlet 特征函数无内零点矛盾。
 
 对 $$\lambda_{2j+1}$$、$$\lambda_{2j+2}$$，有
 
@@ -1119,7 +1119,7 @@ $$
 \mu_{2j}<\lambda_{2j+1}\le\mu_{2j+1}\le\lambda_{2j+2}<\mu_{2j+2}.
 $$
 
-对应的 狄利克雷特征函数 $$\psi(\cdot,\mu_{2j})$$、$$\psi(\cdot,\mu_{2j+1})$$、$$\psi(\cdot,\mu_{2j+2})$$ 在 $$(0,1)$$ 分别有 $$2j$$、$$2j+1$$、$$2j+2$$ 个零点。
+对应的 Dirichlet 特征函数 $$\psi(\cdot,\mu_{2j})$$、$$\psi(\cdot,\mu_{2j+1})$$、$$\psi(\cdot,\mu_{2j+2})$$ 在 $$(0,1)$$ 分别有 $$2j$$、$$2j+1$$、$$2j+2$$ 个零点。
 与两侧函数比较可得任一上述周期特征函数在 $$[0,1)$$ 的零点数 $$N$$ 满足
 
 $$
@@ -1143,7 +1143,7 @@ y(0)=a,\quad y(1)=b,
 \end{cases}
 $$
 
-其中 $$f$$ 连续，关于 $$y,y'$$ 满足 利普希茨条件。
+其中 $$f$$ 连续，关于 $$y,y'$$ 满足 Lipschitz 条件。
 
 ### 5.4.1 打靶法
 
@@ -1226,7 +1226,7 @@ y(0)=\alpha,\quad y'(0)=\beta,
 $$
 
 记解为 $$\varphi(x,\alpha,\beta)$$。
-在解可延拓到 $$x=1$$ 的初值集合上，定义**庞加莱映射（Poincaré map）**
+在解可延拓到 $$x=1$$ 的初值集合上，定义**Poincaré 映射（Poincaré map）**
 
 $$
 P(\alpha,\beta)=\begin{pmatrix}\varphi(1,\alpha,\beta)\\\varphi'(1,\alpha,\beta)\end{pmatrix}.
@@ -1247,9 +1247,9 @@ $$
 
 **寻找不动点的方法：**
 
-(1) 巴拿赫不动点定理（Banach fixed-point theorem）：在完备空间的适当闭子集上验证压缩性。
+(1) Banach 不动点定理（Banach fixed-point theorem）：在完备空间的适当闭子集上验证压缩性。
 
-(2) 布劳威尔不动点定理（Brouwer fixed-point theorem）：若 $$D\subset\mathbb R^2$$ 非空、紧且凸，且 $$P:D\to D$$ 连续，则存在不动点。
+(2) Brouwer 不动点定理（Brouwer fixed-point theorem）：若 $$D\subset\mathbb R^2$$ 非空、紧且凸，且 $$P:D\to D$$ 连续，则存在不动点。
 
 (3) 隐函数定理（implicit function theorem）：在已知解附近作局部延拓。
 
@@ -1315,7 +1315,7 @@ $$
 >
 > 它们给出所需的 $$1$$ 周期解。$$\square$$
 >
-> **编者校正：** 原稿只写 利普希茨条件不足以直接保证此处的 $$C^1$$ 隐函数论证；已补明所需光滑性，并将雅可比矩阵与其行列式区分。
+> **编者校正：** 原稿只写 Lipschitz 条件不足以直接保证此处的 $$C^1$$ 隐函数论证；已补明所需光滑性，并将 Jacobian 矩阵与其行列式区分。
 
 > **例。** 当 $$\vert C\vert >\frac12$$ 时，方程
 >
