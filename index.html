@@ -6,13 +6,13 @@ title: 主页
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="XiaAo的个人主页：课程笔记与杂记">
+  <meta name="description" content="XiaAo的个人主页：数学与统计课程笔记、互动作品，以及小说、动漫和旅行分享">
   <title>XiaAo | 个人主页</title>
   <link rel="preload" as="image" href="assets/wallpaper.jpg" type="image/jpeg" fetchpriority="high">
   <script src="assets/prefs.js"></script>
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="home-page">
 <div class="page">
 
   <aside class="sidebar">
@@ -33,7 +33,7 @@ title: 主页
         </div>
       </div>
       <div class="nav-group">
-        <a class="nav-item" href="misc.html">✏️ 杂记</a>
+        <a class="nav-item" href="misc.html">🪐 互动作品</a>
         <div class="subnav">
           <a href="misc-lunar-greenhouse.html">静海温室</a>
           <a href="misc-sea-train.html">海上列车</a>
@@ -56,9 +56,9 @@ title: 主页
   <main class="content">
     <p><i>“人生不相见，动如参与商；今夕复何夕，共此灯烛光。”</i></p>
     <h1>你好，我是XiaAo 👋</h1>
-    <p class="muted">这里放我的课程笔记和随手写的杂记，以及一些小说/动漫推荐😋。</p>
+    <p class="muted">这里放我的课程笔记、可以亲手探索的互动作品，以及一些小说、动漫与旅行分享😋。</p>
 
-    <p class="contact">· email：djwang@stu.pku.edu.cn <br>·
+    <p class="contact">· email：<a href="mailto:djwang@stu.pku.edu.cn">djwang@stu.pku.edu.cn</a> <br>·
       GitHub：<a href="https://github.com/XiaAo-pixel">@XiaAo-pixel</a></p>
 
     <h2>关于我</h2>
@@ -68,38 +68,55 @@ title: 主页
     <div class="entries">
       <a class="entry" href="courses.html">
         <div class="t">📚 课程笔记</div>
-        <div class="d"></div>
+        <div class="d">数学与统计课程的分章笔记，按目录逐节阅读。</div>
       </a>
       <a class="entry" href="misc.html">
-        <div class="t">✏️ 杂记</div>
-        <div class="d">云上灯塔、海上列车与一些随想。</div>
+        <div class="t">🪐 互动作品</div>
+        <div class="d">漫游云上灯塔、海上列车与月面温室，探索可交互的小世界。</div>
       </a>
       <a class="entry" href="hobbies.html">
         <div class="t">🎨 兴趣爱好</div>
-        <div class="d"></div>
+        <div class="d">喜欢的小说、动漫，以及旅途中的照片与记录。</div>
+      </a>
+      <a class="entry" href="pdfs.html">
+        <div class="t">📄 PDF 笔记</div>
+        <div class="d">经典教材的 AI 翻译整理，在线阅读与查阅。</div>
       </a>
     </div>
 
+    <h2>精选互动作品</h2>
+    <a class="featured-work" href="misc-cloud-lighthouse.html">
+      <img src="works/cloud-lighthouse/cover.png" alt="白色灯塔、彩色小屋与云海中的浮岛" width="998" height="712" loading="lazy" decoding="async">
+      <div class="featured-work-copy">
+        <span class="eyebrow">可交互的 3D 小世界</span>
+        <span class="t">云上灯塔：在云端，慢一点</span>
+        <span class="d">切换昼夜、调节风和云，为屋顶换一种颜色。进入云岛 →</span>
+      </div>
+    </a>
+
     <h2>最近更新</h2>
-    <!-- 每门课一行，点进去是新标签页里的整页阅读版（左侧栏 = 全书章节 + 当前章各小节）。
-         线上由 Jekyll 渲染下面 <template> 里的 Liquid，再由紧随其后的小脚本填进列表；
-         本地直接打开（双击 / python -m http.server）时显示这份静态清单，
-         不会再露出模板代码。静态清单只是兜底，线上数据始终是自动的。 -->
-    <ul class="postlist" id="recent-updates">
-      <li><a href="/ode/" target="_blank" rel="noopener">常微分方程</a><span class="date">2026-10-26 · 18 节</span></li>
-      <li><a href="/optimization/" target="_blank" rel="noopener">最优化方法</a><span class="date">2026-10-19 · 135 节</span></li>
-      <li><a href="/realanalysis/" target="_blank" rel="noopener">实变函数</a><span class="date">2026-11-23 · 32 节</span></li>
-      <li><a href="/statistics/" target="_blank" rel="noopener">数理统计</a><span class="date">2026-10-19 · 79 节</span></li>
-      <li><a href="/stochastic/" target="_blank" rel="noopener">应用随机过程</a><span class="date">2026-11-05 · 16 节</span></li>
+    <!-- 按笔记 front matter 的 date 倒序；同日按 URL 倒序保证结果稳定。
+         本地未经过 Jekyll 时显示静态兜底，发布后由模板自动更新。 -->
+    <ul class="postlist recent-list" id="recent-updates">
+      <li><a href="/stochastic/ch02-02.html"><span class="update-title">第 13 讲 跳过程的构造与非爆炸条件（纯生、Yule、生灭）；第 1 章作业讲评</span><span class="update-course">应用随机过程</span></a><time class="date" datetime="2026-11-23">2026-11-23</time></li>
+      <li><a href="/stochastic/ch02-01.html"><span class="update-title">第 12 讲 泊松过程的性质（无记忆性、独立增量、条件均匀、合并与细分、复合泊松）；§2.2 跳过程的定义与 Q 矩阵</span><span class="update-course">应用随机过程</span></a><time class="date" datetime="2026-11-23">2026-11-23</time></li>
+      <li><a href="/stochastic/ch01-10.html"><span class="update-title">期中复习 题型与方法速查</span><span class="update-course">应用随机过程</span></a><time class="date" datetime="2026-11-23">2026-11-23</time></li>
+      <li><a href="/stochastic/ch01-09.html"><span class="update-title">第 11 讲 Dobrushin 准则的证明；§1.11 分支过程；第 2 章 跳过程导引；§2.1 泊松过程</span><span class="update-course">应用随机过程</span></a><time class="date" datetime="2026-11-23">2026-11-23</time></li>
+      <li><a href="/stochastic/ch01-08.html"><span class="update-title">第 10 讲 强遍历定理（回顾与应用）、周期情形、零常返；§1.10 收敛速度</span><span class="update-course">应用随机过程</span></a><time class="date" datetime="2026-11-23">2026-11-23</time></li>
     </ul>
     <template id="recent-updates-liquid">
-{% comment %} 课程目录式：每门课一行，链接到该课的书封面页（<课程代号>/index.html）。
-   course 代号须与封面页所在目录名一致；暂无封面页的栏目回退到 courses.html {% endcomment %}
-{% assign notes = site.pages | where: "kind", "note" %}
-{% assign groups = notes | group_by: "course" | sort: "name" %}
-{% for g in groups %}
-  {% assign cover = site.pages | where: "kind", "book" | where: "course", g.name | first %}
-      <li><a href="{{ cover.url | default: '/courses.html' }}" target="_blank" rel="noopener">{{ cover.title | default: g.name }}</a><span class="date">{% if cover.date %}{{ cover.date | date: "%Y-%m-%d" }} · {% endif %}{{ g.items | size }} 节</span></li>
+{% assign notes = site.pages | where: "kind", "note" | where_exp: "note", "note.date != nil" %}
+{% assign update_days = notes | group_by_exp: "note", "note.date | date: '%Y-%m-%d'" | sort: "name" | reverse %}
+{% assign update_count = 0 %}
+{% for day in update_days %}
+  {% assign day_notes = day.items | sort: "url" | reverse %}
+  {% for note in day_notes %}
+    {% if update_count >= 5 %}{% break %}{% endif %}
+    {% assign cover = site.pages | where: "kind", "book" | where: "course", note.course | first %}
+      <li><a href="{{ note.url | relative_url }}"><span class="update-title">{{ note.title | split: '·' | last | strip | escape }}</span><span class="update-course">{{ cover.title | default: note.course | escape }}</span></a><time class="date" datetime="{{ note.date | date: '%Y-%m-%d' }}">{{ note.date | date: '%Y-%m-%d' }}</time></li>
+    {% assign update_count = update_count | plus: 1 %}
+  {% endfor %}
+  {% if update_count >= 5 %}{% break %}{% endif %}
 {% endfor %}
     </template>
     <script>
@@ -119,8 +136,8 @@ title: 主页
       }());
     </script>
 
-    <h2>访问统计</h2>
-    <div class="visit-stats" id="visit-stats" aria-busy="true">
+    <footer>
+    <div class="visit-stats visit-stats-compact" id="visit-stats" aria-label="访问统计" aria-busy="true" aria-describedby="visit-stats-note">
       <div class="visit-stat">
         <span class="num is-empty" data-stat="total">—</span>
         <span class="lbl">总访问量</span>
@@ -135,7 +152,10 @@ title: 主页
       </div>
     </div>
 
-    <footer>最后更新：2026-11-28</footer>
+    <p class="visit-stats-note" id="visit-stats-note" role="status"></p>
+    <noscript><p>访问统计需要启用 JavaScript。</p></noscript>
+    <p>最后更新：2026-12-10</p>
+    </footer>
   </main>
 
 </div>

@@ -49,7 +49,7 @@
 
   /* ====== 可调参数 ====== */
   /* 卡片不透明度：0 ~ 1，越小越透；壁纸花哨时调大些 */
-  --card-alpha: 0.63;
+  --card-alpha: .9;
   /* 本地壁纸：把图片放进 assets/ 并命名为 wallpaper.jpg 即自动启用；
      用其他文件名就改下面这一行；不想要壁纸写 none，会显示默认插画背景 */
   --wallpaper: url("assets/wallpaper.jpg");
@@ -68,12 +68,11 @@
 
   --text: #262a33;
   --muted: #616877;
-  --accent: #4f6df5;
-  --accent-weak: rgba(79, 109, 245, 0.08);
+  /* 白字按钮的对比度 > 4.5:1，保留原来的蓝紫色调 */
+  --accent: #435ee0;
+  --accent-weak: rgba(67, 94, 224, 0.08);
   --on-accent: #fff;
   --card: rgba(255, 255, 255, var(--card-alpha));
-  /* 卡片底部渐隐的终点色：与 --card 同色相、alpha 为 0 */
-  --card-fade: rgba(255, 255, 255, 0);
   --card-border: rgba(255, 255, 255, .65);
   --rule: rgba(38, 42, 51, .12);
   --entry-bg: rgba(255, 255, 255, .5);
@@ -113,7 +112,7 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --card-alpha: .74;
+  --card-alpha: .9;
   --wallpaper-tint: rgba(4, 6, 15, .42);
   --bg-fallback: url("assets/bg-dark.svg");
   --text: #e7eaf2;
@@ -122,7 +121,6 @@
   --accent-weak: rgba(142, 162, 255, .14);
   --on-accent: #14172a;
   --card: rgba(22, 25, 37, var(--card-alpha));
-  --card-fade: rgba(22, 25, 37, 0);
   --card-border: rgba(255, 255, 255, .09);
   --rule: rgba(231, 234, 242, .14);
   --entry-bg: rgba(255, 255, 255, .045);
@@ -207,20 +205,15 @@ body.note-page::after {
 }
 
 /* 磨砂玻璃卡片：左侧栏目栏 + 右侧内容
-   背景自上而下渐隐，避免整块白底压住壁纸；边框也随之下端淡出。
+   全文保持稳定底色，壁纸仍透过磨砂可见，但不在正文底部渐隐。
    --page-start-height 由 prefs.js 在上一页离开时写入，page-motion.js 用它做高度过渡。 */
 .page {
   position: relative;
   max-width: 980px;
   margin: 2.6rem auto;
   display: grid;
-  grid-template-columns: 232px 1fr;
-  background: linear-gradient(
-    to bottom,
-    var(--card) 0%,
-    var(--card) 40%,
-    var(--card-fade) 100%
-  );
+  grid-template-columns: 232px minmax(0, 1fr);
+  background: var(--card);
   border: none;
   border-radius: 20px;
   box-shadow: var(--shadow);
@@ -233,7 +226,7 @@ body:not(.note-page) .page { height: var(--page-start-height, auto); }
 .page.is-resizing {
   transition: height .42s cubic-bezier(.22, 1, .36, 1);
 }
-/* 卡片描边用伪元素实现，底部跟着背景一起淡出 */
+/* 完整描边不影响网格尺寸 */
 .page:not(.page-note)::before {
   content: "";
   position: absolute;
@@ -242,8 +235,6 @@ body:not(.note-page) .page { height: var(--page-start-height, auto); }
   border: 1px solid var(--card-border);
   border-radius: inherit;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
 }
 
 /* ---- 左侧栏目栏 ---- */
@@ -251,18 +242,6 @@ body:not(.note-page) .page { height: var(--page-start-height, auto); }
   position: relative;
   padding: 1.9rem 1.2rem 1.6rem;
   border-right: 1px solid var(--rule);
-}
-/* 卡片页的分隔线与卡片一起淡出；笔记页仍是完整的一条 */
-.page:not(.page-note) .sidebar { border-right: none; }
-.page:not(.page-note) .sidebar::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 1px;
-  background: linear-gradient(to bottom, var(--rule) 0%, var(--rule) 55%, transparent 100%);
-  pointer-events: none;
 }
 .brand {
   display: flex;
@@ -331,10 +310,6 @@ nav { display: flex; flex-direction: column; gap: .25rem; }
   color: var(--accent);
   border-color: var(--accent);
   background: var(--accent-weak);
-}
-.pref-btn:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
 }
 .pref-ico { font-size: .86rem; line-height: 1; }
 .pref-aa {
@@ -711,6 +686,25 @@ pre { overflow-x: auto; max-width: 100%; }
 p { margin: .6rem 0; }
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
+/* 键盘入口、卡片和表单使用同一套清晰焦点；不移除浏览器的非键盘焦点回退。 */
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+main[tabindex="-1"]:focus-visible { outline-offset: -5px; }
+.skip-link {
+  position: fixed;
+  top: .65rem;
+  left: .65rem;
+  z-index: 100;
+  padding: .6rem 1rem;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+  transform: translateY(calc(-100% - 1rem));
+}
+.skip-link:focus { transform: translateY(0); }
 ul { margin: .6rem 0; padding-left: 1.4rem; }
 li { margin: .45rem 0; }
 .muted { color: var(--muted); }
@@ -752,6 +746,36 @@ blockquote {
 }
 .entry .t { font-weight: 700; margin-bottom: .2rem; }
 .entry .d { font-size: .9rem; color: var(--muted); }
+
+/* 首页：四个快速入口 + 紧凑的精选作品，其他入口页保持原布局。 */
+.home-page .entries { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: .7rem; }
+.home-page .entry { min-width: 0; padding: .85rem 1rem; overflow-wrap: anywhere; }
+.home-page .entry .t { display: block; }
+.home-page .entry .d { display: block; font-size: .84rem; line-height: 1.6; }
+.featured-work {
+  display: grid;
+  grid-template-columns: minmax(0, .95fr) minmax(0, 1.25fr);
+  align-items: center;
+  gap: 1rem;
+  margin: 1rem 0;
+  padding: .7rem;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  background: var(--entry-bg);
+  color: inherit;
+}
+.featured-work:hover { border-color: var(--accent); text-decoration: none; }
+.featured-work img { display: block; width: 100%; height: 140px; object-fit: contain; background: #e8f1eb; border-radius: 9px; }
+.featured-work-copy { min-width: 0; padding: .2rem .3rem .2rem 0; overflow-wrap: anywhere; }
+.featured-work-copy .eyebrow { display: block; margin-bottom: .25rem; color: var(--muted); font-size: .74rem; letter-spacing: .08em; }
+.featured-work-copy .t { display: block; margin: 0 0 .3rem; font-size: 1.02rem; font-weight: 700; }
+.featured-work-copy .d { display: block; margin: 0; color: var(--muted); font-size: .84rem; line-height: 1.65; }
+@media (max-width: 720px) {
+  .home-page .entries { grid-template-columns: minmax(0, 1fr); gap: .6rem; }
+  .home-page .entry { padding: .75rem .9rem; }
+  .featured-work { grid-template-columns: minmax(0, 1fr); gap: .65rem; }
+  .featured-work-copy { padding: 0 .2rem .25rem; }
+}
 
 /* 首页访问统计 */
 .visit-stats {
@@ -802,6 +826,31 @@ blockquote {
   .visit-stats-note { font-size: .74rem; }
 }
 
+/* 页脚统计不再像内容卡片一样争抢注意力；数字增长或窄屏时自然换行。 */
+footer .visit-stats-compact {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .3rem 1rem;
+  margin: .6rem 0 0;
+}
+footer .visit-stats-compact .visit-stat {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .3rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+footer .visit-stats-compact .num,
+footer .visit-stats-compact .lbl { display: inline; color: var(--muted); font-size: .75rem; line-height: 1.5; }
+footer .visit-stats-compact .num { font-weight: 600; overflow-wrap: anywhere; }
+footer .visit-stats-compact .lbl { margin: 0; }
+footer .visit-stats-note { min-height: 0; margin-top: .25rem; font-size: .72rem; overflow-wrap: anywhere; }
+footer .visit-stats-note:empty { display: none; }
+
 /* 笔记列表：标题在左、日期在右 */
 .postlist li {
   display: flex;
@@ -815,6 +864,18 @@ blockquote {
   color: var(--muted);
   font-size: .88rem;
   font-variant-numeric: tabular-nums;
+}
+
+/* 最近更新：标题 / 课程两层信息，日期可在窄屏另起一行，不截断长标题。 */
+.postlist.recent-list { list-style: none; padding: 0; }
+.recent-list li { flex-wrap: wrap; gap: .25rem 1rem; padding: .55rem 0; border-bottom: 1px solid var(--rule); }
+.recent-list li > a { flex: 1 1 15rem; min-width: 0; overflow-wrap: anywhere; }
+.recent-list .update-title { display: block; font-weight: 600; line-height: 1.55; }
+.recent-list .update-course { display: block; margin-top: .15rem; color: var(--muted); font-size: .78rem; }
+.recent-list .date { font-size: .78rem; white-space: nowrap; }
+@media (max-width: 480px) {
+  .recent-list li > a { flex-basis: 100%; }
+  .recent-list .date { margin-left: 0; }
 }
 
 /* 公式超宽：横向滚动，不撑破卡片（display 与行内公式都处理） */
@@ -970,6 +1031,10 @@ footer {
 .lb-next:hover { transform: translateY(-50%) scale(1.08); }
 body.lb-open { overflow: hidden; }
 
+/* 折叠控件仅在 prefs.js 成功增强的卡片页上显示；无 JS 导航保持可见。 */
+.sidebar-mobile-actions, .nav-subtoggle { display: none; }
+body:not(.note-page) .sidebar[data-mobile-nav] [hidden] { display: none !important; }
+
 /* ---- 窄屏：栏目栏折叠到顶部，横向排布 ---- */
 @media (max-width: 720px) {
   .page { grid-template-columns: 1fr; margin: 1.2rem .8rem; }
@@ -978,7 +1043,6 @@ body.lb-open { overflow: hidden; }
     border-bottom: 1px solid var(--rule);
     padding: 1.4rem 1.2rem 1.1rem;
   }
-  .page:not(.page-note) .sidebar::after { display: none; }
   .brand { margin-bottom: 1rem; }
   nav { flex-direction: row; flex-wrap: wrap; align-items: center; }
   .nav-group { display: contents; }
@@ -991,6 +1055,48 @@ body.lb-open { overflow: hidden; }
     gap: .05rem;
   }
   .content { padding: 1.7rem 1.3rem 1.3rem; }
+}
+
+/* 卡片页专属：移动端品牌与两个入口同排，不干预 note-page 的阅读目录。 */
+@media (max-width: 720px) {
+  body:not(.note-page) .sidebar { padding: .85rem 1rem; }
+  body:not(.note-page) .sidebar .brand { gap: .55rem; margin-bottom: .65rem; }
+  body:not(.note-page) .sidebar .avatar { width: 36px; height: 36px; }
+  body:not(.note-page) .sidebar[data-mobile-nav] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .6rem .5rem;
+  }
+  body:not(.note-page) .sidebar[data-mobile-nav] .brand { min-width: 0; margin: 0; }
+  body:not(.note-page) .sidebar[data-mobile-nav] .brand .name { overflow-wrap: anywhere; }
+  .sidebar[data-mobile-nav] .sidebar-mobile-actions { display: flex; gap: .35rem; }
+  .sidebar-mobile-btn, .sidebar[data-mobile-nav] .nav-subtoggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: .4rem .6rem;
+    border: 1px solid var(--rule);
+    border-radius: 9px;
+    background: var(--entry-bg);
+    color: var(--text);
+    font: inherit;
+    font-size: .82rem;
+    cursor: pointer;
+  }
+  .sidebar-mobile-btn:hover, .sidebar-mobile-btn[aria-expanded="true"],
+  .sidebar[data-mobile-nav] .nav-subtoggle:hover { background: var(--accent-weak); color: var(--accent); border-color: var(--accent); }
+  .sidebar[data-mobile-nav] > nav,
+  .sidebar[data-mobile-nav] > .sidebar-prefs { grid-column: 1 / -1; min-width: 0; }
+  .sidebar[data-mobile-nav] > .sidebar-prefs { margin: 0; padding-top: .55rem; border-top: 1px solid var(--rule); }
+  .sidebar[data-mobile-nav] .pref-btn { min-height: 44px; padding: .45rem .8rem; }
+  .sidebar[data-mobile-nav] > nav { flex-direction: column; align-items: stretch; padding-top: .55rem; border-top: 1px solid var(--rule); }
+  .sidebar[data-mobile-nav] .nav-item { display: flex; align-items: center; min-height: 44px; }
+  .sidebar[data-mobile-nav] .nav-group { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .2rem .4rem; }
+  .sidebar[data-mobile-nav] .subnav { grid-column: 1 / -1; flex-direction: column; align-items: stretch; margin: .1rem 0 .5rem .7rem; padding-left: .55rem; border-left: 2px solid var(--rule); }
+  .sidebar[data-mobile-nav] .subnav a { display: flex; align-items: center; min-height: 44px; overflow-wrap: anywhere; }
 }
 
 /* 笔记中的表格（Jekyll 渲染的 Markdown 表格） */

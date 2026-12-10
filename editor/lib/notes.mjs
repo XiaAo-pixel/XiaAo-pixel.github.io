@@ -73,6 +73,18 @@ async function readSections(root, course) {
     }
   }
 
+  // The manifest describes chapter order, not update time. Use the same
+  // front-matter dates as Jekyll so homepage previews match the published feed.
+  await Promise.all(sections.map(async (section) => {
+    try {
+      const raw = await fs.readFile(path.join(dir, section.file), 'utf8');
+      const { data } = splitFrontmatter(raw);
+      section.date = String(data.date || '').trim().slice(0, 10);
+    } catch {
+      section.date = '';
+    }
+  }));
+
   sections = sections.sort((a, b) => {
     const oa = Number.parseInt(a.order, 10);
     const ob = Number.parseInt(b.order, 10);

@@ -6,7 +6,7 @@
   "pageMeta": {
     "index.html": { "label": "主页", "icon": "home", "group": "页面", "order": 10 },
     "courses.html": { "label": "课程笔记", "icon": "book", "group": "页面", "order": 20 },
-    "misc.html": { "label": "杂记", "icon": "note", "group": "页面", "order": 30 },
+    "misc.html": { "label": "互动作品", "icon": "note", "group": "页面", "order": 30 },
     "hobbies.html": { "label": "兴趣爱好", "icon": "heart", "group": "兴趣爱好", "order": 10 },
     "pdfs.html": { "label": "PDF 笔记", "icon": "file", "group": "页面", "order": 40 },
     "hobby-novel.html": { "label": "小说", "icon": "novel", "group": "兴趣爱好", "order": 20, "form": "books" },

@@ -27,11 +27,16 @@ function stripLiquid(html) {
 }
 
 function recentListRows(notes) {
-  return notes.courses.map((course) => {
-    const href = escapeAttr(`/${course.course}/`);
-    const date = course.date ? `${escapeHtml(course.date)} · ` : '';
-    return `<li data-eo="1"><a href="${href}" target="_blank" rel="noopener">${escapeHtml(course.title)}</a><span class="date">${date}${course.count} 节</span></li>`;
-  });
+  return notes.courses.flatMap((course) => course.sections.map((section) => ({
+    ...section,
+    courseTitle: course.title,
+    href: section.permalink || `/${course.course}/${section.file.replace(/\.md$/i, '.html')}`,
+  }))).filter((section) => /^\d{4}-\d{2}-\d{2}$/.test(section.date))
+    .sort((a, b) => b.date.localeCompare(a.date) || b.href.localeCompare(a.href, 'en'))
+    .slice(0, 5).map((section) => {
+      const title = section.title.split('·').pop().trim();
+      return `<li data-eo="1"><a href="${escapeAttr(section.href)}"><span class="update-title">${escapeHtml(title)}</span><span class="update-course">${escapeHtml(section.courseTitle)}</span></a><time class="date" datetime="${escapeAttr(section.date)}">${escapeHtml(section.date)}</time></li>`;
+    });
 }
 
 function coverTocHtml(courseNotes) {

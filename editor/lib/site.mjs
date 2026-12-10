@@ -117,7 +117,7 @@ function fallbackMeta(id, isCover) {
   }
   if (id === 'index.html') return { label: '主页', icon: 'home', group: '页面', order: 10 };
   if (id === 'courses.html') return { label: '课程笔记', icon: 'book', group: '页面', order: 20 };
-  if (id === 'misc.html') return { label: '杂记', icon: 'note', group: '页面', order: 30 };
+  if (id === 'misc.html') return { label: '互动作品', icon: 'note', group: '页面', order: 30 };
   if (id === 'hobbies.html') return { label: '兴趣爱好', icon: 'heart', group: '兴趣爱好', order: 10 };
   if (id.startsWith('hobby-')) {
     return { label: id.replace(/^hobby-|\.html$/g, ''), icon: 'spark', group: '兴趣爱好', order: 50 };
