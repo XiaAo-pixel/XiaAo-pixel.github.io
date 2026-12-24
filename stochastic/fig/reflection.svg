@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 310" width="600" height="310" role="img" aria-labelledby="title">
+  <title id="title">布朗轨道在首达时以后关于水平线 a 反射</title>
+  <rect width="600" height="310" rx="10" fill="#faf9f5"/>
+  <path d="M48 24V254H566" stroke="#657685" stroke-width="2" fill="none"/>
+  <path d="M48 129H560M238 129V254M465 60V254" stroke="#81939c" stroke-width="1.7" stroke-dasharray="6 5"/>
+  <g fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.5">
+    <path stroke="#243a50" d="M48 254 55 239 61 246 70 226 79 231 88 210 95 221 103 202 112 197 122 215 129 214 137 231 144 221 151 225 163 204 168 210 175 190 181 197 189 179 198 181 203 165 213 176 219 150 227 158 238 129"/>
+    <path id="tail" stroke="#087467" d="M238 129 248 110 257 120 263 104 271 109 276 91 285 102 293 80 299 90 305 84 316 109 325 96 337 121 343 105 351 117 366 88 374 97 385 74 392 85 402 59 412 65 420 45 428 52 433 39 443 66 450 55 458 73 465 60"/>
+    <use href="#tail" transform="translate(0 258) scale(1 -1)" stroke-dasharray="7 5"/>
+  </g>
+  <circle cx="238" cy="129" r="6" fill="#243a50"/>
+  <circle cx="465" cy="60" r="5" fill="#087467"/>
+  <circle cx="465" cy="198" r="5" stroke="#087467" stroke-width="2.5" fill="#faf9f5"/>
+  <g font-family="Georgia,serif" font-size="26" font-style="italic" fill="#243a50">
+    <text x="21" y="137">a</text>
+    <text x="224" y="286">τ<tspan font-size="18" dy="7">a</tspan></text>
+    <text x="461" y="286">t</text>
+    <text x="480" y="66" fill="#086559">B<tspan font-size="18" dy="7">t</tspan></text>
+    <text x="480" y="204" fill="#086559">2a − B<tspan font-size="18" dy="7">t</tspan></text>
+  </g>
+  <text x="28" y="282" fill="#243a50" font-family="Georgia,serif" font-size="23">0</text>
+</svg>

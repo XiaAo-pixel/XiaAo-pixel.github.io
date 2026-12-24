@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 156" width="600" height="156" role="img" aria-labelledby="title">
+  <title id="title">状态 i 的三段停留时间，左端计入，右端不计入</title>
+  <rect width="600" height="156" fill="#faf9f5" rx="10"/>
+  <path d="M29 75H567m-11-6 11 6-11 6" fill="none" stroke="#657685" stroke-width="2"/>
+  <path d="M65 75H159M251 75H315M421 75H535" fill="none" stroke="#087467" stroke-width="7"/>
+  <path d="M65 82V99M251 82V99M421 82V99" stroke="#657685" stroke-dasharray="4 3" stroke-width="1.5"/>
+  <g fill="#087467">
+    <circle cx="65" cy="75" r="7"/><circle cx="251" cy="75" r="7"/><circle cx="421" cy="75" r="7"/>
+  </g>
+  <g stroke="#087467" stroke-width="3" fill="#faf9f5">
+    <circle cx="159" cy="75" r="6"/><circle cx="315" cy="75" r="6"/><circle cx="535" cy="75" r="6"/>
+  </g>
+  <g font-family="Georgia,serif" font-size="27" font-style="italic" text-anchor="middle">
+    <g fill="#086559">
+      <text x="112" y="43">ζ<tspan dy="7" font-size="19">i,1</tspan></text>
+      <text x="283" y="43">ζ<tspan dy="7" font-size="19">i,2</tspan></text>
+      <text x="478" y="43">ζ<tspan dy="7" font-size="19">i,3</tspan></text>
+    </g>
+    <g fill="#243a50">
+      <text x="65" y="124">T<tspan dy="7" font-size="19">i,0</tspan></text>
+      <text x="251" y="124">T<tspan dy="7" font-size="19">i,1</tspan></text>
+      <text x="421" y="124">T<tspan dy="7" font-size="19">i,2</tspan></text>
+      <text x="568" y="108">t</text>
+    </g>
+  </g>
+</svg>

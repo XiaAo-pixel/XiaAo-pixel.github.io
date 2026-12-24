@@ -286,5 +286,15 @@ window.xiaaoPreviewNotes = [
 {"course":"stochastic","courseTitle":"应用随机过程","href":"/stochastic/sections/ch01-14.html","title":"马氏链 · 题型与方法速查","date":"2026-11-23"},
 {"course":"stochastic","courseTitle":"应用随机过程","href":"/stochastic/sections/ch02-00.html","title":"跳过程 · 跳过程导引","date":"2026-11-23"},
 {"course":"stochastic","courseTitle":"应用随机过程","href":"/stochastic/sections/ch02-01.html","title":"跳过程 · 2.1 泊松过程","date":"2026-11-23"},
-{"course":"stochastic","courseTitle":"应用随机过程","href":"/stochastic/sections/ch02-02.html","title":"跳过程 · 2.2 跳过程的定义及其转移概率","date":"2026-11-23"}
+{"course":"stochastic","courseTitle":"应用随机过程","href":"/stochastic/sections/ch02-02.html","title":"跳过程 · 2.2 跳过程的定义及其转移概率","date":"2026-12-24"},
+{"course":"stochastic","courseTitle":"应用随机过程","href":"/stochastic/sections/ch02-03.html","title":"跳过程 · 2.3 常返性","date":"2026-12-24"},
+{"course":"stochastic","courseTitle":"应用随机过程","href":"/stochastic/sections/ch02-04.html","title":"跳过程 · 2.4 正常返与不变分布","date":"2026-12-24"},
+{"course":"stochastic","courseTitle":"应用随机过程","href":"/stochastic/sections/ch02-05.html","title":"跳过程 · 2.5 逆过程与可逆分布","date":"2026-12-24"},
+{"course":"stochastic","courseTitle":"应用随机过程","href":"/stochastic/sections/ch03-01.html","title":"布朗运动 · 3.1 高斯分布与高斯过程","date":"2026-12-24"},
+{"course":"stochastic","courseTitle":"应用随机过程","href":"/stochastic/sections/ch03-02.html","title":"布朗运动 · 3.2 布朗运动的定义与 Lévy 构造","date":"2026-12-24"},
+{"course":"stochastic","courseTitle":"应用随机过程","href":"/stochastic/sections/ch03-03.html","title":"布朗运动 · 3.3 不变原理","date":"2026-12-24"},
+{"course":"stochastic","courseTitle":"应用随机过程","href":"/stochastic/sections/ch03-04.html","title":"布朗运动 · 3.4 布朗轨道的性质","date":"2026-12-24"},
+{"course":"stochastic","courseTitle":"应用随机过程","href":"/stochastic/sections/ch03-05.html","title":"布朗运动 · 3.5 位势理论","date":"2026-12-24"},
+{"course":"stochastic","courseTitle":"应用随机过程","href":"/stochastic/sections/ch03-06.html","title":"布朗运动 · 3.6 布朗桥与 O–U 过程","date":"2026-12-24"},
+{"course":"stochastic","courseTitle":"应用随机过程","href":"/stochastic/sections/ch03-07.html","title":"布朗运动 · 3.7 随机积分与随机微分方程","date":"2026-12-24"}
 ];

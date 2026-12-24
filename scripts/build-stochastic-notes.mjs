@@ -3,7 +3,7 @@
  * 原稿只读，输出 notes/stochastic/chNN-NN.md 及本地 .sections.json。
  * 用法：node scripts/build-stochastic-notes.mjs [--src <dir>] [--board remove|text] [--check]
  */
-import { assembleSections } from './stochastic-sections.mjs';
+import { assembleSections, supplementIds } from './stochastic-sections.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,6 +20,7 @@ const BOARD = argVal('--board', 'remove'); // remove | text
 const CHECK = args.includes('--check');
 const OUT = path.join(ROOT, 'notes', 'stochastic');
 const UPLOAD_DATE = '2026-11-23';
+const SUPPLEMENT_DATE = '2026-12-24';
 
 function listSources() {
   return fs.readdirSync(SRC).filter((f) => f.toLowerCase().endsWith('.md'));
@@ -147,8 +148,17 @@ function build() {
     throw new Error('原稿不完整，请检查 --src 目录。未写入任何页面。');
   }
 
+  // 手稿的校订稿留在仓库中，重新汇编时无需访问扫描件或再次运行 OCR。
+  const supplements = new Map();
+  for (const id of supplementIds) {
+    const file = '_supplement/ch' + id + '.md';
+    const body = fs.readFileSync(path.join(OUT, file), 'utf8').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+    files.set('ch' + id, file);
+    supplements.set(id, body);
+  }
+
   // 全部通过校验后才写入，防止缺失原稿导致旧页被部分覆盖。
-  const pages = assembleSections(sources).map(page => {
+  const pages = assembleSections(sources, supplements).map(page => {
     const { id, order, seq, label, chapter, permalink } = page;
     const body = convertPage(page.text);
     const title = chapter + ' · ' + label;
@@ -161,7 +171,7 @@ function build() {
       '---', 'layout: note', 'kind: note',
       'title: ' + yamlQuote(title),
       'course: stochastic', 'order: ' + yamlQuote(order),
-      'chapter: ' + yamlQuote(chapter), 'date: ' + UPLOAD_DATE,
+      'chapter: ' + yamlQuote(chapter), 'date: ' + (supplements.has(id) ? SUPPLEMENT_DATE : UPLOAD_DATE),
       'permalink: ' + permalink,
       ...(body.includes('```mermaid') ? ['mermaid: true'] : []),
       '---', '', body,

@@ -1,16 +1,16 @@
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import test from 'node:test';
-import { sectionURL } from './stochastic-sections.mjs';
+import { sectionURL, supplementIds } from './stochastic-sections.mjs';
 
 const site = new URL('../', import.meta.url);
-const read = name => readFile(new URL(name, site), 'utf8');
+const read = async name => (await readFile(new URL(name, site), 'utf8')).replaceAll('\r\n', '\n');
 const files = (await readdir(new URL('notes/stochastic/', site))).filter(n => /^ch\d\d-\d\d\.md$/.test(n)).sort();
 const pages = new Map(await Promise.all(files.map(async name =>
   [name.slice(2, -3), await read('notes/stochastic/' + name)])));
 
 test('stochastic notes follow the textbook, with separate introductory and reference pages', () => {
-  const chapterEnd = [5, 12, 2];
+  const chapterEnd = [5, 12, 5, 7];
   for (const [chapter, end] of chapterEnd.entries()) {
     for (let section = 1; section <= end; section++) {
       const id = '0' + chapter + '-' + String(section).padStart(2, '0');
@@ -43,8 +43,33 @@ test('material spanning lectures stays together and the exercise class returns t
   order('01-10', '全变差距离', '命题 1.10.1', '命题 1.10.2', 'Cutoff');
   order('01-12', 'P49 第 13 题', 'P78 第 1 题', 'P130 第 9 题');
   order('02-01', '指数分布的构造', '独立增量', '条件均匀性', '复合泊松过程');
-  order('02-02', '独立指数闹钟', '嵌入链与等待时间', '引理 2.2.2', 'Yule 过程');
-  assert.doesNotMatch(pages.get('02-02'), /P130 第 9 题/);
+  order('02-02', '独立指数闹钟', '嵌入链与等待时间', '引理 2.2.2', 'Yule 过程',
+    '单窗口与多窗口排队', '接触过程', '非爆炸判据小结', '转移概率与转移速率', 'Kolmogorov 方程', '要点回顾');
+  assert.doesNotMatch(pages.get('02-02'), /P130 第 9 题|尚未收录|只提了一下|供预习/);
+  order('02-03', '嵌入链的访问时刻', '常返性与非爆炸', '格林函数与总停留时间');
+  order('02-04', '回返周期', '由一个周期构造不变测度', '平衡方程与嵌入链', '回到单窗口排队');
+  order('02-05', '逆过程的速率矩阵', '把一条轨道倒过来', '可逆分布与细致平衡');
+  order('03-02', '逐次二分与线性插值', '折线的一致收敛');
+  order('03-04', '首达时', '最大值', '处处不可微', '零点集没有孤立点');
+  order('03-07', 'Itô 积分', '等距性', '随机微分与 Itô 公式', '几何布朗运动');
+});
+
+test('the handwritten continuation keeps each heading and includes its local diagrams', async () => {
+  const sources = (await readdir(new URL('notes/stochastic/_supplement/', site))).filter(n => n.endsWith('.md'));
+  assert.deepEqual(sources.sort(), supplementIds.map(id => 'ch' + id + '.md'));
+  for (const id of supplementIds) {
+    const raw = await read('notes/stochastic/_supplement/ch' + id + '.md');
+    const page = pages.get(id);
+    const headings = [...raw.matchAll(/^## (.+)$/gm)];
+    assert.ok(headings.length, id);
+    for (const [, title] of headings) {
+      assert.equal(page.split('\n### ' + title.trim() + '\n').length, 2, id + ' ' + title);
+    }
+    for (const [, alt, src] of raw.matchAll(/!\[([^\]]*)\]\((\/stochastic\/fig\/[^)]+)\)/g)) {
+      assert.ok(alt.trim() && page.includes(src), id);
+      assert.match(await read(src.slice(1)), /<svg\b/);
+    }
+  }
 });
 
 test('old bookmarks and cross-references point to actual topics and exercise anchors', async () => {

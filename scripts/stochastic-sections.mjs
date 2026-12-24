@@ -1,7 +1,23 @@
 // 编号与教材纸质目录一致。00-00、02-00 是章前导读，01-13、01-14 是章末工具页。
 // 片段键为“源文件编号.原稿二级标题编号”，与新页码无关。空标题表示将原稿中的
 // 三级标题提升一层。按知识点取片段，避免靠行号切断定理、表格、代码或公式。
-const chapters = ['预备知识', '马氏链', '跳过程'];
+const chapters = ['预备知识', '马氏链', '跳过程', '布朗运动'];
+
+// 手写笔记第 61–64 页接在 §2.2 的排队模型处。以下各节从第 65 页起独立成篇。
+const continuation = [
+  ['02-03', '2.3 常返性'],
+  ['02-04', '2.4 正常返与不变分布'],
+  ['02-05', '2.5 逆过程与可逆分布'],
+  ['03-01', '3.1 高斯分布与高斯过程'],
+  ['03-02', '3.2 布朗运动的定义与 Lévy 构造'],
+  ['03-03', '3.3 不变原理'],
+  ['03-04', '3.4 布朗轨道的性质'],
+  ['03-05', '3.5 位势理论'],
+  ['03-06', '3.6 布朗桥与 O–U 过程'],
+  ['03-07', '3.7 随机积分与随机微分方程'],
+];
+export const supplementIds = ['02-02', ...continuation.map(([id]) => id)];
+
 const plan = [
   ['00-00', '课程导读与随机过程简史', [
     ['01.1', '课程信息'], ['01.2', '北大概率方向课程地图'], ['01.3', '随机过程简史与研究版图'],
@@ -57,8 +73,9 @@ const plan = [
   ['02-02', '2.2 跳过程的定义及其转移概率', [
     ['12.5'], ['13.1', '从 Q 矩阵还原跳转规则'], ['12.holding', '嵌入链与等待时间'],
     ['13.2', '跳过程的构造与非爆炸条件'],
-    ['13.3', '纯生过程、Yule 过程与生灭过程'], ['13.5', '非爆炸判据小结'],
+    ['13.3', '纯生过程、Yule 过程与生灭过程'], ['13.5', '非爆炸判据小结'], ['ch02-02'],
   ]],
+  ...continuation.map(([id, label]) => [id, label, [['ch' + id]]]),
 ];
 
 // 每篇原稿开头的要点按条目归入对应小节。作业、时间通知另放在导读中。
@@ -102,6 +119,7 @@ function divide(text, marker) {
 }
 
 function sectionText(key, title, text) {
+  if (key.startsWith('ch')) return text;
   // 去掉旧讲义内部的 4.1 等小标题序号，保留定理号、题号及教材节号。
   const clean = text.replace(/^(#{2,5}) +(?:\d+\.\d+\.?|\d+\.) +/gm, '$1 ');
   if (title) return '## ' + title + '\n\n' + clean;
@@ -203,14 +221,13 @@ function updateReferences(text) {
     .replace('沿用上讲的集合', '沿用指数间隔构造中的集合')
     .replace('🔮 下次接着讲：如何由', '接下来考察如何由')
     .replace('得到 $X_t$，以及转移概率 $P(t)$。', '得到 $X_t$，为讨论转移概率 $P(t)$ 做准备。')
-    .replace(/🔮 下次课.+转移概率 (.+?) 等。/, '> **笔记进度**　目前整理至跳过程的构造与非爆炸条件，转移概率 $1 的后续推导尚未收录。')
     .replace('## 回顾\n', '## 格林函数与访问次数\n')
     .replace('本讲没有明说', '当时没有明说')
     .replaceAll('本讲作业', '作业')
     .replace(/\[第 12 讲\]\([^)]+\.md\)/g, '[11 月 5 日的课程记录](#record-2026-11-05)');
 }
 
-export function assembleSections(sources) {
+export function assembleSections(sources, supplements) {
   const parts = new Map();
   const recaps = new Map(plan.map(([id]) => [id, []]));
   const dates = [];
@@ -249,6 +266,19 @@ export function assembleSections(sources) {
   splitExercises(parts);
   organizeTransitions(parts);
   const exam = organizeReview(parts);
+
+  // 原稿在单窗口模型处只有预告。保留思考题，将例子接在这里，再从非爆炸小结转入轨道概率。
+  for (const [id, text] of supplements) put('ch' + id, text.trim());
+  const [examples, transition] = divide(parts.get('ch02-02'), '## 转移概率与转移速率');
+  const [models, queue] = divide(parts.get('13.3'), '### 排队系统');
+  const [questions] = divide(queue, '> 🔮 **补充（非课堂内容，供预习）**');
+  parts.set('13.3', [models, questions.replace(/^### 排队系统.*\n/, '### 排队系统\n'), examples].join('\n\n'));
+  parts.set('13.5', divide(parts.get('13.5'), '🔮 下次课')[0]);
+  parts.set('ch02-02', transition);
+  recaps.set('02-02', [
+    ...recaps.get('02-02').map(line => line.replace('排队系统（只提了一下）', '单窗口与多窗口排队、接触过程')),
+    '- **转移概率**　按跳数分解轨道。短时间内至少两跳的概率为 $o(t)$，所以 $P\'(0+)=Q$。',
+  ]);
 
   // 把授课日期、来源和时效性通知与知识点分开，保留作业勘误等原始信息。
   const records = dates.map(({ key, date, preface, reminders }) => {
