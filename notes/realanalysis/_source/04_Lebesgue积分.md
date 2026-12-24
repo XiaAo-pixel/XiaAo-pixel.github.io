@@ -34,6 +34,8 @@ $$
 
 </div>
 
+**说明** 约定 $$0\cdot(+\infty)=0$$. 可补入取值为零的集合，使各 $$A_j$$ 组成 $$E$$ 的划分. 若同一函数还有表示 $$\sum_i b_i1_{B_i}$$，则在每个非空的 $$A_j\cap B_i$$ 上都有 $$a_j=b_i$$. 用测度的有限可加性，将两种表示细分到这些交集上，两边的和相同. 因而积分与表示无关.
+
 <div class="proposition">
 
 **命题 4.1（简单函数积分的基本性质）**
@@ -44,14 +46,15 @@ $$
 
 </div>
 
-**证明** （1）显然.（2）设 $$\varphi=\sum_i a_i1_{A_i}$$，$$\psi=\sum_j b_j1_{B_j}$$ 为标准表示（同一函数的不同表示给出同一积分：合并分划即可）. 令 $$C_{ij}=A_i\cap B_j$$，则 $$\varphi+\psi=\sum_{i,j}(a_i+b_j)1_{C_{ij}}$$（在 $$\varphi$$、$$\psi$$ 的公共分划下），于是
+**证明** 把两简单函数写在同一可测划分 $$E=\bigsqcup_i C_i$$ 上，在 $$C_i$$ 上分别取值 $$a_i,b_i$$. 于是
 
 $$
-\int_E(\varphi+\psi)dm=\sum_{i,j}(a_i+b_j)m(C_{ij})
-=\sum_i a_i\,m(A_i)+\sum_j b_j\,m(B_j).
+\int_E(c\varphi+\psi)\,dm
+=\sum_i(ca_i+b_i)m(C_i)
+=c\int_E\varphi\,dm+\int_E\psi\,dm.
 $$
 
-（3）由 $$\psi=\varphi+(\psi-\varphi)$$ 与（2）及非负性. $$\square$$
+分别取 $$\psi=0$$ 和 $$c=1$$ 得前两条. 若 $$\varphi\le\psi$$，则每个非空的 $$C_i$$ 上都有 $$a_i\le b_i$$，逐项比较即得第三条. $$\square$$
 
 <div class="definition">
 
@@ -60,12 +63,14 @@ $$
 对 $$\forall f\in L^+$$，定义 $$f$$ 的 Lebesgue 积分
 
 $$
-\int_E f\,dm=\sup\Big\{\int_E\varphi\,dm:\ 0\le\varphi\le f,\ \varphi\ \text{simple}\Big\}.
+\int_E f\,dm=\sup\Big\{\int_E\varphi\,dm:\ 0\le\varphi\le f,\ \varphi\ \text{是简单可测函数}\Big\}.
 $$
 
 称 $$f$$ 是 $$L$$ **可积的**，若 $$\int_E f\,dm<+\infty$$.
 
 </div>
+
+**说明** 若 $$f$$ 本身为非负简单可测函数，则上确界在 $$\varphi=f$$ 时取到，故两个定义相合. 对可测集 $$A\subseteq E$$，约定 $$\int_A f\,dm=\int_E f1_A\,dm$$. 尤其 $$\int_E1_A\,dm=mA$$.
 
 <div class="proposition">
 
@@ -171,19 +176,13 @@ $$
 
 综上等号成立. $$\square$$
 
-**注**（下方图像的直观） 定义 $$f$$ 的**下方图像**
+**下方图像** 令
 
 $$
-G_f:=\{(x,t)\in E\times[0,\infty]:\ 0\le t\le f(x)\}.
+G_f=\{(x,t)\in E\times[0,+\infty):t<f(x)\}.
 $$
 
-$$f_j\le f_{j+1}\Rightarrow G_{f_j}\subseteq G_{f_{j+1}}$$ 是单增可测集列；$$G_f=\bigcup_{j\ge1}G_{f_j}$$，由测度的下连续性 $$\lim_{j\to\infty}m(G_{f_j})=m(G_f)$$，故直观上
-
-$$
-\lim_{j\to\infty}\int_E f_j\,dm=\int_E f\,dm
-$$
-
-（“曲边梯形面积取极限”）. 严格地说，“$$\int_E f\,dm=m(G_f)$$”本身需要 MCT（或 §4.6 的 Fubini 定理）来证，故此段仅作直观，**并不严谨**.
+若 $$f_j\uparrow f$$，则 $$G_{f_j}\uparrow G_f$$. 确实，$$t<f(x)$$ 时总有某个 $$j$$ 使 $$t<f_j(x)$$. 这里的严格不等式很重要，若 $$f_j(x)$$ 始终小于 $$f(x)$$，边界点不会落入任何一个 $$G_{f_j}$$. 第 4.6 节的 Tonelli 定理将表明 $$m(G_f)=\int_E f\,dm$$，此时单调收敛就对应于测度的下连续性.
 
 <div class="center">
 
@@ -221,7 +220,7 @@ $$\square$$
 
 **定理 4.3（逐项积分定理（非负））**
 
-设 $$h_j\ge0$$ 可测、几乎处处有限，则
+设 $$h_j$$ 为非负可测函数，允许取值 $$+\infty$$，则
 
 $$
 \int_E\sum_{j=1}^{\infty}h_j\,dm=\sum_{j=1}^{\infty}\int_E h_j\,dm .
@@ -229,8 +228,7 @@ $$
 
 </div>
 
-**证明** 由归纳法（线性性），$$\displaystyle\int_E\sum_{j=1}^{N}h_j\,dm
-=\sum_{j=1}^{N}\int_E h_j\,dm$$. 令 $$f_N:=\sum_{j=1}^{N}h_j\uparrow\sum_{j\ge1}h_j$$，由 MCT 令 $$N\to+\infty$$：
+**证明** 令 $$f_N=\sum_{j=1}^N h_j$$，则 $$f_N\uparrow\sum_{j\ge1}h_j$$. 对有限和用积分的线性性，再由单调收敛定理令 $$N\to\infty$$，得
 
 $$
 \int_E\sum_{j=1}^{\infty}h_j\,dm
@@ -294,13 +292,7 @@ $$
 
 $$\square$$
 
-**注** 与 MCT 的下方图像直观平行：$$G_{\underline{\lim} f_j}=\underline{\lim} G_{f_j}$$（下极限下方图像），故直观上
-
-$$
-\text{LHS}=m\big(\underline{\lim} G_{f_j}\big)\le\underline{\lim} m(G_{f_j})=\text{RHS},
-$$
-
-但严格论证仍需 Fatou 引理本身的证明，此处仅作直观.
+**说明** 若 $$t<\liminf_j f_j(x)$$，则从某项起总有 $$t<f_j(x)$$. 因而 $$G_{\liminf_j f_j}\subseteq\liminf_j G_{f_j}$$，一般不能断言两者相等. 例如 $$f_j=1+1/j$$ 时，$$t=1$$ 落在右侧的每个下方图像内，却不在极限函数的下方图像内.
 
 ## 4.2 广义实值可测函数积分
 
@@ -324,20 +316,29 @@ $$
 
 </div>
 
+**说明** 若正部与负部的积分都是 $$+\infty$$，则 $$\int_E f\,dm$$ 没有定义. 若只有一个是 $$+\infty$$，积分有意义，值是相应符号的无穷大，但 $$f$$ 不可积.
+
 <div class="proposition">
 
 **命题 4.5（可积 $$\iff$$ 绝对可积）**
 
-注意到 $${\vert}f{\vert}=f_+ + f_-$$，则
+设 $$f$$ 可测，则
 
 $$
-\int_E f\,dm<\infty\ \text{（即}\ f\ \text{可积）}
-\iff \int_E{\vert}f{\vert}\,dm<\infty .
+f\ \text{可积}\iff\int_E\vert f\vert\,dm<+\infty.
 $$
 
 </div>
 
-**证明** $$\int_E f\,dm$$ 有限要求 $$\int_E f_+\,dm$$ 与 $$\int_E f_-\,dm$$ 均有限，即 $$\int_E(f_+ + f_-)\,dm=\int_E{\vert}f{\vert}\,dm<\infty$$（线性性）；反之显然. $$\square$$
+**证明** 由 $$\vert f\vert=f_++f_-$$ 和非负积分的可加性，$$\int_E\vert f\vert\,dm=\int_E f_+\,dm+\int_E f_-\,dm$$. 右边的两项均非负，故其和有限当且仅当两项都有限. $$\square$$
+
+**推论（可积函数的线性性）** 若 $$f,g$$ 可积，则 $$f+g$$ 可积，且其积分等于两积分之和. 事实上，先在共同的零测例外集上将函数改为零，这不改变正、负部的积分. 令 $$h=f+g$$，由 $$\vert h\vert\le\vert f\vert+\vert g\vert$$ 知 $$h$$ 可积. 将等式写成非负函数的等式
+
+$$
+h_++f_-+g_-=h_-+f_++g_+.
+$$
+
+两边积分后各项均有限，移项即得可加性. 由 $$(-f)_+=f_-$$ 和 $$(-f)_-=f_+$$，再结合非负数乘，即得实数乘的线性性. 由定义还有 $$\vert\int_E f\,dm\vert\le\int_E\vert f\vert\,dm$$.
 
 <div class="theorem">
 
@@ -351,7 +352,7 @@ $$
 
 </div>
 
-**证明** $$f=\lim_{j\to\infty}f_j$$ 可测；$${\vert}f_j{\vert}\le g\Rightarrow{\vert}f{\vert}\le g$$（取极限），故 $$f$$ 可积（命题 4.5 与 $$f\le{\vert}f{\vert}\le g$$，$$\int_E f\,dm\ge-\int_E{\vert}f{\vert}\,dm>-\infty$$）.
+**证明** $$f$$ 是可测函数的逐点极限，故可测. 取极限得 $$\vert f\vert\le g$$，故 $$f$$ 和各 $$f_j$$ 都可积. 以下在 $$g$$ 有限的满测度集上计算，以免出现无穷大相减.
 
 考虑 $$g-f_j\ge0$$，由 Fatou 引理：
 
@@ -384,7 +385,7 @@ $$
 
 **例题 4.1（Fatou 引理的 a.e. 版本）**
 
-设 $$f_j\ge0$$ a.e.，则 $$\displaystyle\int_E\ \underline{\lim} f_j\,dm\le\underline{\lim}\int_E f_j\,dm$$.
+设 $$f_j$$ 可测且 $$f_j\ge0$$ a.e.，则 $$\int_E\liminf_j f_j\,dm\le\liminf_j\int_E f_j\,dm$$.
 
 </div>
 
@@ -411,21 +412,20 @@ $$
 
 </div>
 
-**证明** 部分和 $$S_N=\sum_{j=1}^{N}f_j$$，由线性性 $$\int_E S_N\,dm=\sum_{j=1}^{N}\int_E f_j\,dm$$；且
+**证明** 由非负逐项积分定理，
 
 $$
-{\vert}S_N{\vert}=\Big{\vert}\sum_{j=1}^{N}f_j\Big{\vert}\le\sum_{j=1}^{N}{\vert}f_j{\vert}\le g .
+\sum_{j\ge1}\int_E\vert f_j\vert\,dm=\int_E g\,dm<\infty.
 $$
 
-由 $$g$$ 可积知 $$g(x)<\infty$$ a.e. $$x\in E$$，则 $$\sum_{j=1}^{N}{\vert}f_j(x){\vert}$$ 收敛（当 $$N\to\infty$$）$$\Rightarrow$$ $$\sum_{j=1}^{N}f_j(x)$$ 收敛，即 $$S_N$$ 收敛 a.e.，且 $$S_N\to\sum_{j\ge1}f_j$$ a.e. 由控制收敛定理（控制函数 $$g$$）：
+故每个 $$f_j$$ 可积，且 $$\sum_j\int_E f_j\,dm$$ 绝对收敛. 由 $$g$$ 可积还知 $$g(x)<\infty$$ a.e.，所以函数级数几乎处处绝对收敛，记和为 $$S$$，在例外集上令 $$S=0$$. 对部分和 $$S_N=\sum_{j=1}^N f_j$$ 有 $$\vert S_N\vert\le g$$ a.e. 由控制收敛定理和有限和的线性性，
 
 $$
-\int_E\sum_{j=1}^{\infty}f_j\,dm=\lim_{N\to\infty}\int_E S_N\,dm
-=\lim_{N\to\infty}\sum_{j=1}^{N}\int_E f_j\,dm
-=\sum_{j=1}^{\infty}\int_E f_j\,dm.
+\int_E S\,dm=\lim_{N\to\infty}\int_E S_N\,dm
+=\lim_{N\to\infty}\sum_{j=1}^N\int_E f_j\,dm.
 $$
 
-$$\square$$
+右端即为各项积分之和. $$\square$$
 
 ## 4.3 DCT 的若干讨论
 
@@ -472,43 +472,33 @@ $$
 
 </div>
 
-**证明** **Step 1.** 设 $$f_k\ge0$$（恒成立，不只是 a.e.），则 $$f$$ 非负可积：
+**证明** 由 $$\int_E\vert g_k-g\vert\,dm\to0$$，知 $$\int_E g_k\,dm\to\int_E g\,dm$$. 对 $$\vert f_k\vert$$ 用 Fatou 引理，得
 
 $$
-0\le\int_E f\,dm\le\underline{\lim}_k\int_E f_k\,dm\le\underline{\lim}_k\int_E g_k\,dm\le\int_E g\,dm<\infty
+\int_E\vert f\vert\,dm\le\liminf_k\int_E\vert f_k\vert\,dm
+\le\int_E g\,dm<\infty.
 $$
 
-（第一、三个不等号用 Fatou 引理；最后一步：$$\big{\vert}\int g_k-\int g\big{\vert}
-\le\int{\vert}g_k-g{\vert}\to0$$，故 $$\int g_k\to\int g$$）. 故 $$f$$ 可积.
-
-$$(g-f_k)_+\le g_+=g$$，又 $$(g-f_k)_+\to(g-f)_+$$ a.e.，被积函数受 $$g$$ 控制，由 DCT（定理 4.7）：
+先设 $$f_k\ge0$$ a.e. 因 $$0\le f_k\le g_k$$，有
 
 $$
-\int_E(g-f_k)_+\,dm\to\int_E(g-f)_+\,dm .
+0\le(g-f_k)_-\le\vert g-g_k\vert,\qquad
+0\le(g-f_k)_+\le g_+.
 $$
 
-另一方面，$$0\le f_k\le g_k\Rightarrow g-f_k\ge g-g_k$$，故
-
-$$
-(g-f_k)_-\le(g-g_k)_-\le{\vert}g-g_k{\vert}
-\quad\Longrightarrow\quad
-\int_E(g-f_k)_-\,dm\to0
-\quad(\le\textstyle\int_E{\vert}g-g_k{\vert}dm\to0).
-$$
-
-于是
+第一式说明 $$\int_E(g-f_k)_-\,dm\to0$$，再用 Fatou 引理得 $$\int_E(g-f)_-\,dm=0$$，即 $$f\le g$$ a.e. 第二式的右端可积，由控制收敛定理，$$\int_E(g-f_k)_+\,dm\to\int_E(g-f)_+\,dm$$. 因而
 
 $$
 \begin{aligned}
 \int_E(g-f_k)\,dm&=\int_E(g-f_k)_+\,dm\\
-&\quad+\int_E(g-f_k)_-\,dm\\
+&\quad-\int_E(g-f_k)_-\,dm\\
 &\xrightarrow[k\to\infty]{}\int_E(g-f)\,dm,\qquad\text{(4.1)}
 \end{aligned}
 $$
 
 其中左端 $$=\int_E g\,dm-\int_E f_k\,dm$$、右端 $$=\int_E g\,dm-\int_E f\,dm$$（线性性，各积分有限），消去 $$\int_E g\,dm$$ 即得 $$\int_E f_k\,dm\to\int_E f\,dm$$.
 
-**Step 2.** 一般情形：分别对 $$f_{k,+}$$ 及 $$f_{k,-}$$ 用 Step 1（$$0\le f_{k,\pm}\le g_k$$ a.e.，$$f_{k,\pm}\to f_\pm$$ a.e.），得
+一般情形，对 $$f_{k,+}$$ 和 $$f_{k,-}$$ 分别应用上述非负情形，两者都由 $$g_k$$ 控制，且分别几乎处处收敛到 $$f_+$$ 和 $$f_-$$. 两式相减即得
 
 $$
 \int_E f_k\,dm=\int_E f_{k,+}\,dm-\int_E f_{k,-}\,dm
@@ -521,19 +511,20 @@ $$\square$$
 
 **定义 4.4（$$L^1$$ 空间与范数）**
 
-定义
+记 $$L(E)$$ 为 $$E$$ 上全体 Lebesgue 可积函数. 将几乎处处相等的函数视作同一元素，所得空间记为 $$L^1(E)$$. 每个元素可取一个处处有限的代表. 定义
 
 $$
-L(E):=\{\text{integrable}\ f:\ E\to\overline{\mathbb{R}}\}
-\qquad(\text{即}\ \int_E{\vert}f{\vert}\,dm<\infty\ \text{的可测函数类，取实值代表}),
+\Vert f\Vert_1=\int_E\vert f\vert\,dm.
 $$
 
+在零测集上改变代表不改变这个积分. 由命题 4.4，$$\Vert f\Vert_1=0$$ 当且仅当 $$f=0$$ a.e. 由绝对值的齐次性和三角不等式，分别积分可得
+
 $$
-\Vert f\Vert _1:=\int_E{\vert}f{\vert}\,dm
-\qquad\text{为}\ f\ \text{的}\ L^1\text{-norm}.
+\Vert cf\Vert_1=\vert c\vert\,\Vert f\Vert_1,\qquad
+\Vert f+g\Vert_1\le\Vert f\Vert_1+\Vert g\Vert_1.
 $$
 
-称 $$f_k$$ 依 $$L^1$$-norm 收敛于 $$f$$，若 $$\Vert f_k-f\Vert _1\to0$$.
+故这是 $$L^1(E)$$ 上的范数. 称 $$f_k$$ 在 $$L^1$$ 中收敛于 $$f$$，若 $$\Vert f_k-f\Vert_1\to0$$.
 
 </div>
 
@@ -549,54 +540,20 @@ $$
 
 </div>
 
-**证明** 由 Fatou 引理，
+**证明** 由 Fatou 引理，$$\int_E\vert f\vert\,dm\le\liminf_k\Vert f_k\Vert_1\le C$$，故 $$f$$ 可积. 为消去 $$\Vert f_k\Vert_1$$ 中未必收敛的部分，令
 
 $$
-\int_E{\vert}f{\vert}\,dm\le\underline{\lim}_k\int_E{\vert}f_k{\vert}\,dm\le C
-\quad\Longrightarrow\quad
-f\ \text{可积}.
+H_k=\vert f_k-f\vert+\vert f\vert-\vert f_k\vert.
 $$
 
-考虑非负可测函数
+由 $$\vert f_k\vert\le\vert f_k-f\vert+\vert f\vert$$ 和 $$\vert f_k-f\vert\le\vert f_k\vert+\vert f\vert$$，有 $$0\le H_k\le2\vert f\vert$$. 又 $$H_k\to0$$ a.e.，由控制收敛定理，
 
 $$
-w_k:={\vert}f_k{\vert}+{\vert}f{\vert}-{\vert}f_k-f{\vert}\ \ge0
-\qquad(\text{反三角不等式}\ {\vert}f_k-f{\vert}\le{\vert}f_k{\vert}+{\vert}f{\vert}).
+\Vert f_k-f\Vert_1+\Vert f\Vert_1-\Vert f_k\Vert_1
+=\int_E H_k\,dm\longrightarrow0.
 $$
 
-逐点地，$$f_k(x)\to f(x)$$ a.e. 使 $${\vert}f_k(x){\vert}\to{\vert}f(x){\vert}$$、$${\vert}f_k(x)-f(x){\vert}\to0$$，故
-
-$$
-\underline{\lim}_k w_k(x)={\vert}f(x){\vert}+{\vert}f(x){\vert}-0=2{\vert}f(x){\vert}\qquad\text{a.e.}
-$$
-
-由 Fatou 引理：
-
-$$
-2\Vert f\Vert _1=\int_E 2{\vert}f{\vert}\,dm\le\underline{\lim}_k\int_E w_k\,dm
-=\underline{\lim}_k\big(\Vert f_k\Vert _1+\Vert f\Vert _1-\Vert f_k-f\Vert _1\big).
-$$
-
-由 $$\underline{\lim}(a_k+b-c_k)\ge\underline{\lim} a_k+b-\overline{\lim} c_k$$：
-
-$$
-2\Vert f\Vert _1\le\underline{\lim}_k\Vert f_k\Vert _1+\Vert f\Vert _1-\overline{\lim}_k\Vert f_k-f\Vert _1
-\quad\Longrightarrow\quad
-\overline{\lim}_k\Vert f_k-f\Vert _1\le\underline{\lim}_k\Vert f_k\Vert _1-\Vert f\Vert _1 .
-$$
-
-记 $$H_k:=\Vert f_k-f\Vert _1+\Vert f\Vert _1-\Vert f_k\Vert _1\ge0$$（三角不等式 $$\Vert f\Vert _1\le\Vert f_k\Vert _1+\Vert f_k-f\Vert _1$$）. 则
-
-$$
-\begin{aligned}
-\overline{\lim}_k H_k&\ge 0,\\
-\overline{\lim}_k H_k&\le \overline{\lim}_k\Vert f_k-f\Vert _1+\Vert f\Vert _1\\
-&\quad-\underline{\lim}_k\Vert f_k\Vert _1\\
-&\le 0,
-\end{aligned}
-$$
-
-（$$\overline{\lim}_k\Vert f_k-f\Vert _1\le\overline{\lim}_k\Vert f_k-f\Vert _1$$ $$\le\underline{\lim}_k\Vert f_k\Vert _1-\Vert f\Vert _1$$）. 故 $$\overline{\lim}_k H_k=0$$，从而 $$\lim_k H_k=0$$. $$\square$$
+这里范数有界只用于保证极限函数可积. $$\square$$
 
 <div class="proposition">
 
@@ -724,75 +681,28 @@ $$\square$$
 
 **定理 4.10（DCT，依测度版）**
 
-设 $$f_k\in L(E)$$，$$f_k\to f$$ in measure，存在 $$g\in L(E)$$，s.t. $${\vert}f_k{\vert}\le g$$ a.e. 则
+设 $$f_k$$ 依测度收敛于 $$f$$，且存在可积函数 $$g$$，对所有 $$k$$ 有 $$\vert f_k\vert\le g$$ a.e. 则 $$f$$ 可积，且
 
 $$
-\int_E f_k\,dm\to\int_E f\,dm .
+\Vert f_k-f\Vert_1\to0,\qquad \int_E f_k\,dm\to\int_E f\,dm.
 $$
 
 </div>
 
-**证明** 先证 $$f\in L(E)$$：由 Riesz 定理（第 3 章定理 3.6），存在子列 $$f_{k_i}\to f$$ a.e.，由 Fatou 引理，
+**证明** 由 Riesz 定理取子列 $$f_{k_i}\to f$$ a.e.，由此 $$\vert f\vert\le g$$ a.e.，故 $$f$$ 可积. 记 $$h_k=\vert f_k-f\vert$$，则 $$h_k\le2g$$ a.e.
+
+给定 $$\varepsilon>0$$，由 $$2g1_{E\cap B_N(0)}\uparrow 2g$$ a.e. 与单调收敛定理，可取有界可测集 $$B=E\cap B_N(0)$$，使 $$\int_{E\setminus B}2g\,dm<\varepsilon$$. 再取 $$\delta>0$$ 使 $$\delta mB<\varepsilon$$. 令 $$A_k=B\cap\{h_k>\delta\}$$，由依测度收敛，$$mA_k\to0$$. 对 $$2g$$ 用积分的绝对连续性，充分大的 $$k$$ 满足 $$\int_{A_k}2g\,dm<\varepsilon$$. 于是
 
 $$
-\int_E{\vert}f{\vert}\,dm\le\underline{\lim}_{k_i}\int_E{\vert}f_{k_i}{\vert}\,dm\le\int_E{\vert}g{\vert}\,dm<\infty,
+\int_E h_k\,dm\le\int_{E\setminus B}2g\,dm+\delta mB+\int_{A_k}2g\,dm
+<3\varepsilon.
 $$
 
-故 $$f\in L(E)$$.
+故 $$\Vert f_k-f\Vert_1\to0$$，积分收敛随即由 $$\vert\int_E(f_k-f)\,dm\vert\le\Vert f_k-f\Vert_1$$ 得到. $$\square$$
 
-不妨设 $$f_k\ge0$$（对 $$\pm f_k$$ 分别论证再合并，或对 $${\vert}f_k-f{\vert}$$ 论证）. $$\forall\delta>0$$，$$m\{ {\vert}f_k-f{\vert}>\delta\}\to0$$. 断言：$$\Vert f_k-f\Vert _1\to0$$，从而 $${\vert}\int_E f_k\,dm-\int_E f\,dm{\vert}
-\le\Vert f_k-f\Vert _1\to0$$.
+<hr>
 
-$$\forall\varepsilon>0$$，将积分按集合分三块估计：
-
-$$
-\int_E{\vert}f_k-f{\vert}\,dm
-=\int_{E\cap B_N^c}{\vert}f_k-f{\vert}\,dm
-+\int_{E\cap B_N\cap\{ {\vert}f_k-f{\vert}\le\delta\}}{\vert}f_k-f{\vert}\,dm
-+\int_{E\cap B_N\cap\{ {\vert}f_k-f{\vert}>\delta\}}{\vert}f_k-f{\vert}\,dm .
-$$
-
-- 第一块：$${\vert}f_k-f{\vert}\le{\vert}f_k{\vert}+{\vert}f{\vert}\le2g$$，由 $$g\in L(E)$$ 的绝对连续性（定理 4.9），存在 $$N$$ 使
-
-    $$
-    \int_{E\cap B_N^c}{\vert}f_k-f{\vert}\,dm\le 2\int_{E\cap B_N^c}g\,dm<\varepsilon ;
-    $$
-
-- 第二块：$${\vert}f_k-f{\vert}\le\delta$$，故 $$\displaystyle\int_{E\cap B_N\cap\{ {\vert}f_k-f{\vert}\le\delta\}}{\vert}f_k-f{\vert}\,dm$$ $$\le\delta\,m(B_N)$$，取 $$\delta<\dfrac{\varepsilon}{2m(B_N)+1}$$ 得 $$<\varepsilon$$；
-- 第三块：$${\vert}f_k-f{\vert}\le2g$$，由绝对连续性，存在 $$\eta>0$$ 使 $$mA<\eta\Rightarrow\int_A2g\,dm<\varepsilon$$；而 $$m\{ {\vert}f_k-f{\vert}>\delta\}\to0$$，故对充分大的 $$k$$，$$m\big(E\cap\{ {\vert}f_k-f{\vert}>\delta\}\big)<\eta$$，从而该块积分 $$<\varepsilon$$.
-
-综上 $$\Vert f_k-f\Vert _1\le3\varepsilon$$ 对充分大的 $$k$$ 成立，即 $$\Vert f_k-f\Vert _1\to0$$. $$\square$$
-
-**证明**（定理 4.10 的另证） 由 Riesz 定理，存在子列 $$f_{k_i}\to f$$ a.e.，则 $$f\in L(E)$$ 且（对该子列用 a.e. 版 DCT，控制函数 $$g$$）
-
-$$
-\int_E{\vert}f_{k_i}{\vert}\,dm\to\int_E{\vert}f{\vert}\,dm .
-$$
-
-下证 $$\displaystyle\overline{\lim}_k\int_E{\vert}f_k{\vert}\,dm\le\int_E{\vert}f{\vert}\,dm$$ $$\le\underline{\lim}_k\int_E{\vert}f_k{\vert}\,dm$$，从而 $$\int_E{\vert}f_k{\vert}\,dm\to\int_E{\vert}f{\vert}\,dm$$.
-
-反设 $$\displaystyle\overline{\lim}_k\int_E{\vert}f_k{\vert}\,dm>\int_E{\vert}f{\vert}\,dm+2\delta$$，则存在子列 $$\{f_{k_j}\}$$，s.t. $$\int_E{\vert}f_{k_j}{\vert}\,dm>\int_E{\vert}f{\vert}\,dm+\delta$$ 对一切 $$j$$. 由 Riesz 定理，存在子子列 $$f_{k_{j_i}}\to f$$ a.e.，于是（对该子子列用 a.e. 版 DCT）
-
-$$
-\int_E{\vert}f_{k_{j_i}}{\vert}\,dm\to\int_E{\vert}f{\vert}\,dm
-\quad\Longrightarrow\quad
-\int_E{\vert}f{\vert}\,dm\ge\int_E{\vert}f{\vert}\,dm+\delta ,
-$$
-
-矛盾. 另一边（$$\underline{\lim}$$）同理. 从而立即有
-
-$$
-\int_E{\vert}f{\vert}\,dm=\lim_k\int_E{\vert}f_k{\vert}\,dm .
-$$
-
-最后，对 $$f_{k,+},f_{k,-}$$（均受 $$g$$ 控制、均依测度收敛于 $$f_\pm$$）重复上述论证，得
-
-$$
-\int_E f_k\,dm=\int_E f_{k,+}\,dm-\int_E f_{k,-}\,dm
-\to\int_E f_+\,dm-\int_E f_-\,dm=\int_E f\,dm.
-$$
-
-$$\square$$
+**证明**（定理 4.10 的另证） 仍由 Riesz 定理知 $$\vert f\vert\le g$$ a.e. 若 $$\Vert f_k-f\Vert_1$$ 不趋于零，存在 $$\varepsilon>0$$ 和一个子列，使 $$\Vert f_{k_i}-f\Vert_1\ge\varepsilon$$ 对所有 $$i$$ 成立. 这个子列也依测度收敛于 $$f$$，再取子列使其几乎处处收敛于 $$f$$. 对相应的绝对差用控制函数 $$2g$$ 和定理 4.7，得绝对差的积分趋于零，与下界矛盾. $$\square$$
 
 <div class="proposition">
 
@@ -806,20 +716,14 @@ $$
 
 </div>
 
-**证明** 取 $$f\cdot1_{E\cap B_k}\uparrow f$$（$$k\to\infty$$），由 MCT 即有
+**证明** 令 $$B_k=B_k(0)$$ 为半径 $$k$$ 的开球. 由 $$\vert f\vert1_{E\cap B_k}\uparrow\vert f\vert$$ 和单调收敛定理，
 
 $$
-\lim_{k\to\infty}\int_E f\cdot1_{E\cap B_k}\,dm=\int_E f\,dm<\infty,
+\int_{E\setminus B_k}\vert f\vert\,dm
+=\int_E\vert f\vert\,dm-\int_{E\cap B_k}\vert f\vert\,dm\longrightarrow0.
 $$
 
-从而
-
-$$
-\lim_{k\to\infty}\int_{E\setminus B_k}{\vert}f{\vert}\,dm
-=\int_E{\vert}f{\vert}\,dm-\lim_k\int_{E\cap B_k}{\vert}f{\vert}\,dm=0,
-$$
-
-取 $$B=B_k$$（$$k$$ 充分大，$$B_k$$ 有界）即可得证. $$\square$$
+取充分大的 $$k$$ 即可. 这里对绝对值作截断，适用于变号函数. $$\square$$
 
 <div class="proposition">
 
@@ -834,40 +738,24 @@ $$
 
 </div>
 
-**证明** $$\forall y\in(a,b)$$，$$h_k\to0$$，由中值定理（对 $$y$$ 求导）：
+**证明** 固定 $$y\in(a,b)$$，任取非零数列 $$h_k\to0$$ 使 $$y+h_k\in(a,b)$$. 令
 
 $$
-\lim_{k\to\infty}\frac{f(x,y+h_k)-f(x,y)}{h_k}
-=\frac{\partial}{\partial y}f(x,y),
+D_k(x)=\frac{f(x,y+h_k)-f(x,y)}{h_k}.
 $$
 
-且
+每个 $$D_k$$ 都是可测函数，逐点收敛到 $$\partial_y f(x,y)$$，故偏导数关于 $$x$$ 也可测. 固定 $$x$$ 对第二个变量用中值定理，得 $$\vert D_k(x)\vert\le F(x)$$. 由控制收敛定理，
 
 $$
-\Big{\vert}\frac{f(x,y+h_k)-f(x,y)}{h_k}\Big{\vert}
-=\Big{\vert}\frac{\partial}{\partial y}f(x,\,y+\theta_k h_k)\Big{\vert}
-\le F(x)
-\qquad(\theta_k\in(0,1)).
+\frac{\int_E f(x,y+h_k)\,dx-\int_E f(x,y)\,dx}{h_k}
+=\int_E D_k(x)\,dx\to\int_E\partial_y f(x,y)\,dx.
 $$
 
-由 DCT 即有
-
-$$
-\int_E\lim_{k\to\infty}\frac{f(x,y+h_k)-f(x,y)}{h_k}\,dx
-=\lim_{k\to\infty}\int_E\frac{f(x,y+h_k)-f(x,y)}{h_k}\,dx,
-$$
-
-即
-
-$$
-\int_E\frac{\partial}{\partial y}f(x,y)\,dx
-=\frac{\partial}{\partial y}\int_E f(x,y)\,dx
-\qquad(\text{右端由 Heine 定理：差商的极限即导数}).
-$$
-
-$$\square$$
+因上述极限与 $$h_k$$ 的选法无关，由极限的序列刻画即得结论. $$\square$$
 
 ## 4.4 L¹ 空间的若干讨论
+
+**说明** 这里的阶梯函数是有界矩形示性函数的有限线性组合. 对连续函数 $$g:\mathbb{R}^n\to\mathbb{R}$$，称 $$\operatorname{supp}g=\overline{\{x:g(x)\ne0\}}$$ 为其支集. 若支集紧，则称 $$g$$ 为紧支连续函数. 在一般可测集 $$E$$ 上，以下用这些函数在 $$E$$ 上的限制逼近 $$f$$.
 
 <div class="proposition">
 
@@ -883,43 +771,24 @@ $$
 
 </div>
 
-**证明** （1）存在简单函数列 $$\varphi_k\to f$$ a.e. 且 $${\vert}\varphi_k{\vert}\le{\vert}f{\vert}$$（对 $$f_\pm$$ 分别用简单逼近并截断），从而 $${\vert}\varphi_k-f{\vert}\le2{\vert}f{\vert}\in L(E)$$，由 DCT 即有 $$\Vert \varphi_k-f\Vert _1\to0$$；取 $$\varphi=\varphi_k$$（$$k$$ 充分大）.
+**证明** 先把 $$f$$ 在 $$E$$ 外延为零. 在 $$\mathbb{R}^n$$ 上逼近后限制到 $$E$$，误差只会减小.
 
-（2）不妨 $$\Vert \varphi_k-f\Vert _1<\frac\varepsilon2$$，$$\varphi_k=\sum_{j=1}^{N}a_j1_{A_j}$$（$$a_j\ne0$$）. 其中
+（1）对 $$f_+,f_-$$ 分别作非负简单逼近，取差得到 $$\varphi_k\to f$$ a.e.，且 $$\vert\varphi_k\vert\le\vert f\vert$$. 因 $$\vert\varphi_k-f\vert\le 2\vert f\vert$$，由控制收敛定理可取简单函数 $$\varphi$$ 使 $$\Vert f-\varphi\Vert_1<\varepsilon/2$$.
 
-$$
-mA_j\le\frac{1}{ {\vert}a_j{\vert}}\int_E{\vert}\varphi_k{\vert}\,dm<\infty ,
-$$
-
-由 Littlewood 原则 3（命题 3.21），存在有限个方体之并 $$B_j$$，s.t. $$m(A_j\triangle B_j)<\varepsilon'$$，$$\forall j$$. 令 $$\psi_k=\sum_{j=1}^{N}a_j1_{B_j}$$，则 $$\psi_k$$ 是阶梯函数，且
+（2）写 $$\varphi=\sum_{j=1}^s a_j1_{A_j}$$，其中 $$a_j$$ 是互异的非零值，$$A_j=\{\varphi=a_j\}$$. 由 $$\vert a_j\vert mA_j\le\Vert\varphi\Vert_1$$ 知每个 $$A_j$$ 的测度有限. 给定 $$\eta>0$$，由命题 3.21 取有限个方体之并 $$B_j$$，使 $$m(A_j\triangle B_j)<\eta$$. 方体的有限并可按所有端点细分成有限个不交的半开矩形，边界只差零测集. 令 $$\psi=\sum_j a_j1_{B_j}$$，则
 
 $$
-\Vert \varphi_k-\psi_k\Vert _1\le\sum_{j=1}^{N}{\vert}a_j{\vert}\cdot\Vert 1_{A_j}-1_{B_j}\Vert _1
-=\sum_{j=1}^{N}{\vert}a_j{\vert}\cdot m(A_j\triangle B_j)
-<\varepsilon'\sum_{j=1}^{N}{\vert}a_j{\vert} .
+\Vert\psi-\varphi\Vert_1\le\sum_j\vert a_j\vert m(A_j\triangle B_j)
+\le\eta\sum_j\vert a_j\vert.
 $$
 
-取适当 $$\varepsilon'$$ 即有
+（3）仍从 $$\varphi$$ 出发. 对每个 $$A_j$$，由正则性取紧集 $$K_j\subseteq A_j$$ 与开集 $$U_j\supseteq A_j$$，使 $$m(U_j\setminus K_j)<\eta$$. 取 $$r_j>0$$ 充分小，使 $$K_j$$ 的闭 $$r_j$$ 邻域包含在 $$U_j$$ 中，令
 
 $$
-\Vert \psi_k-f\Vert _1\le\Vert \psi_k-\varphi_k\Vert _1+\Vert \varphi_k-f\Vert _1<\varepsilon .
+u_j(x)=\max\{0,1-\operatorname{dist}(x,K_j)/r_j\}.
 $$
 
-（3）由 Lusin 定理与 Tietze 延拓：$$\forall\varepsilon''>0$$，存在连续 $$g$$（可取紧支：再把 $$g$$ 乘以一个在充分大方体上恒为 $$1$$ 的紧支连续单位函数），s.t.
-
-$$
-m\{g\ne\psi\}<\varepsilon''
-\qquad\text{且}\qquad
-{\vert}g{\vert}\le{\vert}\psi{\vert}\le M\quad(\text{延拓保持值域}).
-$$
-
-则
-
-$$
-\int_E{\vert}g-\psi{\vert}\,dm=\int_{\{g\ne\psi\}}{\vert}g-\psi{\vert}\,dm\le2M\varepsilon'' .
-$$
-
-适当取 $$\varepsilon''$$ 即可. $$\square$$
+若 $$K_j$$ 为空则直接取 $$u_j=0$$. 这样 $$u_j$$ 紧支连续，在 $$K_j$$ 上等于 $$1$$，在 $$U_j$$ 外等于零，并且 $$0\le u_j\le1$$. 因此 $$\Vert u_j-1_{A_j}\Vert_1<\eta$$. 取 $$g=\sum_j a_j u_j$$，也有 $$\Vert g-\varphi\Vert_1\le\eta\sum_j\vert a_j\vert$$. 选取 $$\eta$$ 使右端小于 $$\varepsilon/2$$，由三角不等式即得结论. $$\square$$
 
 <div class="proposition">
 
@@ -933,34 +802,20 @@ $$
 
 </div>
 
-**证明** $$\forall\varepsilon>0$$，取紧支连续 $$g$$，s.t. $$\Vert f-g\Vert _1<\varepsilon$$. $$g$$ 紧支连续 $$\Rightarrow$$ 一致连续，则 $$\exists\delta$$，s.t. $$\forall{\vert}h{\vert}<\delta$$：
+**证明** 给定 $$\varepsilon>0$$，取紧支连续函数 $$g$$，使 $$\Vert f-g\Vert_1<\varepsilon$$. 取 $$R$$ 使 $$g$$ 的支集包含在 $$B_R(0)$$ 内. 当 $$\vert h\vert<1$$ 时，$$g(x+h)-g(x)$$ 在固定球 $$B_{R+1}(0)$$ 外恒为零. 由 $$g$$ 的一致连续性，
 
 $$
-{\vert}g(x+h)-g(x){\vert}<\varepsilon' .
+\Vert g(\cdot+h)-g\Vert_1
+\le m(B_{R+1}(0))\sup_x\vert g(x+h)-g(x)\vert\to0.
 $$
 
-则（$$g$$ 的支集 $$S$$ 为紧集，其 $$\delta$$-邻域 $$S_\delta$$ 测度有限）
+再由平移不变性，
 
 $$
-\int_{\mathbb{R}^n}{\vert}g(x+h)-g(x){\vert}\,dx
-=\int_{S_\delta}{\vert}g(x+h)-g(x){\vert}\,dx
-<\varepsilon'\cdot m(S_\delta) .
+\Vert f(\cdot+h)-f\Vert_1\le 2\Vert f-g\Vert_1+\Vert g(\cdot+h)-g\Vert_1.
 $$
 
-注意平移不变性 $$\int_{\mathbb{R}^n}{\vert}f(x+h)-g(x+h){\vert}\,dx$$ $$=\int_{\mathbb{R}^n}{\vert}f(y)-g(y){\vert}\,dy=\Vert f-g\Vert _1$$，故由三角不等式：
-
-$$
-\int_{\mathbb{R}^n}{\vert}f(x+h)-f(x){\vert}\,dx
-\le\int_{\mathbb{R}^n}{\vert}f(x+h)-g(x+h){\vert}\,dx
-+\int_{\mathbb{R}^n}{\vert}g(x+h)-g(x){\vert}\,dx
-+\int_{\mathbb{R}^n}{\vert}g(x)-f(x){\vert}\,dx
-$$
-
-$$
-<\varepsilon+\varepsilon'm(S_\delta)+\varepsilon ,
-$$
-
-令 $$\varepsilon'\downarrow0$$（固定 $$\varepsilon$$ 与 $$\delta$$）再令 $$\varepsilon\downarrow0$$ 即已证毕. $$\square$$
+先令 $$h\to0$$ 取上极限，再令 $$\varepsilon\downarrow0$$ 即可. $$\square$$
 
 <div class="theorem">
 
@@ -969,42 +824,22 @@ $$
 设 $$f,g,g_k\in L(E)$$，则附加以下任一条件，有 $$\int_E fg_k\to\int_E fg$$：
 
 1. $$f$$ 有界且 $$g_k\xrightarrow{L^1}g$$；
-2. $$g_k\rightrightarrows g$$（一致收敛）；
+2. $$g_k$$ 一致收敛于 $$g$$，且 $$fg_k,fg$$ 均可积.
 3. $$g$$ 有界，$$\{g_k\}$$ 一致有界（$$\exists M_g:\ {\vert}g_k{\vert}\le M_g$$），且 $$g_k\to g$$ 依测度.
 
 </div>
 
-**证明** （1）设 $${\vert}f{\vert}\le M$$，则
+**证明** （1）若 $$\vert f\vert\le M$$，则 $$\Vert fg_k-fg\Vert_1\le M\Vert g_k-g\Vert_1\to0$$.
+
+（2）由 $$\Vert fg_k-fg\Vert_1\le\Vert f\Vert_1\sup_E\vert g_k-g\vert$$ 即得. 此处需要保证乘积积分有意义，例如在 $$(0,1)$$ 上取 $$f=g_k=g=x^{-1/2}$$，虽然一致收敛，乘积 $$1/x$$ 却不可积.
+
+（3）设 $$\vert g_k\vert,\vert g\vert\le M$$. 取任意 $$\delta>0$$，令 $$A_k=\{\vert g_k-g\vert>\delta\}$$，则 $$mA_k\to0$$. 在 $$A_k$$ 及其补集上分别估计，
 
 $$
-\Big{\vert}\int_E f(g_k-g)\,dm\Big{\vert}
-\le M\int_E{\vert}g-g_k{\vert}\,dm=M\,\Vert g_k-g\Vert _1\to0 .
+\Vert fg_k-fg\Vert_1\le2M\int_{A_k}\vert f\vert\,dm+\delta\Vert f\Vert_1.
 $$
 
-（2）$$\displaystyle\Big{\vert}\int_E f(g_k-g)\,dm\Big{\vert}$$ $$\le\sup_{x\in E}{\vert}g_k(x)-g(x){\vert}\cdot\int_E{\vert}f{\vert}\,dm\to0$$（$$\int_E{\vert}f{\vert}\,dm<\infty$$ 因 $$f\in L(E)$$）.
-
-（3）$$\forall\varepsilon$$，取紧支连续 $$f_\varepsilon$$ s.t. $$\Vert f-f_\varepsilon\Vert _1<\varepsilon$$（稠密性命题）. 则
-
-$$
-\big\Vert fg-f_\varepsilon g\big\Vert _1
-+\big\Vert f_\varepsilon g-f_\varepsilon g_k\big\Vert _1
-+\big\Vert f_\varepsilon g_k-fg_k\big\Vert _1
-$$
-
-中：
-
-- $$\Vert fg-f_\varepsilon g\Vert _1\le\Vert g\Vert _\infty\,\Vert f-f_\varepsilon\Vert _1
-    \le M_g\varepsilon$$；
-- $$\Vert f_\varepsilon g_k-fg_k\Vert _1\le M_g\Vert f_\varepsilon-f\Vert _1
-    \le M_g\varepsilon$$；
-- 中间项：$$f_\varepsilon$$ 紧支于 $$S$$（有限测度）且 $${\vert}f_\varepsilon{\vert}\le\widetilde{M}(\varepsilon)$$，于 $$S$$ 上 $${\vert}f_\varepsilon(g-g_k){\vert}\le\widetilde{M}\cdot2M_g$$ 可积控制，且 $$g_k\to g$$ 依测度，由依测度版 DCT（定理 4.10）
-
-    $$
-    \int_E{\vert}f_\varepsilon g-f_\varepsilon g_k{\vert}\,dm
-    \le\widetilde{M}\int_S{\vert}g-g_k{\vert}\,dm\to0 ;
-    $$
-
-从而 $$\big{\vert}\int_E f(g_k-g)\,dm\big{\vert}$$ $$\le(2M_g+\widetilde{M}\cdot o(1))\varepsilon\to0$$. $$\square$$
+第一项由积分的绝对连续性趋于零. 令 $$\delta\downarrow0$$ 得结论. 三种情形均由积分差的绝对值不超过差的 $$L^1$$ 范数得到所求公式. $$\square$$
 
 <div class="proposition">
 
@@ -1088,35 +923,31 @@ $$
 
 ## 4.5 Riemann 积分与 Lebesgue 积分的关系
 
-设 $$f:[a,b]\to\mathbb{R}$$ 有界，任给分割 $$P$$，记其直径（最大子区间长度）为 $${\vert}P{\vert}$$. 有相应的 Darboux 和 $$\overline{S}_Pf$$、$$\underline{S}_Pf$$. 取一列分割 $$P_i$$，s.t. $${\vert}P_i{\vert}\to0$$，记
+设 $$f:[a,b]\to\mathbb{R}$$ 有界，$$P$$ 为分割 $$a=t_0<t_1<\cdots<t_s=b$$. 令 $$\Delta t_i=t_i-t_{i-1}$$，$$\vert P\vert=\max_i\Delta t_i$$. 记 $$f$$ 在闭区间 $$[t_{i-1},t_i]$$ 上的上确界与下确界分别为 $$M_i,m_i$$. 定义 Darboux 上、下和为
 
 $$
-\overline{\int}_a^b f(x)\,dx=\lim_{ {\vert}P_i{\vert}\to0}\overline{S}_{P_i}f,
-\qquad
-\underline{\int}_a^b f(x)\,dx=\lim_{ {\vert}P_i{\vert}\to0}\underline{S}_{P_i}f ,
+\overline S_P f=\sum_i M_i\Delta t_i,\qquad
+\underline S_P f=\sum_i m_i\Delta t_i.
 $$
 
-（有界函数的 Darboux 上、下和关于分割加细单调，且当 $${\vert}P_i{\vert}\to0$$ 时极限存在、与分割列的选取无关.）则
+对所有分割取上和的下确界、下和的上确界，即得上积分 $$\overline{\int}_a^b f$$ 与下积分 $$\underline{\int}_a^b f$$. 两者相等时称 $$f$$ 为 Riemann 可积，其共同值为 Riemann 积分.
+
+取逐次加细的二等分分割 $$P_k$$，则 $$\vert P_k\vert\to0$$. 其上和趋于上积分. 事实上，固定任一分割 $$P$$，设它有 $$r$$ 个内分点，且 $$\vert f\vert\le M$$. 在 $$P_k$$ 中加入这些点时，总长至多为 $$r\vert P_k\vert$$ 的小区间受到影响，故
 
 $$
-f\in R[a,b]\iff\overline{\int}_a^b f=\underline{\int}_a^b f .
+\overline S_{P_k} f\le \overline S_{P_k\cup P} f+2Mr\vert P_k\vert
+\le\overline S_P f+2Mr\vert P_k\vert.
 $$
 
-构造简单函数
+令 $$k\to\infty$$，再对 $$P$$ 取下确界即得结论. 对 $$-f$$ 用同一论证知下和趋于下积分.
+
+令 $$I_i=[t_{i-1},t_i)$$，最后一个区间补入右端点 $$b$$，避免重复计算分割点. 记
 
 $$
-\overline{f}_P=\sum_i M_i\cdot1_{[t_{i-1},\,t_i]},\qquad
-\underline{f}_P=\sum_i m_i\cdot1_{[t_{i-1},\,t_i]},
+\overline f_P=\sum_i M_i1_{I_i},\qquad \underline f_P=\sum_i m_i1_{I_i}.
 $$
 
-其中 $$M_i=\sup_{[t_{i-1},t_i]}f$$，$$m_i=\inf_{[t_{i-1},t_i]}f$$. 在加细分割列 $$\{P_k\}$$ 中，$$\overline{f}_{P_k}\downarrow$$、$$\underline{f}_{P_k}\uparrow$$，且 $$\underline{f}_{P_k}\le f\le\overline{f}_{P_k}$$. 定义
-
-$$
-\overline{f}=\lim_{k\to\infty}\overline{f}_{P_k},\qquad
-\underline{f}=\lim_{k\to\infty}\underline{f}_{P_k},
-\qquad
-\underline{f}\le f\le\overline{f} .
-$$
+沿 $$P_k$$ 有 $$\overline f_{P_k}\downarrow\overline f$$、$$\underline f_{P_k}\uparrow\underline f$$，且 $$\underline f\le f\le\overline f$$. 上、下阶梯函数的积分分别等于相应的上、下和.
 
 <div class="theorem">
 
@@ -1136,75 +967,36 @@ $$
 
 </div>
 
-**证明** 记 $$f$$ 的上、下包络为
+**证明** 对 $$x\in[a,b]$$，记 $$U_\delta(x)=(x-\delta,x+\delta)\cap[a,b]$$，定义
 
 $$
-f^*(x)=\lim_{\delta\to0^+}\sup_{(x-\delta,\,x+\delta)}f,
-\qquad
-f_*(x)=\lim_{\delta\to0^+}\inf_{(x-\delta,\,x+\delta)}f,
+f^*(x)=\lim_{\delta\downarrow0}\sup_{U_\delta(x)}f,\qquad
+f_*(x)=\lim_{\delta\downarrow0}\inf_{U_\delta(x)}f.
 $$
 
-（极限存在：$$\sup$$ 关于 $$\delta$$ 单调不减，$$\inf$$ 单调不增），则 $$f_*\le f\le f^*$$，且 $$x$$ 是 $$f$$ 的连续点 $$\iff f^*(x)=f_*(x)$$（即振幅为零）.
+两极限由有界性和单调性存在. 差 $$f^*(x)-f_*(x)$$ 称为 $$f$$ 在 $$x$$ 处的振幅. 因邻域中包含 $$x$$，振幅为零当且仅当 $$f$$ 在 $$x$$ 处连续.
 
-**断言：** $$f^*=\overline{f}$$，$$f_*=\underline{f}$$ a.e. 令 $$A=\{P_k\ \text{的分割点}\}$$，$$mA=0$$（可数集）. 下证 $$f^*(x)=\overline{f}(x)$$，$$\forall x\in[a,b]\setminus A$$. 记 $$I_k(x)=[t_{i-1}^{(k)},t_i^{(k)}]$$ 为 $$P_k$$ 中包含 $$x$$ 的闭区间（$$x\notin A$$ 保证 $$x$$ 是 $$I_k(x)$$ 的内点），记 $$\ell_k={\vert}I_k(x){\vert}\le{\vert}P_k{\vert}\to0$$，$$\eta_k=\operatorname{dist}\big(x,\partial I_k(x)\big)>0$$.
-
-一方面，
+所有分割点构成可数集 $$D$$. 若 $$x\notin D$$，记 $$P_k$$ 中包含 $$x$$ 的小区间的闭包为 $$J_k$$. 对每个 $$k$$ 都有某个 $$\delta_k>0$$ 使 $$U_{\delta_k}(x)\subseteq J_k$$. 反之，对每个 $$\delta>0$$，当 $$k$$ 足够大时 $$J_k\subseteq U_\delta(x)$$. 因此
 
 $$
-\overline{f}_{P_k}(x)=M^{(k)}(x)=\sup_{I_k(x)}f
-\le\sup_{(x-\delta,\,x+\delta)}f
-\qquad(\text{当}\ \ell_k<\delta\ \text{时，因}\ I_k(x)\subseteq(x-\delta,x+\delta)),
+f^*(x)\le\sup_{J_k}f=\overline f_{P_k}(x)\le\sup_{U_\delta(x)}f
 $$
 
-令 $$k\to\infty$$ 再对 $$\delta$$ 取下确界：$$\overline{f}(x)\le f^*(x)$$.
-
-另一方面，
+对充分大的 $$k$$ 成立. 先令 $$k\to\infty$$，再令 $$\delta\downarrow0$$，得 $$\overline f(x)=f^*(x)$$. 同理 $$\underline f(x)=f_*(x)$$. 故
 
 $$
-\overline{f}_{P_k}(x)=\sup_{I_k(x)}f
-\ge\sup_{(x-\eta_k,\,x+\eta_k)}f
-\xrightarrow[k\to\infty]{}f^*(x)
-\qquad(\eta_k\to0,\ \eta_k\le\ell_k),
+f\ \text{几乎处处连续}\iff \overline f=\underline f\ \text{a.e.}\qquad(\ast)
 $$
 
-故 $$f^*(x)\le\liminf_k\overline{f}_{P_k}(x)=\overline{f}(x)$$. 于是 $$f^*(x)=\overline{f}(x)$$，$$\forall x\in[a,b]\setminus A$$；同理 $$f_*(x)=\underline{f}(x)$$ a.e.
-
-从而有
+上、下阶梯函数都被可积常数 $$M$$ 控制. 由控制收敛定理，
 
 $$
-\begin{aligned}
-f\ \text{几乎处处连续}&\iff f^*=f_*\ \text{a.e.}\\
-&\iff\overline{f}=f=\underline{f}\ \text{a.e.}\qquad(\ast)
-\end{aligned}
+\int_{[a,b]}(\overline f-\underline f)\,dm
+=\lim_k(\overline S_{P_k}f-\underline S_{P_k}f)
+=\overline{\int}_a^b f-\underline{\int}_a^b f.
 $$
 
-由 $$f^*,f_*$$ 可测（可测函数的极限）$$\Rightarrow f=f^*$$ a.e. 可测，又 $$f$$ 有界，故 $$f\in L[a,b]$$.
-
-注意（$$\overline{f}_{P_k}\downarrow\overline{f}$$ 有界，对 $$-\overline{f}_{P_k}\uparrow-\overline{f}$$ 用 MCT，或直接用有界收敛）
-
-$$
-\int_{[a,b]}\overline{f}\,dm
-=\lim_{k\to\infty}\int_{[a,b]}\overline{f}_{P_k}\,dm
-=\lim_{k\to\infty}\sum_i M_i\Delta t_i
-=\lim_{k\to\infty}\overline{S}_{P_k}f
-=\overline{\int}_a^b f(x)\,dx,
-$$
-
-同理 $$\int_{[a,b]}\underline{f}\,dm=\underline{\int}_a^b f\,dx$$. 故
-
-$$
-(\ast)\iff\int_{[a,b]}\overline{f}\,dm=\int_{[a,b]}\underline{f}\,dm
-\iff\overline{\int}_a^b f=\underline{\int}_a^b f
-\iff f\in R[a,b].
-$$
-
-且此时 $$f=\overline{f}$$ a.e. 给出
-
-$$
-\int_{[a,b]}f\,dm=\int_{[a,b]}\overline{f}\,dm=\int_a^b f\,dx .
-$$
-
-$$\square$$
+因被积函数非负，左边为零当且仅当 $$(\ast)$$ 右端成立. 右边为零恰是 Riemann 可积的条件. 此时由 $$\underline f\le f\le\overline f$$ 知 $$f$$ 与可测函数 $$\overline f$$ 几乎处处相等，故 $$f$$ 可测且有界可积. 又 $$\int_{[a,b]}f\,dm=\int_{[a,b]}\overline f\,dm=\int_a^b f(x)\,dx$$，即两种积分相同. $$\square$$
 
 ## 4.6 Fubini 定理
 
@@ -1219,6 +1011,10 @@ $$
 $$
 
 </div>
+
+**截面与累次积分** 对 $$A\subseteq\mathbb{R}^p\times\mathbb{R}^q$$，固定 $$x$$ 所得的集合 $$A_x=\{y:(x,y)\in A\}$$ 称为截面. 同样，记 $$f_x(y)=f(x,y)$$，则 $$(1_A)_x=1_{A_x}$$. 先对 $$y$$ 积分得到 $$I_f(x)=\int_{\mathbb{R}^q} f_x(y)\,dy$$，再对 $$x$$ 积分，称为累次积分. 若内层积分只在几乎处处有定义，约定在例外零测集上令 $$I_f=0$$.
+
+这里不能把“几乎处处”换成“处处”. 例如取不可测集 $$V\subseteq[0,1]$$，令 $$A=\{0\}\times V$$. 因为 $$A$$ 是平面零测集的子集，$$A$$ 可测，但 $$A_0=V$$ 不可测.
 
 <div class="definition">
 
@@ -1246,7 +1042,7 @@ $$
 
 **定理 4.14（Tonelli 定理）**
 
-$$\mathscr{F}=L^+(\mathbb{R}^{p+q})$$：每个非负可测函数都满足 Tonelli 条件.
+$$\mathscr{F}=L^+(\mathbb{R}^{p+q})$$，即每个非负可测函数都满足 Tonelli 条件. 交换 $$x,y$$ 后结论仍成立，两种累次积分均等于原积分，允许共同的值为 $$+\infty$$.
 
 </div>
 
@@ -1259,46 +1055,33 @@ $$\mathscr{F}=L^+(\mathbb{R}^{p+q})$$：每个非负可测函数都满足 Tonell
 
 </div>
 
-**证明** 逐条验证 (1)(2)(3)：截面可测性与可加性由可测函数与积分的运算律（a.e. 意义下）直接得到；(3) 用积分对 $$x$$、$$y$$ 的线性性（非负情形的逐项积分）拆开即可. $$\square$$
+**证明** 去掉 $$f,g$$ 各自的例外集之并后，两截面同时可测. 对非负常数 $$c$$，非负积分的线性性给出 $$I_{cf}=cI_f$$、$$I_{f+g}=I_f+I_g$$ a.e.，故相应的内层积分可测. 再对 $$x$$ 积分并代入 $$f,g$$ 的 Tonelli 等式，所得恰为 $$cf,f+g$$ 的 Tonelli 等式. $$\square$$
 
 <div class="theorem">
 
 **断言 4.2（可积被减项）**
 
-$$f,g\in\mathscr{F}$$，$$f-g\ge0$$，$$g\in L^+(\mathbb{R}^{p+q})$$ 且 $$\int_{\mathbb{R}^{p+q}}g\,dm<\infty$$，则 $$f-g\in\mathscr{F}$$.
+设 $$f,g\in\mathscr{F}$$，$$f\ge g$$ 且 $$\int_{\mathbb{R}^{p+q}}g\,dm<\infty$$. 则 $$h=f-g\in\mathscr{F}$$，其中在 $$g=+\infty$$ 的点令 $$h=0$$.
 
 </div>
 
-**证明** 记 $$h:=f-g\ge0$$. 由 $$\int g\,dm<\infty$$ 与 (3)（对 $$g$$）：
+**证明** 如此定义的 $$h$$ 非负可测，且处处有 $$f=h+g$$. 由于 $$g\in\mathscr{F}$$，
 
 $$
-\int_{\mathbb{R}^p}\Big(\int_{\mathbb{R}^q}g(x,y)\,dy\Big)dx=\int_{\mathbb{R}^{p+q}}g\,dm<\infty
-\quad\Longrightarrow\quad
-\int_{\mathbb{R}^q}g(x,y)\,dy<\infty\ \ \text{a.e.}\ x\in\mathbb{R}^p,
+\int_{\mathbb{R}^p}I_g(x)\,dx=\int_{\mathbb{R}^{p+q}}g\,dm<\infty.
 $$
 
-故对 a.e. $$x$$，$$y\mapsto g(x,y)$$ 几乎处处有限，$$h(x,y)=f(x,y)-g(x,y)$$ 在 $$\{y:\ g(x,y)<\infty\}$$ 上良定义（其余例外集上任意赋值，不影响 a.e. 性质）.
-
-验证 (1)：a.e. $$x$$，$$y\mapsto h(x,y)=f(x,y)-g(x,y)$$ 是可测函数之差，可测.
-
-验证 (2)：对 a.e. $$x$$（$$\int g(x,\cdot)<\infty$$），
+因此几乎处处的 $$x$$ 都满足 $$I_g(x)<\infty$$，且 $$f_x,g_x$$ 同时可测. 对这些 $$x$$，$$h_x$$ 也可测，由 $$f_x=h_x+g_x$$ 得 $$I_h(x)=I_f(x)-I_g(x)$$，故 $$I_h$$ 可测. 再由可加性，
 
 $$
-\int_{\mathbb{R}^q}h(x,y)\,dy=\int_{\mathbb{R}^q}f(x,y)\,dy-\int_{\mathbb{R}^q}g(x,y)\,dy
+\begin{aligned}
+\int_{\mathbb{R}^p} I_h\,dx+\int_{\mathbb{R}^p} I_g\,dx
+&=\int_{\mathbb{R}^p} I_f\,dx=\int_{\mathbb{R}^{p+q}}f\,dm\\
+&=\int_{\mathbb{R}^{p+q}}h\,dm+\int_{\mathbb{R}^{p+q}}g\,dm.
+\end{aligned}
 $$
 
-（非负可测函数积分的线性性，允许 $$+\infty$$），是可测函数之差，可测.
-
-验证 (3)：由线性性（对非负可测函数普遍成立）：
-
-$$
-\int h\,dm+\int g\,dm=\int f\,dm
-=\int_{\mathbb{R}^p}\Big(\int f\,dy\Big)dx
-=\int_{\mathbb{R}^p}\Big(\int h\,dy+\int g\,dy\Big)dx
-=\int_{\mathbb{R}^p}\Big(\int h\,dy\Big)dx+\int g\,dm ,
-$$
-
-由 $$\int g\,dm<\infty$$ 可从两侧消去，得 $$\int h\,dm=\int_{\mathbb{R}^p}\big(\int h\,dy\big)dx$$. $$\square$$
+两边消去相同的有限项即得结论. $$g$$ 可积的假设保证两次相减都不会出现无穷大减无穷大. $$\square$$
 
 <div class="theorem">
 
@@ -1308,25 +1091,16 @@ $$
 
 </div>
 
-**证明** By MCT. 验证 (1)(2)：a.e. $$x$$，
+**证明** 将每个 $$f_k$$ 的例外集作可数并，仍为零测集. 在此集合外，所有截面 $$(f_k)_x$$ 同时可测并递增到 $$f_x$$. 对 $$y$$ 用单调收敛定理，得 $$I_{f_k}(x)\uparrow I_f(x)$$，故 $$I_f$$ 可测. 再分别对 $$x$$ 和全空间用单调收敛定理，
 
 $$
-\int_{\mathbb{R}^q}f(x,y)\,dy=\lim_{k\to\infty}\int_{\mathbb{R}^q}f_k(x,y)\,dy
+\int_{\mathbb{R}^p} I_f\,dx
+=\lim_k\int_{\mathbb{R}^p} I_{f_k}\,dx
+=\lim_k\int_{\mathbb{R}^{p+q}} f_k\,dm
+=\int_{\mathbb{R}^{p+q}}f\,dm.
 $$
 
-（$$y$$ 方向的 MCT：$$f_k(x,\cdot)\uparrow f(x,\cdot)$$ 可测），可测函数列的极限可测.
-
-验证 (3)：
-
-$$
-\int_{\mathbb{R}^{p+q}}f\,dm
-=\lim_{k\to\infty}\int_{\mathbb{R}^{p+q}}f_k\,dm
-=\lim_{k\to\infty}\int_{\mathbb{R}^p}\Big(\int_{\mathbb{R}^q}f_k\,dy\Big)dx
-=\int_{\mathbb{R}^p}\Big(\int_{\mathbb{R}^q}\lim_{k\to\infty}f_k\,dy\Big)dx
-=\int_{\mathbb{R}^p}\Big(\int_{\mathbb{R}^q}f\,dy\Big)dx,
-$$
-
-（第二个等号：诸 $$f_k\in\mathscr{F}$$；第三个等号：对递增列 $$x\mapsto\int f_k\,dy$$ 用 $$x$$ 方向的 MCT.）即证. $$\square$$
+中间的等号用到了每个 $$f_k$$ 都满足 Tonelli 条件. $$\square$$
 
 <div class="theorem">
 
@@ -1336,62 +1110,30 @@ $$
 
 </div>
 
-**证明** **Step 1.** 设 $$G$$ 为开集，取两两不交的半开方体 $$\{I_j\}$$，s.t. $$G=\bigsqcup_{j\ge1}I_j$$，则 $$1_{\bigsqcup_{j=1}^{k}I_j}\uparrow1_G$$（单增），而每个 $$1_{\bigsqcup_{j=1}^{k}I_j}$$ 是有限个半开方体示性函数之和，且
+**证明** **第一步，开集.** 对半开方体 $$Q=Q_1\times Q_2$$ 有 $$I_{1_Q}=m(Q_2)1_{Q_1}$$，故 $$1_Q\in\mathscr{F}$$. 给定开集 $$G$$，把全空间划分成边长为 $$2^{-k}$$ 的半开二进方体，记 $$G_k$$ 为其中包含于 $$G$$、且位于 $$[-k,k)^{p+q}$$ 内的方体之并. 每个 $$G_k$$ 是有限个不交方体的并，故由断言 4.1，$$1_{G_k}\in\mathscr{F}$$. 网格逐次加细，且每个 $$x\in G$$ 都有一个包含于 $$G$$ 的小球，因而 $$G_k\uparrow G$$. 用断言 4.3 得 $$1_G\in\mathscr{F}$$.
+
+**第二步，闭集与可数个闭集的并.** 若 $$K$$ 是有界闭集，取包含它的有界开集 $$U$$. 则 $$U\setminus K$$ 也是开集，并且 $$1_{U\setminus K}$$ 可积. 由断言 4.2，
 
 $$
-1_{I_1\times I_2}(x,y)=1_{I_1}(x)\cdot1_{I_2}(y)\in\mathscr{F}
-\qquad(\text{直接验证}),
+1_K=1_U-1_{U\setminus K}\in\mathscr{F}.
 $$
 
-由前面的封闭性 Claim 逐级上升，可知 $$1_G\in\mathscr{F}$$.
+一般闭集取其与递增闭球的交，再用断言 4.3. 若 $$F=\bigcup_{j\ge1}F_j$$，各 $$F_j$$ 闭，则有限并 $$\bigcup_{j=1}^k F_j$$ 仍闭，递增到 $$F$$. 故每个 $$F_\sigma$$ 集的示性函数都在 $$\mathscr{F}$$ 中.
 
-**Step 2.** 有界闭集 $$F$$：$$1_F\in\mathscr{F}$$. 设 $$F=G_1\setminus G_2$$，$$G_i$$ 是有界开集，$$G_2\subseteq G_1$$，则
-
-$$
-1_F=1_{G_1}-1_{G_2},
-$$
-
-其中 $$1_{G_2}$$ 可积（$$mG_2<\infty$$），由可积被减项 Claim 得 $$1_F\in\mathscr{F}$$.
-
-**Step 4.** $$F_\sigma$$ 集 $$F=\bigcup_{k\ge1}F_k$$（$$F_k$$ 闭）：$$1_{\bigsqcup_{k=1}^{n}F_k}\uparrow1_F$$（把 $$\bigcup$$ 改写为不交并：$$F_1\sqcup(F_2\setminus F_1)\sqcup\cdots$$，每一块都是可测集与闭集之差、有界闭集之差亦可测），故 $$1_F\in\mathscr{F}$$.
-
-**Step 5.** 有限测度 $$G_\delta$$ 集：设 $$E_k\downarrow$$，$$mE_1<+\infty$$，$$1_{E_k}\in\mathscr{F}$$，则 $$1_{\bigcap_kE_k}\in\mathscr{F}$$：由望远镜和
+**第三步，零测集.** 若 $$mN=0$$，由外正则性取开集 $$U_j\supseteq N$$，使 $$mU_j<2^{-j}$$. 由第一步与非负逐项积分定理，
 
 $$
-1_{E_1}=1_{\bigcap_kE_k}+\sum_{k\ge1}\big(1_{E_k}-1_{E_{k+1}}\big),
+\int_{\mathbb{R}^p}\sum_{j\ge1}m((U_j)_x)\,dx
+=\sum_{j\ge1}mU_j<\infty.
 $$
 
-部分和 $$S_N=1_{E_1}-1_{E_{N+1}}\in\mathscr{F}$$（被减项 $$1_{E_{N+1}}$$ 可积）且 $$S_N\uparrow1_{E_1}-1_{\bigcap_kE_k}$$，由递增极限 Claim 该极限属于 $$\mathscr{F}$$，再用可积被减项 Claim 即得.
+所以对几乎处处的 $$x$$，有 $$m((U_j)_x)\to0$$. 因 $$N_x\subseteq(U_j)_x$$ 对每个 $$j$$ 都成立，得到 $$m^*(N_x)=0$$. 由完备性，$$N_x$$ 可测且测度为零. 这样 $$I_{1_N}=0$$ a.e.，其积分也等于 $$mN=0$$，即 $$1_N\in\mathscr{F}$$. 这一步先用开集控制截面的外测度，未预先假定 $$N_x$$ 可测.
 
-**Step 6.** 零测集：设 $$mE=0$$. 存在开集列 $$G_k\downarrow$$，s.t. $$\lim_k mG_k=mE=0$$；令 $$H=\bigcap_kG_k=\lim G_k$$（$$G_\delta$$ 集，$$mH=0$$），则 $$1_H\in\mathscr{F}$$（Step 1、5），$$E\subseteq H$$. 由 $$1_H\in\mathscr{F}$$ 的 (3)：
+**第四步，一般可测集.** 由测度的正则性，取 $$F_\sigma$$ 集 $$F\subseteq E$$ 使 $$m(E\setminus F)=0$$. 由第二、三步以及加法封闭性，$$1_E=1_F+1_{E\setminus F}\in\mathscr{F}$$. $$\square$$
 
-$$
-\int_{\mathbb{R}^p}\Big(\int_{\mathbb{R}^q}1_H(x,y)\,dy\Big)dx=mH=0
-\quad\Longrightarrow\quad
-\int_{\mathbb{R}^q}1_H(x,y)\,dy=0\ \ \text{a.e.}\ x,
-$$
+<hr>
 
-即 $$m\big(H_x\big)=0$$ a.e. $$x$$（$$H_x$$ 为 $$H$$ 的 $$x$$-截面）. 于是对 a.e. $$x$$：$$E_x\subseteq H_x$$，故 $$m^*(E_x)=0$$，$$E_x$$ 是（零测从而可测的）集合，且
-
-$$
-\int_{\mathbb{R}^q}1_E(x,y)\,dy=m(E_x)=0\ \ \text{a.e.}\ x
-\quad\Longrightarrow\quad
-\int_{\mathbb{R}^p}\Big(\int_{\mathbb{R}^q}1_E\,dy\Big)dx=0=\int_{\mathbb{R}^{p+q}}1_E\,dm,
-$$
-
-即 (2)(3) 成立；(1) 亦成立（零测截面的示性函数可测）. 故 $$1_E\in\mathscr{F}$$.
-
-**Step 7.** $$\forall$$ 可测 $$E$$：由第 2 章的正则性（命题 2.7），存在 $$G_\delta$$ 集 $$G\supseteq E$$ 与 $$F_\sigma$$ 集 $$F\subseteq E$$ 使 $$m(G\setminus F)=0$$；于是
-
-$$
-E=F\sqcup\big(E\setminus F\big),
-\qquad
-1_E=1_F+1_{E\setminus F},
-$$
-
-其中 $$F$$ 是 $$F_\sigma$$ 集（$$1_F\in\mathscr{F}$$：Step 4，$$F$$ 未必有限测度时先对 $$F\cap B_N$$ 用 Step 2、4 再由递增极限过渡）、$$E\setminus F\subseteq G\setminus F$$ 零测（$$1_{E\setminus F}\in\mathscr{F}$$：Step 6）. 由加法封闭性 $$1_E\in\mathscr{F}$$. $$\square$$
-
-**证明**（Tonelli 定理（定理 4.14）的证明） 根据上述 Claim，对 $$\forall f\in L^+(\mathbb{R}^{p+q})$$，取简单函数列 $$\varphi_k$$（$$\varphi_k=\sum_i c_i1_{E_i}$$，$$E_i$$ 可测，故 $$\varphi_k\in\mathscr{F}$$）使 $$\varphi_k\uparrow f$$，即知 $$f\in\mathscr{F}$$，故 Tonelli 定理得证. $$\square$$
+**证明**（定理 4.14） 由断言 4.4 和断言 4.1，每个非负简单可测函数都在 $$\mathscr{F}$$ 中. 对一般非负可测函数 $$f$$，由定理 3.1 取非负简单可测函数列 $$\varphi_k\uparrow f$$，再由断言 4.3 即得 $$f\in\mathscr{F}$$. 上述证明中两组坐标的角色可以互换，故另一积分次序的公式同时成立. $$\square$$
 
 <div class="theorem">
 
@@ -1405,28 +1147,45 @@ $$
 
 </div>
 
-**证明** $$f=f_+-f_-$$，$$f_\pm\in L^+$$ 可积（$$\int f_\pm\,dm\le\int{\vert}f{\vert}\,dm<\infty$$）. 由 Tonelli 定理，$$f_\pm\in\mathscr{F}$$，特别地：
+**证明** 先对 $$\vert f\vert$$ 用 Tonelli 定理，得
 
-- a.e. $$x$$：$$\int_{\mathbb{R}^q}f_\pm(x,y)\,dy<\infty$$（因 $$\int_{\mathbb{R}^p}\big(\int f_\pm\,dy\big)dx=\int f_\pm\,dm<\infty$$），故 $$y\mapsto f(x,y)=f_+(x,y)-f_-(x,y)$$ 可积（两个非负可积之差）；
-- $$x\mapsto\int_{\mathbb{R}^q}f(x,y)\,dy$$ $$=\int_{\mathbb{R}^q}f_+\,dy-\int_{\mathbb{R}^q}f_-\,dy$$ 可测，且
+$$
+\int_{\mathbb{R}^p}\Big(\int_{\mathbb{R}^q}\vert f(x,y)\vert\,dy\Big)dx
+=\int_{\mathbb{R}^{p+q}}\vert f\vert\,dm<\infty.
+$$
 
-    $$
-    \int_{\mathbb{R}^p}\Big{\vert}\int_{\mathbb{R}^q}f\,dy\Big{\vert}dx
-    \le\int_{\mathbb{R}^p}\Big(\int_{\mathbb{R}^q}f_++f_-\,dy\Big)dx
-    =\int_{\mathbb{R}^{p+q}}{\vert}f{\vert}\,dm<\infty ,
-    $$
+故内层绝对值积分几乎处处有限. 再分别对 $$f_+$$ 与 $$f_-$$ 用 Tonelli 定理，删去上述三个结论的共同例外零测集后，$$f_x$$ 可测且可积，并有
 
-    故可积；
-- 由可积被减项 Claim（或直接由两侧的可积性做减法）：
+$$
+I_f=I_{f_+}-I_{f_-},\qquad \vert I_f\vert\le I_{\vert f\vert}.
+$$
 
-    $$
-    \int_{\mathbb{R}^{p+q}}f\,dm
-    =\int f_+\,dm-\int f_-\,dm
-    =\int_{\mathbb{R}^p}\Big(\int f_+\,dy\Big)dx-\int_{\mathbb{R}^p}\Big(\int f_-\,dy\Big)dx
-    =\int_{\mathbb{R}^p}\Big(\int_{\mathbb{R}^q}f\,dy\Big)dx .
-    $$
+于是 $$I_f$$ 可测且可积. 将 $$f_+$$、$$f_-$$ 的 Tonelli 等式相减，再交换两组坐标重复上述论证，得到
 
-$$\square$$
+$$
+\begin{aligned}
+\int_{\mathbb{R}^{p+q}}f\,dm
+&=\int_{\mathbb{R}^p}\Big(\int_{\mathbb{R}^q} f(x,y)\,dy\Big)dx\\
+&=\int_{\mathbb{R}^q}\Big(\int_{\mathbb{R}^p} f(x,y)\,dx\Big)dy.
+\end{aligned}
+$$
+
+这里两项积分都有限，故相减合法. $$\square$$
+
+**说明** 对变号的可测函数，先算任一种次序的绝对值累次积分. 若其有限，Tonelli 定理即给出绝对可积性，此后可用 Fubini 定理交换次序. 若只知道两个累次积分分别存在，结论可能不成立.
+
+例如在 $$(0,1)^2$$ 上令 $$f(x,y)=(x^2-y^2)/(x^2+y^2)^2$$. 固定 $$x$$ 对 $$y$$ 积分、固定 $$y$$ 对 $$x$$ 积分，分别有
+
+$$
+\begin{aligned}
+\int_0^1 f(x,y)\,dy
+&=\left.\frac{y}{x^2+y^2}\right\vert_{y=0}^{y=1}=\frac{1}{1+x^2},\\
+\int_0^1 f(x,y)\,dx
+&=-\left.\frac{x}{x^2+y^2}\right\vert_{x=0}^{x=1}=-\frac{1}{1+y^2}.
+\end{aligned}
+$$
+
+再作外层积分，结果分别为 $$\pi/4$$ 和 $$-\pi/4$$. 因此该函数在正方形上不绝对可积.
 
 ## 4.7 卷积
 
@@ -1434,13 +1193,13 @@ $$\square$$
 
 **定义 4.6（卷积）**
 
-设 $$f,g\in L(\mathbb{R}^n)$$，记
+设 $$f,g\in L(\mathbb{R}^n)$$. 在 $$y\mapsto f(x-y)g(y)$$ 绝对可积的点 $$x$$ 定义
 
 $$
-f*g(x):=\int_{\mathbb{R}^n}f(x-y)g(y)\,dy
+(f*g)(x)=\int_{\mathbb{R}^n}f(x-y)g(y)\,dy.
 $$
 
-若 $$f*g(x)$$ 可积 a.e. $$x\in\mathbb{R}^n$$，则称为 $$f$$ 与 $$g$$ 之卷积.
+所得函数称为 $$f$$ 与 $$g$$ 的**卷积**. 下面证明它几乎处处有定义，故可以在例外零测集上取零.
 
 </div>
 
@@ -1448,40 +1207,28 @@ $$
 
 **定理 4.16（卷积的 $$L^1$$ 估计）**
 
+若 $$f,g\in L^1(\mathbb{R}^n)$$，则卷积几乎处处有定义，属于 $$L^1(\mathbb{R}^n)$$，且
+
 $$
 \int_{\mathbb{R}^n}{\vert}f*g{\vert}\ \le\ \int_{\mathbb{R}^n}{\vert}f{\vert}\cdot\int_{\mathbb{R}^n}{\vert}g{\vert} .
 $$
 
 </div>
 
-**证明** 不妨设 $$f$$ 与 $$g$$ 可积（一般情形对 $${\vert}f{\vert},{\vert}g{\vert}$$ 应用再放缩：$${\vert}f*g{\vert}(x)\le{\vert}f{\vert}*{\vert}g{\vert}(x)$$）. 则 $$\mathbb{R}^{2n}\ni(x,y)\mapsto f(x-y)g(y)$$ 可测（可测函数的复合与乘积），且
+**证明** 取处处有限的可测代表. 先说明 $$H(x,y)=f(x-y)g(y)$$ 对 $$(x,y)$$ 联合可测. 对任意零测集 $$N\subseteq\mathbb{R}^n$$，取 Borel 零测集 $$B\supseteq N$$. 因 $$B$$ 为 Borel 集，$$\{(x,y):x-y\in B\}$$ 可测，且固定 $$y$$ 后截面 $$B+y$$ 的测度为零. 由 Tonelli 定理，此集合是零测集，故 $$N$$ 在 $$(x,y)\mapsto x-y$$ 下的原像也是零测集. 对投影 $$(x,y)\mapsto y$$ 同理. 由命题 3.24 和可测函数的乘法可知 $$H$$ 可测.
+
+现在对 $$\vert H\vert$$ 用 Tonelli 定理，再用平移不变性，
 
 $$
-\int_{\mathbb{R}^{2n}}{\vert}f(x-y)g(y){\vert}\,dx\,dy
-=\int_{\mathbb{R}^n}{\vert}g(y){\vert}\Big(\int_{\mathbb{R}^n}{\vert}f(x-y){\vert}\,dx\Big)dy
-=\int_{\mathbb{R}^n}{\vert}f{\vert}\cdot\int_{\mathbb{R}^n}{\vert}g{\vert}<\infty ,
+\begin{aligned}
+\int_{\mathbb{R}^{2n}}\vert H\vert\,dm
+&=\int_{\mathbb{R}^n}\vert g(y)\vert
+\Big(\int_{\mathbb{R}^n}\vert f(x-y)\vert\,dx\Big)dy\\
+&=\Vert f\Vert_1\Vert g\Vert_1<\infty.
+\end{aligned}
 $$
 
-故由 Fubini 定理：
-
-$$
-\int_{\mathbb{R}^n}f*g\,dm
-=\int_{\mathbb{R}^n}\Big(\int_{\mathbb{R}^n}f(x-y)g(y)\,dy\Big)dx
-=\int_{\mathbb{R}^{2n}}\big(f(x-y)g(y)\big)\,dx\,dy
-$$
-
-$$
-=\int_{\mathbb{R}^n}\Big(\int_{\mathbb{R}^n}f(x-y)g(y)\,dx\Big)dy
-=\int_{\mathbb{R}^n}f\cdot\int_{\mathbb{R}^n}g .
-$$
-
-（$$\int_{\mathbb{R}^n}{\vert}f(x-y){\vert}\,dx=\int_{\mathbb{R}^n}{\vert}f{\vert}$$：平移不变性.）故对一般 $$f,g\in L(\mathbb{R}^n)$$，
-
-$$
-\int_{\mathbb{R}^n}{\vert}f*g{\vert}\le\int_{\mathbb{R}^n}{\vert}f{\vert}\cdot\int_{\mathbb{R}^n}{\vert}g{\vert}.
-$$
-
-$$\square$$
+故 $$H$$ 可积. 由 Fubini 定理，几乎处处的 $$x$$ 对应的 $$H_x$$ 可积，且 $$(f*g)(x)$$ 是 $$x$$ 的可测函数. 将 $$\vert(f*g)(x)\vert\le\int\vert H(x,y)\vert\,dy$$ 对 $$x$$ 积分，即得所求估计. $$\square$$
 
 <div class="proposition">
 
@@ -1495,24 +1242,17 @@ $$
 
 </div>
 
-**证明** 令 $$F(x,\lambda)=1_{\{ {\vert}f(x){\vert}>\lambda\}}$$，则对每个 $$x$$：
+**证明** 称 $$d_f(\lambda)=m\{x\in E:\vert f(x)\vert>\lambda\}$$ 为 $$\vert f\vert$$ 的分布函数，$$\lambda\ge0$$. 将 $$f$$ 在 $$E$$ 外延为零，考虑集合
 
 $$
-\int_0^{+\infty}1_{\{ {\vert}f(x){\vert}>\lambda\}}\,d\lambda={\vert}f(x){\vert}
-\qquad(\text{区间}\ (0,{\vert}f(x){\vert})\ \text{的长度}).
+A=\{(x,\lambda):0<\lambda<\vert f(x)\vert\}
+=\bigcup_{r\in\mathbb{Q},\,r>0}\{\vert f\vert>r\}\times(0,r).
 $$
 
-由 Tonelli 定理（非负可测）：
+由上面关于坐标投影的论证，右边各直积可测，故 $$A$$ 可测. 固定 $$x$$ 时截面的长度为 $$\vert f(x)\vert$$，固定 $$\lambda>0$$ 时截面的测度为 $$d_f(\lambda)$$. 对 $$1_A$$ 应用 Tonelli 定理，
 
 $$
-\int_E{\vert}f{\vert}\,dm
-=\int_E\Big(\int_0^{+\infty}1_{\{ {\vert}f(x){\vert}>\lambda\}}\,d\lambda\Big)dx
-=\int_E\Big(\int_0^{+\infty}F(x,\lambda)\,d\lambda\Big)dx
+\int_E\vert f\vert\,dm=m(A)=\int_0^\infty d_f(\lambda)\,d\lambda.
 $$
 
-$$
-=\int_0^{+\infty}\Big(\int_EF(x,\lambda)\,dx\Big)d\lambda
-=\int_0^{+\infty}m\{ {\vert}f{\vert}>\lambda\}\,d\lambda .
-$$
-
-$$\square$$
+这个等式也允许两边同为 $$+\infty$$. $$\square$$

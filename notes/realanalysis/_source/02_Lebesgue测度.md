@@ -52,30 +52,22 @@ $$
 A:=\{\bar{x}:\ x\in\mathbb{R}\}\subseteq[0,1).
 $$
 
-对 $$r\in\mathbb{Q}$$ 定义（以 $$1$$ 为周期折叠）
+对每个 $$r\in\mathbb{Q}\cap[0,1)$$，把 $$A$$ 平移 $$r$$，再将越过右端点的部分平移 $$-1$$，记所得集合为
 
 $$
-A+r:=\{\bar{x}+r \bmod 1:\ \bar{x}\in A\}\subseteq[0,1).
+A_r=\big((A\cap[0,1-r))+r\big)\sqcup\big((A\cap[1-r,1))+r-1\big).
 $$
 
-**两两不交**：对 $$r_1\neq r_2\in\mathbb{Q}\cap[0,1)$$，若 $$(A+r_1)\cap(A+r_2)\neq\varnothing$$，则存在 $$a_1,a_2\in A$$ 使 $$a_1+r_1\equiv a_2+r_2\pmod{1}$$，于是 $$a_1-a_2=r_2-r_1+m\in\mathbb{Q}$$（$$m\in\mathbb{Z}$$），故 $$a_1\sim a_2$$，从而 $$a_1=a_2$$（$$A$$ 每个等价类只取一点），进而 $$r_1=r_2$$，矛盾.
+两部分分别落在 $$[r,1)$$ 和 $$[0,r)$$ 中. 若 $$m$$ 满足上述条件，由平移不变性和有限可加性便有 $$m(A_r)=m(A)$$.
 
-**覆盖 $$[0,1]$$**：任取 $$x\in\mathbb{R}$$，则 $$x\in[\bar{y}]$$，其中 $$\bar{y}\in A$$，故 $$x-\bar{y}\in\mathbb{Q}$$；记 $$r=x-\bar{y}\bmod 1\in\mathbb{Q}\cap[0,1)$$，则 $$x\in A+r$$. 特别地，每个 $$x\in[0,1)$$ 属于某个 $$A+r$$，于是
-
-$$
-\bigcup_{r\in\mathbb{Q}\cap[0,1)}(A+r)=[0,1).
-$$
-
-若 $$m$$ 满足 $$(0)(1)(2)$$，则（平移与模 $$1$$ 折叠均保持测度）
+若 $$x\in A_r\cap A_s$$，则存在 $$a,b\in A$$ 使 $$a+r\equiv b+s\pmod{1}$$，于是 $$a-b\in\mathbb{Q}$$. 由代表元的唯一性，$$a=b$$，故 $$r-s$$ 是整数. 又 $$r,s\in[0,1)$$，从而 $$r=s$$. 反之，对任意 $$x\in[0,1)$$，取其等价类的代表元 $$a\in A$$，令 $$r$$ 为 $$x-a$$ 的小数部分，则 $$r\in\mathbb{Q}\cap[0,1)$$ 且 $$x\in A_r$$. 因此
 
 $$
-m\Big(\bigcup_{r\in\mathbb{Q}\cap[0,1)}(A+r)\Big)
-=\sum_{r\in\mathbb{Q}\cap[0,1)}m(A+r)
-=\sum_{r\in\mathbb{Q}\cap[0,1)}m(A)
-=\begin{cases}0,& m(A)=0,\\ +\infty,& m(A)>0,\end{cases}
+[0,1)=\bigsqcup_{r\in\mathbb{Q}\cap[0,1)}A_r,\qquad
+m([0,1))=\sum_{r\in\mathbb{Q}\cap[0,1)}m(A).
 $$
 
-而由 $$(0)$$，$$m([0,1))=1$$，矛盾. $$\square$$
+由 (0) 及单调性，单点集被任意短的开区间覆盖，故其测度为零. 所以左边为 $$1$$，右边却只能是 $$0$$ 或 $$+\infty$$，矛盾. $$\square$$
 
 **笔记** 上述 $$A$$ 正是后文构造的 **Vitali 集**（见 §2.6）. 矛盾的出路是**放弃全集 $$\mathcal{P}(\mathbb{R}^d)$$**：在保持 $$(0)$$ 与 $$(2)$$ 的前提下，把 $$m$$ 的定义域缩小到一个合适的 $$\sigma$$ 代数——Lebesgue 可测集类. 这就是本章的纲领.
 
@@ -152,13 +144,15 @@ $$
 m^*A\ \le\ m^*_{\delta'}(A)\ \le\ m^*_\delta(A),
 $$
 
-即 $$m^*_\delta(A)$$ 随 $$\delta\downarrow0$$ 单调不减，极限存在且 $$\lim_{\delta\to0^+}m^*_\delta(A)\ge m^*A$$. 反之，$$\forall\varepsilon>0$$，取覆盖 $$\{I_j\}$$ 使 $$\sum{\vert}I_j{\vert}\le m^*A+\varepsilon$$；把每个闭包 $$\overline{I_j}$$ 剖分为有限个棱长 $$<\delta$$ 的闭子盒（体积之和不变），再用略微放大的开盒覆盖各闭子盒（总体积 $$<\sum{\vert}I_j{\vert}+\varepsilon$$），得 $$\sum{\vert}I_j{\vert}$$ 棱长 $$<\delta$$ 的开盒覆盖，故
+事实上，对每个固定的 $$\delta>0$$ 都有 $$m^*_\delta(A)=m^*A$$. 当 $$m^*A=+\infty$$ 时已由上式得到. 否则，给定 $$\varepsilon>0$$，取开盒覆盖 $$\{I_j\}$$ 使 $$\sum_j\vert I_j\vert<m^*A+\varepsilon$$.
+
+把每个 $$\overline{I_j}$$ 剖分为有限个内部不交的闭子盒，各棱长小于 $$\delta/2$$，体积之和为 $$\vert I_j\vert$$. 把全部子盒依次编号为 $$K_1,K_2,\ldots$$，再将 $$K_i$$ 略微放大为开盒，使各棱长仍小于 $$\delta$$，且体积增加量小于 $$\varepsilon/2^i$$. 这样分割面上的点也被覆盖，故
 
 $$
-m^*_\delta(A)\le m^*A+2\varepsilon .
+m^*_\delta(A)\le\sum_j\vert I_j\vert+\varepsilon<m^*A+2\varepsilon .
 $$
 
-令 $$\varepsilon\to0$$、$$\delta\to0$$ 即得.
+令 $$\varepsilon\downarrow0$$ 即得.
 
 （2）覆盖 $$B$$ 的开盒列也覆盖 $$A$$，取下确界即得.
 
@@ -179,20 +173,13 @@ $$
 
 令 $$\varepsilon\to0$$ 即得.
 
-（4）由（3）只需证 $$m^*(A\cup B)\ge m^*A+m^*B$$. 记 $$\rho:=d(A,B)>0$$. $$\forall\varepsilon>0$$，取开盒列 $$\{Q_j\}$$ 覆盖 $$A\cup B$$，使 $$\sum_j{\vert}Q_j{\vert}\le m^*(A\cup B)+\varepsilon$$. 把每个 $$Q_j$$ 剖分为有限个棱长 $$<\rho/\sqrt{d}$$ 的小盒（对角线直径 $$<\rho$$），得小盒族 $$\{K\}$$，仍覆盖 $$A\cup B$$，且
+（4）由（3）只需证反向不等式. 设两集均非空，记 $$\rho=d(A,B)>0$$. 取 $$\delta=\rho/\sqrt d$$，用各棱长小于 $$\delta$$ 的开盒覆盖 $$A\cup B$$. 每个盒的直径小于 $$\rho$$，因而与 $$A$$ 相交的盒和与 $$B$$ 相交的盒分属两组，分别覆盖 $$A$$ 与 $$B$$. 总体积至少为 $$m^*A+m^*B$$. 取下确界，再由（1）即得
 
 $$
-\sum_{K}{\vert}K{\vert}=\sum_j{\vert}Q_j{\vert}.
+m^*(A\cup B)=m^*_\delta(A\cup B)\ge m^*A+m^*B .
 $$
 
-每个小盒 $$K$$ 至多与 $$A,B$$ 之一相交（否则 $$K$$ 中有两点距离 $$\ge\rho$$，与 $$\operatorname{diam}K<\rho$$ 矛盾）. 与 $$A$$ 相交的小盒覆盖 $$A$$，其总体积 $$\ge m^*A$$；与 $$B$$ 相交者同理 $$\ge m^*B$$. 于是
 
-$$
-m^*(A\cup B)+\varepsilon\ge\sum_j{\vert}Q_j{\vert}=\sum_K{\vert}K{\vert}
-\ge m^*A+m^*B .
-$$
-
-令 $$\varepsilon\to0$$ 即得.
 
 （5）一方面，对任意开集 $$O\supset A$$，由单调性 $$m^*A\le m^*O$$，故 $$m^*A\le\inf_{O\supset A}m^*O$$. 另一方面，$$\forall\varepsilon>0$$，取开盒列 $$\{I_j\}$$ 覆盖 $$A$$ 使 $$\sum{\vert}I_j{\vert}\le m^*A+\varepsilon$$；令 $$O=\bigcup_j I_j$$，则 $$O$$ 为开集、$$O\supset A$$，且
 
@@ -219,6 +206,8 @@ $$
 则称 $$A$$ 为 **Lebesgue 可测集**. 可测集全体记作 $$\mathscr{A}$$（不等式“$$\le$$”恒由次可加性成立，故条件等价于“$$\ge$$”）.
 
 </div>
+
+这里不要求测试集 $$T$$ 可测. 若 $$m^*T=+\infty$$，则由次可加性，等式右边也是 $$+\infty$$. 因而只需对外测度有限的 $$T$$ 证明反向不等式. 这一条件的作用是让 $$A$$ 与 $$A^c$$ 把任意集合分成外测度可加的两部分.
 
 <div class="theorem">
 
@@ -336,6 +325,8 @@ $$
 
 </div>
 
+**测度空间与完备性**　一般地，在集合 $$X$$ 的 $$\sigma$$ 代数 $$\mathscr{A}$$ 上，若 $$\mu:\mathscr{A}\to[0,+\infty]$$ 满足 $$\mu(\varnothing)=0$$ 且对两两不交的集合列可数可加，就称 $$\mu$$ 为测度，称 $$(X,\mathscr{A},\mu)$$ 为测度空间. 若每个零测集的任意子集仍可测，则称该测度空间完备. 对 Lebesgue 测度，若 $$N\subseteq E$$ 且 $$mE=0$$，由单调性得 $$m^*N=0$$，再由零测集可测知 $$N$$ 可测，故它是完备的.
+
 ## 2.3 测度的基本性质
 
 <div class="lemma">
@@ -372,30 +363,28 @@ $$
 
 **证明** $$E_k$$ 递增保证 $$m^*E_k$$ 递增，极限（可能为 $$+\infty$$）存在.
 
-若 $$\sum_{A_j\in P_i}m^*A_j=+\infty$$ 对某个 $$i$$ 成立，则由引理 2.1 与 $$P_i$$ 内有限可加性，
+若对某个 $$i$$ 有 $$\sum_{A_j\in P_i}m^*A_j=+\infty$$，只取这一子簇的前若干项. 因 $$j<k$$ 时 $$A_j\subseteq E_k$$，由有限可加性
 
 $$
-m^*E\ \ge\ m^*\Big(\bigsqcup_{A_j\in P_i}A_j\Big)=\sum_{A_j\in P_i}m^*A_j=+\infty,
+m^*E_k\ge m^*\Big(\bigsqcup_{\substack{j<k\\ A_j\in P_i}} A_j\Big)
+=\sum_{\substack{j<k\\ A_j\in P_i}}m^*A_j\longrightarrow+\infty.
 $$
 
-同时 $$m^*E_k\ge m^*\Big(\bigsqcup_{j<k}A_j\Big)$$ $$\to\sum_j m^*A_j=+\infty$$（对足够大的子簇用引理 2.1），故两边同为 $$+\infty$$.
+此时 $$m^*E=+\infty$$，结论成立.
 
-以下设每个 $$\sum_{A_j\in P_i}m^*A_j<\infty$$. 注意 $$E\setminus E_k=\bigsqcup_{j\ge k}A_j$$，由次可加性及引理 2.1：
+否则各子簇的级数都收敛，因为子簇只有有限个，所以 $$\sum_jm^*A_j<\infty$$. 由 $$E\setminus E_k=\bigsqcup_{j\ge k}A_j$$ 与次可加性，
 
 $$
-\begin{aligned}
-0\le m^*E-m^*E_k&\le m^*(E\setminus E_k)\\
-&\le\sum_{j\ge k}m^*A_j\\
-&=\sum_{i=1}^{n}\ \sum_{\substack{j\ge k\\ A_j\in P_i}}m^*A_j,\qquad\text{(2.1)}
-\end{aligned}
+m^*E_k\le m^*E\le m^*E_k+\sum_{j\ge k}m^*A_j.\qquad\text{(2.1)}
 $$
 
-其中诸 $$\sum_{A_j\in P_i}m^*A_j$$ 是收敛级数的部分和之补，当 $$k\to\infty$$ 时趋于 $$0$$. 令 $$k\to\infty$$ 于 (2.1)，并注意 $$m^*E\ge\lim_k m^*E_k$$ 恒成立，即得 $$m^*E=\lim_k m^*E_k$$. $$\square$$
+右端级数的尾和趋于零，于是 $$m^*E=\lim_k m^*E_k$$. 这种写法也涵盖 $$m^*E_k=+\infty$$ 的情形，无须作无穷量的减法. $$\square$$
 
 <div class="lemma">
 
 **引理 2.3（Carathéodory 引理（卡氏引理））**
 
+约定 $$d(x,\varnothing)=+\infty$$.
 设 $$G\subseteq\mathbb{R}^n$$ 是开集，$$E\subseteq G$$，定义
 
 $$
@@ -411,7 +400,7 @@ $$
 若 $${\vert}i-j{\vert}\ge2$$（不妨 $$i<j$$），则对 $$x\in A_i$$、$$y\in A_j$$：
 
 $$
-{\vert}x-y{\vert}\ \ge\ d(y,G^c)-d(x,G^c)\ \ge\ \frac{1}{j+1}-\frac{1}{i}\ >\ 0,
+\vert x-y\vert\ge d(x,G^c)-d(y,G^c)>\frac{1}{i+1}-\frac{1}{j}>0,
 $$
 
 故 $$d(A_i,A_j)>0$$. 于是由命题 2.2(4)，$$m^*$$ 在
@@ -478,6 +467,10 @@ $$
 
 **证明** 闭集 $$F\in\mathscr{A}$$，且 $$\mathscr{A}$$ 是 $$\sigma$$ 代数（定理 2.1）$$\Rightarrow$$ 开集 $$G=F^c\in\mathscr{A}$$；包含所有开集的最小 $$\sigma$$ 代数是 Borel $$\sigma$$ 代数，故 Borel 集 $$G\in\mathscr{A}$$. $$\square$$
 
+**为什么盒的测度等于体积？**　设 $$I$$ 是有界长方体，其边平行于坐标轴，端点可取可不取. 它是 Borel 集. 用稍大的开盒覆盖 $$I$$，即得 $$mI\le\vert I\vert$$. 反过来，在 $$I$$ 内取闭盒 $$K$$，使 $$\vert K\vert$$ 任意接近 $$\vert I\vert$$. 任给 $$I$$ 的开盒覆盖，由紧性可选出有限个开盒 $$I_1,\ldots,I_N$$ 覆盖 $$K$$.
+
+沿这些盒及 $$K$$ 的各面所在的坐标超平面分割 $$K$$. 每个小盒的内部只要与某个 $$I_j$$ 相交，就整个包含在 $$I_j$$ 中. 把每个小盒分给这样一个 $$I_j$$，按边长乘积计算体积，得 $$\vert K\vert\le\sum_{j=1}^N\vert I_j\vert$$. 先让 $$\vert K\vert$$ 趋于 $$\vert I\vert$$，再对覆盖取下确界，便有 $$\vert I\vert\le mI$$. 特别地，盒的边界是有限个退化盒的并，测度为零.
+
 ## 2.4 测度的正则性
 
 <div class="proposition">
@@ -529,7 +522,7 @@ $$\square$$
 
 </div>
 
-**证明** （1）不妨 $$m^*E<\infty$$. 对每个 $$k$$，由命题 2.2(5) 取开集 $$G_k\supset E$$，使
+**证明** （1）若 $$m^*E=+\infty$$，取 $$G=\mathbb{R}^n$$ 即可. 以下设 $$m^*E<\infty$$. 对每个 $$k$$，由开集逼近取 $$G_k\supseteq E$$，使
 
 $$
 m^*E\le m^*G_k\le m^*E+\frac1k .
@@ -569,7 +562,7 @@ $$
 A=F\cup O,\qquad\text{即}\qquad \mathscr{A}=\sigma(\mathscr{B}\cup\mathscr{N}),
 $$
 
-其中 $$\mathscr{N}$$ 为零测集全体. 换言之：Lebesgue 可测集 = Borel 集 $$\cup$$ 零测集.
+其中 $$\mathscr{N}$$ 为零测集全体. 也就是说，每个 Lebesgue 可测集都能由一个 Borel 集添上一个零测集得到.
 
 </div>
 
@@ -653,6 +646,8 @@ $$\square$$
 
 **注** $$\overline{\lim} E_k=\{x:\ x\in E_k\ \text{对无穷多个}\ k\}$$（“$$E_k$$ 发生无穷多次”，i.o.），$$\underline{\lim} E_k=\{x:\ x\in E_k$$ $$\text{对至多有限个}\ k\ \text{不成立}\}$$（“$$E_k$$ 最终恒发生”，a.a.）.
 
+上连续性中的有限性条件不可省去. 例如 $$E_k=[k,+\infty)$$ 递减到空集，而每个 $$mE_k=+\infty$$. 同一例子也说明（3）中最后一个不等式在没有有限测度控制时可能失效.
+
 <div class="proposition">
 
 **命题 2.10（紧集的 $$\delta$$-邻域）**
@@ -665,7 +660,7 @@ $$
 
 </div>
 
-**证明** $$\delta\mapsto mK_\delta$$ 单调递减且 $$K\subseteq K_\delta$$，故 $$mK\le\lim_{\delta\to0^+}mK_\delta$$. 只需证反向. 取 $$E_j:=K_{1/j}$$，则 $$mE_1<\infty$$（$$K$$ 有界），$$E_j\supseteq E_{j+1}$$，由命题 2.9(2)：
+**证明** 因 $$0<\delta_1<\delta_2$$ 时 $$K\subseteq K_{\delta_1}\subseteq K_{\delta_2}$$，故当 $$\delta\downarrow0$$ 时 $$mK_\delta$$ 单调不增. 只需考察 $$\delta=1/j$$. 记 $$E_j=K_{1/j}$$，则 $$E_j$$ 递减，且 $$mE_1<\infty$$（$$K$$ 有界）. 由测度的上连续性
 
 $$
 \lim_{j\to\infty}mE_j=m\Big(\bigcap_j E_j\Big).
@@ -703,11 +698,20 @@ $$
 
 ## 2.5 正测度集的性质
 
+本节的**正测集**均指 Lebesgue 可测且测度大于零的集合，允许测度为 $$+\infty$$. 对 $$A,B\subseteq\mathbb{R}^n$$，约定
+
+$$
+A+B=\{x+y:x\in A,\ y\in B\},\qquad
+A-B=\{x-y:x\in A,\ y\in B\}.
+$$
+
+这里 $$A-B$$ 表示所有点差组成的集合，集合运算中的相对补集始终写成 $$A\setminus B$$. 记 $$A+\vec a=\{x+\vec a:x\in A\}$$.
+
 <div class="lemma">
 
 **引理 2.4（重叠引理）**
 
-设 $$A_1,\cdots,A_k$$ 可测，$$A_i\subseteq B$$（$$B$$ 可测）. 若
+设 $$A_1,\cdots,A_k$$ 可测，$$A_i\subseteq B$$（$$B$$ 可测且测度有限）. 若
 
 $$
 \sum_{i=1}^{k}mA_i>(k-1)\,mB,
@@ -717,20 +721,13 @@ $$
 
 </div>
 
-**证明** 反设 $$\bigcap_{i=1}^{k}A_i=\varnothing$$，则 $$B$$ 中每点 $$x$$ 至多属于 $$k-1$$ 个 $$A_i$$. 令
+**证明** 若 $$\bigcap_{i=1}^k A_i=\varnothing$$，则 $$B=\bigcup_{i=1}^k(B\setminus A_i)$$. 由次可加性和 $$mB<\infty$$，
 
 $$
-r(x):=\#\{i:\ x\in A_i\}\le k-1 ,
+mB\le\sum_{i=1}^k m(B\setminus A_i)=k\,mB-\sum_{i=1}^k mA_i .
 $$
 
-则
-
-$$
-\sum_{i=1}^{k}mA_i=\sum_{i=1}^{k}\int_B 1_{A_i}\,dm
-=\int_B r(x)\,dm\le(k-1)\,mB,
-$$
-
-与假设矛盾. 故 $$\bigcap_i A_i\neq\varnothing$$. $$\square$$
+移项得 $$\sum_{i=1}^k mA_i\le(k-1)mB$$，矛盾. $$\square$$
 
 <div class="theorem">
 
@@ -739,7 +736,7 @@ $$
 设 $$A\subseteq\mathbb{R}^n$$ 是正测集（$$mA>0$$），$$k\in\mathbb{Z}_+$$，则存在 $$\delta>0$$，使得只要 $${\vert}\vec{a}{\vert}<\delta$$，就有
 
 $$
-\bigcap_{j=1}^{k}(A+j\vec{a})\neq\varnothing .
+\bigcap_{j=0}^{k}(A+j\vec{a})\neq\varnothing .
 $$
 
 等价形式：存在 $$\tilde{x}\in A$$，使得 $$\{\tilde{x},\ \tilde{x}-\vec{a},\ \cdots,\ \tilde{x}-k\vec{a}\}\subseteq A$$.
@@ -754,39 +751,19 @@ $$
 
 </div>
 
-**证明** 由内正则性（命题 2.11），存在紧集 $$K\subseteq A$$ 使 $$mK>0$$（取闭集 $$F\subseteq A$$，$$mF>0$$，再与充分大的闭球相交）.
-
-下证 $$\bigcap_{j=1}^{k}(K+j\vec{a})\neq\varnothing$$ 对 $${\vert}\vec{a}{\vert}$$ 足够小成立.
-
-由命题 2.10，取 $$\delta>0$$ 使
+**证明** 由紧集内正则性，取紧集 $$K\subseteq A$$ 使 $$mK>0$$. 要找出 $$k+1$$ 个等距点，须把 $$K$$ 本身也算进去. 由 $$mK_r\to mK$$（$$r\downarrow0$$），可取 $$r>0$$ 使
 
 $$
-mK_\delta<\frac{k}{k-1}\,mK .
+k\,mK_r<(k+1)mK .
 $$
 
-（$$K_\delta$$ 有界，测度有限，可用性由紧集 $$\delta$$-邻域命题保证.）只要 $${\vert}\vec{a}{\vert}<\delta/k$$，则对每个 $$1\le j\le k$$：
+令 $$\delta=r/k$$. 若 $$\vert\vec a\vert<\delta$$，则对 $$0\le j\le k$$ 有 $$K+j\vec a\subseteq K_r$$，因 $$d(x+j\vec a,K)\le j\vert\vec a\vert<r$$ 对每个 $$x\in K$$ 成立. 这 $$k+1$$ 个集合的测度之和为 $$(k+1)mK>k\,mK_r$$，由重叠引理可取
 
 $$
-K+j\vec{a}\subseteq K_\delta
-\qquad\big(d(x+j\vec{a},K)\le j{\vert}\vec{a}{\vert}<\delta\big),
+\tilde x\in\bigcap_{j=0}^{k}(K+j\vec a)\subseteq\bigcap_{j=0}^{k}(A+j\vec a).
 $$
 
-且有
-
-$$
-\sum_{j=1}^{k}m(K+j\vec{a})=k\,mK>(k-1)\,mK_\delta
-\qquad(\text{平移不变性}).
-$$
-
-对 $$B=K_\delta$$ 与 $$A_j=K+j\vec{a}$$ 应用引理 2.4，得
-
-$$
-\bigcap_{j=1}^{k}(K+j\vec{a})\neq\varnothing
-\Longrightarrow
-\bigcap_{j=1}^{k}(A+j\vec{a})\neq\varnothing .
-$$
-
-等价形式：设 $$y\in\bigcap_j(K+j\vec{a})$$，则 $$y-j\vec{a}\in K\subseteq A$$ 对一切 $$j$$，取 $$\tilde{x}=y$$ 即可. $$\square$$
+于是 $$\tilde x-j\vec a\in A$$ 对 $$j=0,1,\ldots,k$$ 都成立. $$\square$$
 
 <div class="theorem">
 
@@ -802,9 +779,9 @@ $$
 A-A=\{a\in\mathbb{R}^n:\ A\cap(A+a)\neq\varnothing\}:
 $$
 
-$$a\in A-A$$ 即 $$a=\tilde{x}-\tilde{y}$$，此时 $$\tilde{x}=\tilde{y}+a\in A\cap(A+a)$$；反之若 $$z\in A\cap(A+a)$$，则 $$z=(z+a)-a\in A-A$$.
+若 $$a=x-y$$，其中 $$x,y\in A$$，则 $$x=y+a\in A\cap(A+a)$$. 反之若 $$z\in A\cap(A+a)$$，则 $$z,z-a\in A$$，所以 $$a=z-(z-a)\in A-A$$.
 
-由 Steinhaus 定理 1（取 $$k=2$$），存在 $$\delta>0$$，只要 $${\vert}a{\vert}<\delta$$ 就有 $$A\cap(A+a)\neq\varnothing$$，即 $$a\in A-A$$. 故 $$B_\delta(0)\subseteq A-A$$. $$\square$$
+由 Steinhaus 定理 1（取 $$k=1$$），存在 $$\delta>0$$，只要 $${\vert}a{\vert}<\delta$$ 就有 $$A\cap(A+a)\neq\varnothing$$，即 $$a\in A-A$$. 故 $$B_\delta(0)\subseteq A-A$$. $$\square$$
 
 <div class="lemma">
 
@@ -826,17 +803,23 @@ $$
 
 </div>
 
-**证明** 由定义，$$mA=\inf\{\sum_j mI_j:\ A\subseteq\bigcup_j I_j\}>0$$，故可取方体列 $$\{I_j\}$$，$$A\subseteq\bigcup_j I_j$$，使
+**证明** 由内正则性，取紧集 $$K\subseteq A$$ 使 $$0<mK<+\infty$$. 选 $$\delta>0$$ 使 $$(1-\varepsilon)mK_\delta<mK$$. 用边长为 $$h$$ 的半开立方体把 $$\mathbb{R}^n$$ 分成互不相交的格子，其中 $$0<h<\delta/\sqrt n$$. 记与 $$K$$ 相交的格子为 $$I_1,\ldots,I_N$$，因 $$K$$ 有界，它们只有有限个. 由直径的选择，
 
 $$
-1-\varepsilon<\frac{mA}{\sum_j mI_j}
-=\frac{\sum_j m(A\cap I_j)}{\sum_j mI_j}
-\le\sup_j\frac{m(A\cap I_j)}{mI_j},
+K\subseteq\bigcup_{j=1}^N I_j\subseteq K_\delta.
 $$
 
-（第一个等式因 $$mA=m\big(\bigcup_j(A\cap I_j)\big)$$ $$\le\sum_j m(A\cap I_j)\le\sum_j mI_j$$ 且 $$mA/\sum_j mI_j\le1$$）. 取 $$I=I_{j_0}$$ 达到该上确界即已得证. $$\square$$
+若每个格子都满足 $$m(A\cap I_j)\le(1-\varepsilon)mI_j$$，则
 
-**注** 方体 $$I$$ 的顶点坐标可都取为有理数：因为 $$(I$$ 的各顶点坐标$$)\mapsto\dfrac{m(A\cap I)}{mI}$$ 是顶点坐标的连续函数（$$m(A\cap I)$$ 与 $$mI$$ 都随顶点连续变化：$${\vert}m(A\cap I)-m(A\cap I'){\vert}$$ $$\le m(I\triangle I')\to0$$），故可在保持不等号的前提下把顶点有理化. 这一事实将在 Steinhaus 定理 3 中用到.
+$$
+mK\le\sum_{j=1}^N m(A\cap I_j)
+\le(1-\varepsilon)\sum_{j=1}^N mI_j
+\le(1-\varepsilon)mK_\delta<mK ,
+$$
+
+矛盾. 取一个不满足该不等式的格子即可. $$\square$$
+
+**注** 证明还表明，边长 $$h$$ 可任取为充分小的正数. 若格网以原点为顶点并取有理数 $$h$$，便得到有理顶点的方体. 由于边界的测度为零，换成开方体或闭方体均不影响占比.
 
 <div class="theorem">
 
@@ -854,41 +837,16 @@ $$
 \frac{m(A\cap Q)}{mQ}>\frac23 .
 $$
 
-由密度引理（引理 2.5）及有理化注记，存在**有理方体**（顶点坐标均为有理数）$$I$$、$$J$$，使
+对 $$A,B$$ 分别应用密度引理，取 $$\varepsilon=1/3$$. 由上面的注记，只要边长 $$h$$ 同时小于两次证明中得到的上界，就能分别取到满足条件的同样大小的立方体 $$Q,Q'$$. 令 $$\vec a'$$ 为从 $$Q'$$ 的中心到 $$Q$$ 的中心的向量，即得 $$Q'+\vec a'=Q$$.
+
+**Step 2.** 在同一个立方体 $$Q$$ 内比较 $$U=A\cap Q$$ 与 $$V=(B\cap Q')+\vec a'$$. 由平移不变性，$$mU$$ 和 $$mV$$ 都大于 $$\frac23mQ$$，而 $$U\cup V\subseteq Q$$，故
 
 $$
-\frac{m(A\cap I)}{mI}>\frac23,\qquad
-\frac{m(B\cap J)}{mJ}>\frac23 .
+m\big(A\cap(B+\vec a')\big)\ge m(U\cap V)
+=mU+mV-m(U\cup V)>\tfrac13mQ>0 .
 $$
 
-把有理方体 $$I$$、$$J$$ 用同一张有理格网作有限分划：
 
-$$
-I=\bigsqcup_{i}Q_i,\qquad J=\bigsqcup_{j}Q'_j,
-$$
-
-且诸 $$Q_i$$ 与诸 $$Q'_j$$ 彼此平移重合（同一尺寸、有理端点）. 于是
-
-$$
-\frac23<\frac{m(A\cap I)}{mI}
-=\frac{\sum_i m(A\cap Q_i)}{\sum_i mQ_i}
-\le\max_i\frac{m(A\cap Q_i)}{mQ_i},
-$$
-
-同理 $$\dfrac23<\dfrac{m(B\cap J)}{mJ}\le\max_j\dfrac{m(B\cap Q'_j)}{mQ'_j}$$. 取 $$Q=Q_{i_0}$$、$$Q'=Q'_{j_0}$$ 达到各自的 max，并令 $$\vec{a}'$$ 为由 $$Q'_{j_0}$$ 指向 $$Q_{i_0}$$ 的平移向量，即得所需.
-
-**Step 2.** 构建联系：$$m\big((B+\vec{a}')\cap A\big)>0$$. 因 $$B\cap Q'+\vec{a}'\subseteq Q'+\vec{a}'=Q$$，故
-
-$$
-\begin{aligned}
-m\big((B+\vec{a}')\cap A\big)
-&\ge m\big((B\cap Q'+\vec{a}')\cap(A\cap Q)\big)\\
-&=m(B\cap Q'+\vec{a}')+m(A\cap Q)
--m\big((B\cap Q'+\vec{a}')\cup(A\cap Q)\big)\\
-&\ge m(B\cap Q')+m(A\cap Q)-mQ\\
-&>\frac23mQ'+\frac23mQ-mQ=\frac13mQ>0 .
-\end{aligned}
-$$
 
 **Step 3.** $$A-B$$ 有内点. 记 $$D:=(B+\vec{a}')\cap A$$，则 $$mD>0$$. 由 Steinhaus 定理 2，$$D-D$$ 以 $$0$$ 为内点；而
 
@@ -911,13 +869,13 @@ $$
 
 </div>
 
-为证明该定理，先建立一个分拆引理.
+这里用外测度，是因为并未假定 $$A+B$$ 可测. 下面所说的**方体**是边平行于坐标轴的有界长方体，即有限个有界区间的直积，各边长度可以不同. 切分后允许端点开闭不同，边界的测度为零.
 
 <div class="lemma">
 
 **引理 2.6（方体族的超平面分拆）**
 
-设 $$A=\bigsqcup_{i=1}^{N}Q_i$$ 是 $$N\ge2$$ 个（非退化）闭方体之并，诸 $$Q_i$$ 内部两两不交. 则存在坐标轴方向 $$k$$ 与实数 $$t$$，使得
+设 $$A=\bigcup_{i=1}^N Q_i$$ 是 $$N\ge2$$ 个非退化方体之并，诸 $$Q_i$$ 的内部两两不交. 则存在坐标轴方向 $$k$$ 与实数 $$t$$，使得
 
 $$
 A_+:=A\cap\{x_k>t\},\qquad A_-:=A\cap\{x_k<t\}
@@ -927,28 +885,17 @@ $$
 
 </div>
 
-**证明** 对 $$(n,N)$$ 作字典序强归纳（$$n\ge1$$，$$N\ge1$$）.
+**证明** 任取两个方体 $$Q_1,Q_2$$. 若它们在每个坐标轴上的投影都有公共内点，逐坐标选取这样的点，便得到 $$Q_1,Q_2$$ 的公共内点，矛盾. 因此在某个方向 $$k$$ 上，两投影区间的内部不交. 交换编号后，可取
 
-$$n=1$$：方体即区间，内部不交即无公共点. 将 $$N$$ 个区间从左到右排序，取 $$t$$ 为相邻两区间之间的任一值：两侧各含至少一个区间（个数 $$\le N-1$$），结论成立.
+$$
+\sup_{x\in Q_1}x_k\le t\le\inf_{x\in Q_2}x_k .
+$$
 
-$$n\ge2$$，$$N=1$$：无需分拆（本引理仅在 $$N\ge2$$ 时使用）. $$n\ge2$$，$$N=2$$：两方体内部不交，则存在坐标 $$k$$ 使二者在 $$x_k$$ 方向的投影区间内部不交（否则各坐标投影内部均相交，两个方体的内部便相交，矛盾）. 取 $$t$$ 于两投影之间（可取公共端点），两侧各含一个方体.
+这样 $$Q_1$$ 在正侧没有贡献，$$Q_2$$ 在负侧没有贡献，且每侧至少包含其中一个方体的内部. 其余每个方体即使被切开，在每侧也至多贡献一个非退化方体. 故每侧至多有 $$N-1$$ 个方体，且内部仍两两不交. $$\square$$
 
-$$n\ge2$$，$$N\ge3$$：考虑 $$x_1$$ 方向，取右端点最小的方体 $$Q_*=Q_{i_*}$$，记 $$r_*=r_{i_*}:=\min_i r_i$$（$$r_i$$ 为 $$Q_i$$ 在 $$x_1$$ 方向的右端点）. 称 $$Q_j$$ “跨越“ $$x_1=r_*$$，若 $$l_j<r_*<r_j$$（$$l_j$$ 为左端点）.
+<hr>
 
-**情形 1：无方体跨越.** 则超平面 $$\{x_1=r_*\}$$ 不穿过任何方体内部：$$Q_*$$ 及所有 $$r_j=r_*$$ 的方体位于 $$\{x_1<r_*\}$$ 一侧（内部严格在左），其余方体（$$l_j\ge r_*$$）位于右侧（内部严格在右）. 若右侧含某方体则 $$t=r_*,\ k=1$$ 即为所求（两侧各含 $$\ge1$$ 个方体，总数 $$\le N-1$$）. 若右侧无方体，则一切 $$r_j=r_*$$：所有 $$x_1$$-投影 $$[l_j,r_*]$$ 的内部 $$(l_j,r_*)$$ 两两相交，故任何一对方体都不能被 $$x_1$$ 方向分离；于是它们在其余坐标上两两分离，即投影 $$\widetilde{Q}_j=\operatorname{proj}_{x_2,\cdots,x_n}(Q_j)\subseteq\mathbb{R}^{n-1}$$ 内部两两不交（否则某对 $$\widetilde{Q}_i,\widetilde{Q}_j$$ 内部相交，结合 $$x_1$$-投影内部相交便得 $$Q_i,Q_j$$ 内部相交，矛盾）. 对 $$\{\widetilde{Q}_j\}_{j=1}^{N}$$ 在维数 $$n-1$$ 中用归纳假设（$$(n-1,N)\prec(n,N)$$），得轴 $$k\in\{2,\cdots,n\}$$ 与 $$s$$ 使 $$\{x_k=s\}$$ 不穿过任何 $$\widetilde{Q}_j$$ 的内部且两侧非空. 该超平面在 $$\mathbb{R}^n$$ 中不穿过任何 $$Q_j$$ 的内部（$$x_k$$-投影即 $$\widetilde{Q}_j$$ 的 $$x_k$$-投影），且两侧各含方体，即为所求.
-
-**情形 2：有方体跨越.** 考虑去掉 $$Q_*$$ 的方体族 $$\{Q_j\}_{j\neq i_*}$$（共 $$N-1$$ 个，内部不交）. 由归纳假设（$$(n,N-1)\prec(n,N)$$），存在轴 $$k$$ 与 $$s$$，使得 $$\{x_k=s\}$$ 不穿过这 $$N-1$$ 个方体的任何一个的内部，且 $$\{Q_j\}_{j\ne i_*}$$ 在两侧各有至少一个方体.
-
-- 若 $$\{x_k=s\}$$ 也不穿过 $$Q_*$$ 的内部，则它是 $$A$$ 的“干净”分拆超平面，两侧各含 $$\ge1$$ 个完整方体，个数 $$\le N-1$$，得证.
-- 若它穿过 $$Q_*$$ 的内部（$$s\in(l_{i_*},r_{i_*})$$），则 $$Q_*\cap\{x_k>s\}$$ 与 $$Q_*\cap\{x_k<s\}$$ 都是**非退化方体**，分属两侧；连同 $$\{Q_j\}_{j\ne i_*}$$ 在两侧的方体，两侧方体个数分别为
-
-    $$
-    \le(N-2)+1=N-1 ,
-    $$
-
-    且两侧均非空，同样得证. $$\square$$
-
-**证明**（定理 2.6 的证明） **Step 1.** $$A,B$$ 都是（闭）方体，则 $$A+B$$ 也是方体，亦可测. 设 $$A=\prod_i[a_i,b_i]$$，$$B=\prod_i[c_i,d_i]$$，记 $$L_i=(b_i-a_i)+(d_i-c_i)>0$$，$$\alpha_i=\dfrac{b_i-a_i}{L_i}\in(0,1)$$. 由算术–几何平均不等式，
+**证明**（定理 2.6 的证明） **Step 1.** $$A,B$$ 都是方体. 端点是否取到不影响各边的长度，故只写闭方体的情形. 设 $$A=\prod_i[a_i,b_i]$$，$$B=\prod_i[c_i,d_i]$$，记 $$L_i=(b_i-a_i)+(d_i-c_i)>0$$，$$\alpha_i=(b_i-a_i)/L_i\in(0,1)$$. 由算术与几何平均不等式，
 
 $$
 \Big(\prod_i\alpha_i\Big)^{\frac1n}+\Big(\prod_i(1-\alpha_i)\Big)^{\frac1n}
@@ -980,7 +927,7 @@ $$
 \rho(s):=\frac{m\big(B_s\cap\{x_k>t\}\big)}{mB}
 $$
 
-连续（有限个方体各贡献一个连续的“分布函数”：方体被超平面 $$\{x_k=t-s\}$$ 截出的截口测度为零），且 $$\rho(-\infty)=0$$、$$\rho(+\infty)=1$$. 取 $$s^*$$ 使
+连续. 事实上，若某个方体在第 $$k$$ 轴上的投影端点为 $$u,v$$，则平移后落在正侧的长度为 $$\max\{0,v+s-\max\{u+s,t\}\}$$，是 $$s$$ 的连续函数. 乘以其余边长，再对各方体求和即可. 因 $$\rho$$ 从 $$0$$ 连续增至 $$1$$，可取 $$s^*$$ 使
 
 $$
 \rho(s^*)=\alpha:=\frac{mA_+}{mA}\in(0,1).
@@ -999,47 +946,31 @@ A_++B_+\subseteq\{x_k>2t\},\qquad
 A_-+B_-\subseteq\{x_k<2t\},
 $$
 
-二者不相交，且都是有限个方体之并（方体之和仍是方体），故可测. 于是
+这两个和集不交，都是有限个方体之并，故可测. 记 $$S=(mA)^{1/n}+(mB)^{1/n}$$. 两侧各自的方体总数都不超过 $$(N_A-1)+N_B<M$$，可以应用归纳假设. 注意超平面截口是零测集，故 $$mA_-=(1-\alpha)mA$$. 于是
 
 $$
 \begin{aligned}
-m\big(A+B_{s^*}\big)
-&\ge m\Big((A_++B_+)\sqcup(A_-+B_-)\Big)\\
-&=m(A_++B_+)+m(A_-+B_-)\\
-&\ge\Big((mA_+)^{\frac1n}+(mB_+)^{\frac1n}\Big)^{n}
-+\Big((mA_-)^{\frac1n}+(mB_-)^{\frac1n}\Big)^{n}
-\qquad(\text{归纳假设，子问题复杂度}<M)\\
-&=\Big(\alpha^{\frac1n}\big((mA)^{\frac1n}+(mB)^{\frac1n}\big)\Big)^{n}
-+\Big((1-\alpha)^{\frac1n}\big((mA)^{\frac1n}+(mB)^{\frac1n}\big)\Big)^{n}\\
-&=\Big((mA)^{\frac1n}+(mB)^{\frac1n}\Big)^{n}.
+m(A_++B_+)&\ge\big((mA_+)^{1/n}+(mB_+)^{1/n}\big)^n=\alpha S^n,\\
+m(A_-+B_-)&\ge\big((mA_-)^{1/n}+(mB_-)^{1/n}\big)^n=(1-\alpha)S^n .
 \end{aligned}
 $$
 
-由平移不变性 $$m(A+B_{s^*})=m(A+B)$$，两边开 $$n$$ 次方即得.
+这正是将 $$B$$ 平移到两边体积比例与 $$A$$ 相同的用意. 两式相加，由平移不变性得 $$m(A+B)=m(A+B_{s^*})\ge S^n$$.
 
-**Step 3.** $$A,B$$ 是紧集. $$\forall\varepsilon>0$$，由内正则性与紧集 $$\delta$$-邻域命题，存在有限方体并 $$A_\varepsilon,B_\varepsilon$$ 使
-
-$$
-A\subseteq A_\varepsilon\subseteq A+B_\varepsilon(0),\qquad
-B\subseteq B_\varepsilon\subseteq B+B_\varepsilon(0),
-$$
-
-且 $$mA_\varepsilon\downarrow mA$$、$$mB_\varepsilon\downarrow mB$$（取逐次加细的格网，与 $$A$$ 相交的格胞之并递减到 $$A$$）. 则
+**Step 3.** $$A,B$$ 是非空紧集. 固定 $$\varepsilon>0$$，取直径小于 $$\varepsilon$$ 的闭立方体格网. 记与 $$A$$ 或 $$B$$ 相交的格胞分别组成的并为 $$U,V$$，二者都是有限个内部不交方体的并. 于是 $$A\subseteq U$$，$$B\subseteq V$$，且 $$U+V\subseteq(A+B)_{2\varepsilon}$$. 由 Step 2，
 
 $$
 \begin{aligned}
-m\big((A+B)+B_{2\varepsilon}(0)\big)^{\frac1n}
-&\ge m\big((A+B_\varepsilon(0))+(B+B_\varepsilon(0))\big)^{\frac1n}\\
-&\ge m(A_\varepsilon+B_\varepsilon)^{\frac1n}\\
-&\ge(mA_\varepsilon)^{\frac1n}+(mB_\varepsilon)^{\frac1n}
-\qquad(\text{Step 2})\\
-&\ge(mA-\varepsilon)^{\frac1n}+(mB-\varepsilon)^{\frac1n}.
+\big(m((A+B)_{2\varepsilon})\big)^{1/n}
+&\ge\big(m(U+V)\big)^{1/n}\\
+&\ge(mU)^{1/n}+(mV)^{1/n}\\
+&\ge(mA)^{1/n}+(mB)^{1/n}.
 \end{aligned}
 $$
 
-令 $$\varepsilon\to0^+$$，左端由紧集 $$\delta$$-邻域命题（对紧集 $$A+B$$）趋于 $$m(A+B)^{\frac1n}$$，即得.
+$$A+B$$ 是紧集 $$A\times B$$ 在连续映射 $$(x,y)\mapsto x+y$$ 下的像，故也是紧集. 令 $$\varepsilon\downarrow0$$，由紧集邻域的测度收敛性即得结论.
 
-**Step 4.** $$A,B$$ 是一般正测集. 由内正则性（紧集版本）：
+**Step 4.** $$A,B$$ 是一般正测集. 由紧集内正则性，以下可对非空紧集 $$K_A\subseteq A$$，$$K_B\subseteq B$$ 分别取上确界，允许上确界为 $$+\infty$$，于是
 
 $$
 \begin{aligned}
@@ -1079,11 +1010,13 @@ $$\mathbb{R}^n$$ 中的 Vitali 集 $$V$$ 定义为：
 
 **命题 2.12（Vitali 集的等价刻画）**
 
-设 Vitali 集 $$A\subseteq\mathbb{R}$$. 把 $$\mathbb{R}$$ 视为 $$\mathbb{Q}$$-线性空间，商空间 $$\mathbb{R}/\mathbb{Q}=\{[x]:\ x\in\mathbb{R}\}$$，则 $$A\cap[x]$$ 是单点集，$$\forall x\in\mathbb{R}$$.
+设 $$A\subseteq\mathbb{R}$$，记 $$[x]=x+\mathbb{Q}$$. 则 $$A$$ 是 Vitali 集，当且仅当对每个 $$x\in\mathbb{R}$$，$$A\cap[x]$$ 恰有一个元素.
 
 </div>
 
-**证明** 定义 (2)（$$\mathbb{R}=A+\mathbb{Q}$$）保证 $$A\cap[x]\neq\varnothing$$：$$x=a+q$$，$$a\in A$$，则 $$[x]=[a]\ni a$$. 定义 (1) 保证 $$A\cap[x]$$ 至多一点：若 $$a,a'\in A\cap[x]$$，则 $$a-a'\in\mathbb{Q}$$，即 $$a=a'+r$$，$$r\in\mathbb{Q}$$；若 $$r\neq0$$ 则 $$a\in(A+r)\cap A$$，与 (1) 矛盾（取 $$s=0$$）. 故 $$a=a'$$. $$\square$$
+**证明** 若 $$A$$ 是 Vitali 集，由覆盖性，每个 $$x$$ 可写成 $$a+q$$，其中 $$a\in A$$，$$q\in\mathbb{Q}$$，故 $$a\in A\cap[x]$$. 若 $$a,a'\in A\cap[x]$$，则 $$r=a-a'\in\mathbb{Q}$$ 且 $$a\in A\cap(A+r)$$. 由不交性得 $$r=0$$，即 $$a=a'$$.
+
+反之，在每个等价类中恰取一个代表元就保证 $$\mathbb{R}=A+\mathbb{Q}$$. 若 $$a+r=a'+s$$，其中 $$a,a'\in A$$，$$r,s\in\mathbb{Q}$$，则 $$a-a'=s-r\in\mathbb{Q}$$. 由代表元的唯一性得 $$a=a'$$，从而 $$r=s$$，故不同有理平移两两不交. $$\square$$
 
 <div class="proposition">
 
@@ -1107,20 +1040,15 @@ $$
 
 故 $$A$$ 不可测. $$\square$$
 
-**注**（由 Hamel 基到 Vitali 集） 称 $$H\subseteq\mathbb{R}$$ 是 $$\mathbb{R}$$ 的 **Hamel 基**，若 $$\mathbb{R}=\operatorname{span}_{\mathbb{Q}}(H)$$，且
+**注**（由 Hamel 基到 Vitali 集） 把 $$\mathbb{R}$$ 看作 $$\mathbb{Q}$$ 上的向量空间。若 $$H\subseteq\mathbb{R}$$ 在 $$\mathbb{Q}$$ 上线性无关，且 $$\operatorname{span}_{\mathbb{Q}}H=\mathbb{R}$$，称 $$H$$ 为 **Hamel 基**。这等价于每个实数都有唯一的有限支撑有理系数表示 $$x=\sum_{h\in H}q_h h$$，即只有有限个 $$q_h$$ 非零。
 
-1. $$\forall\{x_i\}_{i=1}^{k}\subseteq H$$，$$\sum_{i=1}^{k}q_ix_i=0\Rightarrow q_i=0$$（$$q_i\in\mathbb{Q}$$，线性无关）；
-2. $$\forall x\in\mathbb{R}$$，$$\exists\{x_i\}_{i=1}^{k}\subseteq H$$、$$\{q_i\}_{i=1}^{k}\subseteq\mathbb{Q}$$，使 $$x=\sum_{i=1}^{k}q_ix_i$$（张成）.
-
-其存在性由 Zorn 引理保证（所有线性无关组按包含关系构成偏序集，链之并为线性无关的上界）.
-
-现设 $$1\in H$$，则
+从 $$\{1\}$$ 出发，将含 $$1$$ 的线性无关集按包含关系排序。链的并仍线性无关，因为任意有限个元素都落在链的同一成员中。由 Zorn 引理存在极大元 $$H$$。若某个实数不在其张成空间中，加入它仍线性无关，与极大性矛盾。故 $$H$$ 是含 $$1$$ 的 Hamel 基。令
 
 $$
-A:=\operatorname{span}_{\mathbb{Q}}\big(H\setminus\{1\}\big)\subseteq\mathbb{R}
+A:=\operatorname{span}_{\mathbb{Q}}(H\setminus\{1\}).
 $$
 
-是 Vitali 集（即 $$A$$ 是余维数为 $$1$$ 的子集）：
+这是余维为 $$1$$ 的有理线性子空间。分解 $$\mathbb{R}=A\oplus\mathbb{Q}\cdot1$$ 表明 $$A$$ 恰好从每个模 $$\mathbb{Q}$$ 的等价类中选出一个代表，因此它是 Vitali 集。下面分别验证不交性与覆盖性。
 
 - 若 $$r\neq s\in\mathbb{Q}$$ 且 $$(A+r)\cap(A+s)\neq\varnothing$$，则 $$a+r=a'+s$$，$$a,a'\in A$$，故 $$r-s=a'-a\in\operatorname{span}_\mathbb{Q}(H\setminus\{1\})$$；又 $$r-s=(r-s)\cdot 1$$，由基的唯一表示性得 $$r-s=0$$，矛盾.
 - 任取 $$x=\sum q_ix_i\in\mathbb{R}$$（Hamel 表示），把含 $$1$$ 的项单独写出 $$x=a+q_0\cdot1$$，其中 $$a\in A$$，$$q_0\in\mathbb{Q}$$，故 $$\mathbb{R}=A+\mathbb{Q}$$.
@@ -1133,32 +1061,11 @@ $$\forall$$ 正测集 $$E\subseteq\mathbb{R}^n$$，存在不可测集 $$A\subset
 
 </div>
 
-**证明** 取 $$\mathbb{R}^n$$ 中的 Vitali 集 $$V$$. 由 $$\mathbb{R}^n=V+\mathbb{Q}^n$$，
+**证明** 取 $$\mathbb{R}^n$$ 中的 Vitali 集 $$V$$，即按 $$x\sim y\iff x-y\in\mathbb{Q}^n$$ 划分等价类，每一类取一个代表。由于各有理平移 $$V+r$$ 两两不交且覆盖全空间，外测度的可数次可加性给出
 
 $$
-E=E\cap\mathbb{R}^n=E\cap\Big(\bigcup_{\vec{r}\in\mathbb{Q}^n}(V+\vec{r})\Big)
-=\bigcup_{\vec{r}\in\mathbb{Q}^n}\big((V+\vec{r})\cap E\big),
+E=\bigsqcup_{r\in\mathbb{Q}^n}\big((V+r)\cap E\big),\qquad
+0<m^*E\le\sum_{r\in\mathbb{Q}^n}m^*((V+r)\cap E).
 $$
 
-故由次可加性
-
-$$
-0<m^*E\le\sum_{\vec{r}\in\mathbb{Q}^n}m^*\big((V+\vec{r})\cap E\big),
-$$
-
-从而存在 $$\vec{r}\in\mathbb{Q}^n$$ 使 $$m^*\big((V+\vec{r})\cap E\big)>0$$. 记 $$A:=(V+\vec{r})\cap E$$.
-
-若 $$A$$ 可测，则由内正则性存在紧集 $$K\subseteq A$$，$$mK>0$$. 此时 $$\{K+\vec{s}\}_{\vec{s}\in\mathbb{Q}^n}$$ 两两不交：$$K+\vec{s}\subseteq V+\vec{r}+\vec{s}$$，而 $$\vec{r}+\vec{s}$$ 互不相同地取遍 $$\mathbb{Q}^n$$，由 Vitali 性质 (1) 即得不交. 令
-
-$$
-H:=\bigsqcup_{\vec{s}\in\mathbb{Q}^n\cap[-1,1]^n}(K+\vec{s})
-\subseteq K+[-1,1]^n ,
-$$
-
-则 $$H$$ 有界，$$mH<\infty$$；另一方面由不交性与平移不变性、可数可加性
-
-$$
-mH=\sum_{\vec{s}\in\mathbb{Q}^n\cap[-1,1]^n}mK=+\infty,
-$$
-
-矛盾. 故 $$A$$ 不可测，即为所求. $$\square$$
+故某个 $$A=(V+r)\cap E$$ 满足 $$m^*A>0$$。若 $$A$$ 可测，则由 Steinhaus 定理，$$A-A$$ 包含原点的某个邻域，因此含有非零向量 $$q\in\mathbb{Q}^n$$。写成 $$q=a-b$$，其中 $$a,b\in A$$，则 $$a-r$$ 和 $$b-r$$ 是 $$V$$ 中两个不同的代表，但它们的差属于 $$\mathbb{Q}^n$$，矛盾。故 $$A$$ 不可测。 $$\square$$
