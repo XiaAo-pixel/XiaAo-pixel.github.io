@@ -7,19 +7,21 @@ date: 2026-11-23
 ---
 <p class="muted">学期：2026 秋 · 任课教师：葛颢 · 教材：陈大岳、章复熹《应用随机过程》（北京大学出版社，2023）</p>
 
-<p>本书记录《应用随机过程》课程的课堂笔记，<strong>按讲整理、每讲一页</strong>：第〇章「总览与导论」含记号与结论总览、课程导论与随机过程简史、预备知识与马氏链定义；第一章「马氏链」为第 3–11 讲（有限维分布与马氏性、不变分布与可逆分布、状态分类、首达时与强马氏性、常返性、击中概率、Green 函数、遍历定理、强遍历定理、收敛速度、分支过程），并附期中复习题型与方法速查；第二章「跳过程」为第 12–13 讲（泊松过程、跳过程的构造与非爆炸条件）。点进任意一页后，左侧栏会列出全书章节与当前章各讲，页底有「上一节 / 下一节」便于连续翻阅。</p>
+<p>笔记按教材的知识顺序编排。从<a href="/stochastic/sections/ch00-00.html">课程导读</a>开始，或直接进入<a href="/stochastic/sections/ch01-01.html">马氏链</a>和<a href="/stochastic/sections/ch02-00.html">跳过程</a>。目前整理到 §2.2 的跳过程构造与非爆炸条件。</p>
+
+<p>复习第一章时，可以对照<a href="/stochastic/sections/ch01-13.html">记号与结论总览</a>，按<a href="/stochastic/sections/ch01-14.html">题型与方法速查</a>选取解法，再看<a href="/stochastic/sections/ch01-12.html">综合练习讲评</a>。</p>
 
 <p><a href="/courses.html">← 返回课程笔记总览</a></p>
 
 <h2>章节目录</h2>
-{% comment %} 章节页由 scripts/build-stochastic-notes.mjs 生成（一讲一页，按章分组）：
-     同一 order 的讲次页属于同一章，这里按章分组列出，章标题取第一节的 chapter 字段 {% endcomment %}
+{% comment %} 由 scripts/build-stochastic-notes.mjs 汇编。章内按补零的文件名排序。 {% endcomment %}
 {% assign book = site.pages | where: "kind", "note" | where: "course", page.course | sort: "order" %}
 {% assign chapters = book | group_by: "order" %}
 {% for ch in chapters %}
-<h3>第 {{ ch.name }} 章　{{ ch.items.first.chapter | default: ch.items.first.title }}</h3>
+<h3>第 {{ ch.name | plus: 0 }} 章　{{ ch.items.first.chapter | default: ch.items.first.title }}</h3>
 <ul class="postlist">
-{% for sec in ch.items %}
+{% assign sections = ch.items | sort: "url" %}
+{% for sec in sections %}
   <li><a href="{{ sec.url }}">{{ sec.title | split: "·" | last | strip }}</a></li>
 {% endfor %}
 </ul>

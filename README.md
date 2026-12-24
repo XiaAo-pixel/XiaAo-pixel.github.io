@@ -221,10 +221,18 @@ notes/statistics/ch07-03.md  →  /statistics/ch07-03.html   ...
 | --- | --- | --- |
 | 数理统计 | `statistics` | 13 章 / 79 节 |
 | 最优化方法 | `optimization` | 19 讲 + 附录 A–D / 135 节 |
-| 应用随机过程 | `stochastic` | 3 章（第〇章总览与导论、第一章马氏链、第二章跳过程）/ 15 讲（每讲一页：记号与结论总览＋第 1–13 讲＋期中复习速查）。源为外部「每讲一个 markdown」，用 `scripts/build-stochastic-notes.mjs` 生成（一讲一页，**不**走 split-notes.ps1 的按 h2 切分）；含 mermaid 流程图，无 PDF |
+| 应用随机过程 | `stochastic` | 3 章 / 23 篇，按教材顺序编排。第〇章为课程导读与预备知识，第一章为马氏链，第二章为跳过程。含 Mermaid 流程图，无 PDF |
 | 实变函数 | `realanalysis` | 6 章（实分析研究动机与集合论、Lebesgue 测度、可测函数及其性质、Lebesgue 积分、微分与不定积分、Lp 空间）/ 32 节，定理/定义等环境带衬底彩盒、8 幅 TikZ 插图；另附 LaTeX 排版的 PDF 打印版与源码包（`realanalysis/latex/`） |
 | 国际贸易 | `trade` | 9 章（导论、禀赋模型、李嘉图上下、经验研究、特定要素、H-O、禀赋变化、移民与外包）/ 74 节（含各模型方法地图与总结），另附 LaTeX 排版的 PDF 打印版（`trade/latex/`） |
 | 常微分方程 | `ode` | 5 章（引言、存在唯一性、线性系统、幂级数法、Sturm–Liouville 理论）/ 18 节（英文笔记），另附 LaTeX 排版的 PDF 打印版（`ode/latex/`） |
+
+**应用随机过程的更新方式**
+
+在仓库根目录运行 `node scripts/build-stochastic-notes.mjs`。脚本从 `G:/2.数学/概率/2.应用随机过程/markdown笔记` 读取原始讲稿，按教材章节重排并写入 `notes/stochastic/`。这门课使用独立生成脚本，跳过 `split-notes.ps1`。页面地址统一为 `/stochastic/sections/chNN-NN.html`。
+
+- 第〇章用 `00-00` 作课程导读，`00-01` 至 `00-05` 为预备知识。
+- 第一章的 `01-01` 至 `01-11` 对应教材马氏链各节，`01-12` 至 `01-14` 依次为综合练习题（课堂选题）、记号与结论总览、题型与方法速查。
+- 第二章的 `02-00` 至 `02-02` 依次为跳过程导引、泊松过程、跳过程的定义及其转移概率。最后一节目前整理了跳过程的构造与非爆炸条件。
 
 要新增一门课时，源文件放进 `notes/<新代号>/_source/`，再跑脚本。
 

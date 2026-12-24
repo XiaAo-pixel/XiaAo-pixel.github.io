@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>应用随机过程 · {{ page.title | escape }} | XiaAo</title>
+  {% assign base = "/stochastic/sections/ch" %}
+  {% if page.sections.size == 1 %}
+  <meta http-equiv="refresh" content="0; url={{ base }}{{ page.sections.first }}.html">
+  {% endif %}
+  <link rel="icon" href="/assets/avatar.jpg" type="image/jpeg">
+  <script src="/assets/prefs.js"></script>
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    .page-note { min-height: 0; }
+    .page-note .content { width: min(38rem, 100% - 2rem); margin: clamp(1rem, 8vh, 5rem) auto; }
+    .entries { grid-template-columns: minmax(0, 1fr); gap: .65rem; }
+    .entry { display: flex; justify-content: space-between; gap: .75rem; padding: .75rem 1rem; color: var(--accent); font-weight: 600; }
+  </style>
+</head>
+<body class="note-page">
+  <div class="page-note">
+    <main class="content">
+      <h1>应用随机过程 · {{ page.title | escape }}</h1>
+      <p class="muted">{% if page.sections.size == 1 %}笔记已移至下方小节，点击标题即可阅读。{% else %}笔记已按教材章节整理，请选择本讲对应的小节。{% endif %}</p>
+      <nav class="entries" aria-label="对应小节">
+        {% for id in page.sections %}
+          {% assign href = base | append: id | append: ".html" %}
+          {% for section in site.pages -%}
+            {% if section.url == href -%}
+              <a class="entry" href="{{ href }}">{{ section.title | split: "·" | last | strip | escape }}<span aria-hidden="true">→</span></a>
+              {% break %}
+            {% endif -%}
+          {% endfor %}
+        {% endfor %}
+      </nav>
+      <a href="/stochastic/">← 返回课程目录</a>
+    </main>
+  </div>
+</body>
+</html>

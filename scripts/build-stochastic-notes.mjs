@@ -1,24 +1,9 @@
 /**
- * 把《应用随机过程》的「每讲一个 markdown」源文件转换成主页的 Jekyll 小节页。
- *
- * 与其它课程不同：应应笔记源文件本身就是「一讲一页」，所以这里**不**按 h2 再切分
- * （split-notes.ps1 会把一讲切成多页，破坏讲的完整性），而是一讲生成一页，
- * 按课程章节分组供侧栏目录使用。
- *
- * 源文件（外部，唯一事实来源）：
- *   G:/2.数学/概率/2.应用随机过程/markdown笔记/*.md
- * 生成文件（本脚本管理，可删可重建）：
- *   notes/stochastic/ch<章>-<序>.md  +  notes/stochastic/.sections.json
- *
- * 适配（不改正文内容）：
- *   - 加 Jekyll front matter（layout/kind/course/order/chapter/title/date/permalink，含 mermaid 标记）
- *   - 去掉源 h1（页面标题由布局渲染），标题层级整体下移一级（##→### …）
- *   - 行内 $...$ → $$...$$（本站 kramdown 把 $$ 当数学verbatim，单 $ 会被转义/强调破坏）
- *   - 移除「📷 本讲板书」折叠块（指向不存在的 ../板书 图片，死链）；其它折叠块（参考答案）保留并加 markdown="1"
- *   - 讲间 .md 链接重写为线上 permalink
- *
+ * 从原始课堂 Markdown 汇编教材小节。分节和要点归属见 stochastic-sections.mjs。
+ * 原稿只读，输出 notes/stochastic/chNN-NN.md 及本地 .sections.json。
  * 用法：node scripts/build-stochastic-notes.mjs [--src <dir>] [--board remove|text] [--check]
  */
+import { assembleSections } from './stochastic-sections.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -35,26 +20,6 @@ const BOARD = argVal('--board', 'remove'); // remove | text
 const CHECK = args.includes('--check');
 const OUT = path.join(ROOT, 'notes', 'stochastic');
 const UPLOAD_DATE = '2026-11-23';
-
-// 阅读顺序 + 章节分组映射。key = 源文件名前缀编号（或 'review'）。
-// order/seq 决定文件名 ch<order>-<seq> 与线上地址；同一 order 的页在 url 排序下连续。
-const PLAN = [
-  { key: '00', order: '00', seq: '01', chapter: '总览与导论', label: '记号与结论总览' },
-  { key: '01', order: '00', seq: '02', chapter: '总览与导论' },
-  { key: '02', order: '00', seq: '03', chapter: '总览与导论' },
-  { key: '03', order: '01', seq: '01', chapter: '马氏链' },
-  { key: '04', order: '01', seq: '02', chapter: '马氏链' },
-  { key: '05', order: '01', seq: '03', chapter: '马氏链' },
-  { key: '06', order: '01', seq: '04', chapter: '马氏链' },
-  { key: '07', order: '01', seq: '05', chapter: '马氏链' },
-  { key: '08', order: '01', seq: '06', chapter: '马氏链' },
-  { key: '09', order: '01', seq: '07', chapter: '马氏链' },
-  { key: '10', order: '01', seq: '08', chapter: '马氏链' },
-  { key: '11', order: '01', seq: '09', chapter: '马氏链' },
-  { key: 'review', order: '01', seq: '10', chapter: '马氏链', label: '期中复习 题型与方法速查' },
-  { key: '12', order: '02', seq: '01', chapter: '跳过程' },
-  { key: '13', order: '02', seq: '02', chapter: '跳过程' },
-];
 
 function listSources() {
   return fs.readdirSync(SRC).filter((f) => f.toLowerCase().endsWith('.md'));
@@ -151,125 +116,69 @@ function cleanRemoved(text) {
   return out;
 }
 
-// 讲间 .md 链接 → 线上 permalink
-function rewriteLinks(text, linkMap) {
-  return text.replace(/\]\(([^)\s]+\.md)\)/g, (m, target) => {
-    const base = path.posix.basename(target);
-    const perm = linkMap.get(base);
-    return perm ? `](${perm})` : m;
-  });
+function convertPage(body) {
+  const { out, fences } = protectFences(body);
+  const markdown = demoteHeaders(convertInlineMath(out));
+  const text = separateDisplayMath(protectMathBars(markdown));
+  const delimiters = text.split('$$');
+  if (delimiters.length % 2 === 0 || delimiters.some((part, i) => i % 2 === 0 && part.includes('$'))) {
+    throw new Error('存在未配对的数学定界符');
+  }
+  if (/\]\([^)\n]+\.md\)/.test(text)) throw new Error('存在未迁移的讲义链接');
+  return restoreFences(text, fences).trimEnd() + '\n';
 }
-
-// 从 h1 提取讲次标题（去掉 $...$ 数学定界，仅留内容），用于页面 title
-function labelFromH1(h1, plan) {
-  if (plan.label) return plan.label;
-  // h1 形如「第 N 讲 · 主题」
-  let topic = h1.replace(/^#\s*/, '').trim();
-  const m = topic.match(/^第\s*\d+\s*讲\s*·\s*(.*)$/);
-  let lecNo = '';
-  const noMatch = topic.match(/^第\s*(\d+)\s*讲/);
-  if (noMatch) lecNo = noMatch[1];
-  if (m) topic = m[1].trim();
-  topic = topic.replace(/\$([^$\n]+?)\$/g, '$1'); // $d$ → d
-  return lecNo ? `第 ${lecNo} 讲 ${topic}` : topic;
-}
-
 function yamlQuote(s) {
   return `"${String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
 }
 
 function build() {
-  const files = listSources();
-  const byKey = new Map();
-  for (const f of files) {
-    const k = keyOf(f);
-    if (k) byKey.set(k, f);
+  const files = new Map();
+  const sources = new Map();
+  for (const file of listSources().sort()) {
+    const key = keyOf(file);
+    if (!key) continue;
+    if (files.has(key)) throw new Error('重复的原稿编号：' + key);
+    const raw = fs.readFileSync(path.join(SRC, file), 'utf8')
+      .replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+    files.set(key, file);
+    sources.set(key, cleanRemoved(handleDetails(stripH1(raw))));
   }
-  // 链接映射：源文件名 → permalink
-  const linkMap = new Map();
-  for (const plan of PLAN) {
-    const f = byKey.get(plan.key);
-    if (f) linkMap.set(f, `/stochastic/ch${plan.order}-${plan.seq}.html`);
+  if (!files.has('00') || !files.has('review') || files.size < 15) {
+    throw new Error('原稿不完整，请检查 --src 目录。未写入任何页面。');
   }
 
-  const manifest = [];
-  const report = [];
-  for (const plan of PLAN) {
-    const file = byKey.get(plan.key);
-    if (!file) { report.push(`!! 缺少源文件 key=${plan.key}`); continue; }
-    const raw = fs.readFileSync(path.join(SRC, file), 'utf8').replace(/^\uFEFF/, '');
-    const h1 = (raw.match(/^#\s+.*$/m) || ['#'])[0];
-    const label = labelFromH1(h1, plan);
-    const title = `${plan.chapter} · ${label}`;
-    const permalink = `/stochastic/ch${plan.order}-${plan.seq}.html`;
-    const outName = `ch${plan.order}-${plan.seq}.md`;
-
-    let body = stripH1(raw);
-    const hasMermaid = /```mermaid/.test(body);
-    const { out: fenced, fences } = protectFences(body);
-    let t = convertInlineMath(fenced);
-    t = demoteHeaders(t);
-    t = handleDetails(t);
-    t = cleanRemoved(t);
-    t = rewriteLinks(t, linkMap);
-    t = protectMathBars(t);
-    t = separateDisplayMath(t);
-    t = restoreFences(t, fences);
-    body = t.replace(/\s+$/, '') + '\n';
-
-    // 校验：数学之外（按 $$ 切分的偶数段）不应再有落单 $；
-    // 行间数学内部的 $（如 \tag{$*$}）属正常，不计入。
-    const outside = body.split('$$').filter((_s, i) => i % 2 === 0).join('');
-    const straySingle = (outside.match(/\$/g) || []).length;
-
-    const fm = [
-      '---',
-      'layout: note',
-      'kind: note',
-      `title: ${yamlQuote(title)}`,
-      'course: stochastic',
-      `order: "${plan.order}"`,
-      `chapter: ${yamlQuote(plan.chapter)}`,
-      `date: ${UPLOAD_DATE}`,
-      `permalink: ${permalink}`,
-      ...(hasMermaid ? ['mermaid: true'] : []),
-      '---',
-      '',
+  // 全部通过校验后才写入，防止缺失原稿导致旧页被部分覆盖。
+  const pages = assembleSections(sources).map(page => {
+    const { id, order, seq, label, chapter, permalink } = page;
+    const body = convertPage(page.text);
+    const title = chapter + ' · ' + label;
+    const src = page.sources.map(key => files.get(key));
+    const meta = {
+      file: 'ch' + id + '.md', src: src[0], sources: src, order,
+      section: Number(seq), title, permalink,
+    };
+    const content = [
+      '---', 'layout: note', 'kind: note',
+      'title: ' + yamlQuote(title),
+      'course: stochastic', 'order: ' + yamlQuote(order),
+      'chapter: ' + yamlQuote(chapter), 'date: ' + UPLOAD_DATE,
+      'permalink: ' + permalink,
+      ...(body.includes('```mermaid') ? ['mermaid: true'] : []),
+      '---', '', body,
     ].join('\n');
-    const content = fm + body;
+    return { meta, content };
+  });
 
-    manifest.push({
-      file: outName,
-      src: file,
-      order: plan.order,
-      section: Number(plan.seq),
-      title,
-      permalink,
-    });
-    report.push(
-      `${file}\n  -> ${outName}  ${permalink}\n  title: ${title}` +
-      `${hasMermaid ? '  [mermaid]' : ''}${straySingle !== 0 ? `  !! 落单$=${straySingle}` : ''}`
-    );
-
-    if (!CHECK) {
-      fs.mkdirSync(OUT, { recursive: true });
-      fs.writeFileSync(path.join(OUT, outName), content, 'utf8');
-    }
-  }
-
+  for (const { meta } of pages) console.log(meta.file + '  ' + meta.title);
   if (!CHECK) {
-    fs.writeFileSync(path.join(OUT, '.sections.json'), JSON.stringify(manifest, null, 4) + '\n', 'utf8');
-    // 清理：旧生成页中不在本次清单里的（按 ch 命名扫描）
-    const keep = new Set(manifest.map((m) => m.file));
-    for (const f of fs.readdirSync(OUT)) {
-      if (/^ch\d{2}-\d{2}\.md$/.test(f) && !keep.has(f)) {
-        fs.rmSync(path.join(OUT, f));
-        report.push(`删除过期生成页 ${f}`);
-      }
+    fs.mkdirSync(OUT, { recursive: true });
+    for (const { meta, content } of pages) {
+      fs.writeFileSync(path.join(OUT, meta.file), content, 'utf8');
     }
+    const manifest = pages.map(page => page.meta);
+    fs.writeFileSync(path.join(OUT, '.sections.json'), JSON.stringify(manifest, null, 4) + '\n', 'utf8');
   }
-  console.log(report.join('\n'));
-  console.log(`\n共 ${manifest.length} 页。BOARD=${BOARD}${CHECK ? ' (check)' : ''}`);
+  console.log('共 ' + pages.length + ' 页。' + (CHECK ? '（检查模式）' : ''));
 }
 
 build();
