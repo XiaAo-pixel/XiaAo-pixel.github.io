@@ -1,0 +1,11 @@
+---
+layout: null
+---
+{% assign notes = site.pages | where: "kind", "note" -%}
+{% assign books = site.pages | where: "kind", "book" -%}
+[
+{% for note in notes -%}
+{% assign book = books | where: "course", note.course | first -%}
+{"course":{{ note.course | jsonify }},"courseTitle":{{ book.title | default: note.course | jsonify }},"href":{{ note.url | relative_url | jsonify }},"title":{{ note.title | jsonify }},"date":{{ note.date | date: "%Y-%m-%d" | default: "" | jsonify }}}{% unless forloop.last %},{% endunless %}
+{% endfor -%}
+]

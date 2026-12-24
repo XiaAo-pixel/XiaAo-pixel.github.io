@@ -15,7 +15,7 @@ import { spawn } from 'node:child_process';
 import { listPages, readPage, readConfig, isValidPageId } from './lib/site.mjs';
 import { buildPreviewHtml } from './lib/preview.mjs';
 import { applyOperation } from './lib/operations.mjs';
-import { getNotesIndex } from './lib/notes.mjs';
+import { getNotesIndex, noteIndexRows } from './lib/notes.mjs';
 import {
   addSection,
   createChapter,
@@ -530,6 +530,17 @@ async function handle(req, res, url) {
 
   if (req.method === 'GET' && pathname === '/style.css') {
     await serveFile(res, path.join(root, 'style.css'), { head: req.method === 'HEAD' });
+    return;
+  }
+
+  if (req.method === 'GET' && pathname === '/assets/note-index.json') {
+    json(res, 200, noteIndexRows(await getNotesIndex(root)));
+    return;
+  }
+
+  // 预览只需要作品封面，无需公开整个源码目录。
+  if (req.method === 'GET' && /^\/works\/[a-z0-9-]+\/cover\.(?:png|jpe?g|webp|svg)$/.test(pathname)) {
+    await serveFile(res, path.join(root, pathname.slice(1)));
     return;
   }
 

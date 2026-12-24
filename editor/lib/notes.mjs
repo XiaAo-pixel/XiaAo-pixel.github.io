@@ -73,12 +73,13 @@ async function readSections(root, course) {
     }
   }
 
-  // The manifest describes chapter order, not update time. Use the same
-  // front-matter dates as Jekyll so homepage previews match the published feed.
+  // 清单记录章节顺序，搜索和笔记更新使用与 Jekyll 一致的最新元数据。
   await Promise.all(sections.map(async (section) => {
     try {
       const raw = await fs.readFile(path.join(dir, section.file), 'utf8');
       const { data } = splitFrontmatter(raw);
+      section.title = String(data.title || section.title);
+      section.permalink = String(data.permalink || section.permalink);
       section.date = String(data.date || '').trim().slice(0, 10);
     } catch {
       section.date = '';
@@ -169,6 +170,14 @@ export async function getNotesIndex(root, { fresh = false } = {}) {
   cache = { courses, byCourse, totalSections, loadedAt: Date.now() };
   cacheAt = now;
   return cache;
+}
+
+// 和 GitHub Pages 生成的 assets/note-index.json 使用同一格式。
+export function noteIndexRows(notes) {
+  return notes.courses.flatMap(({ course, title: courseTitle, sections }) =>
+    sections.map(({ permalink, file, title, date }) => ({
+      course, courseTitle, href: permalink || `/${course}/${file.replace(/\.md$/i, '.html')}`, title, date,
+    })));
 }
 
 export function sectionDisplayTitle(section) {

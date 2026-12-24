@@ -24,6 +24,7 @@ import {
   swapWithSibling,
   allDescendantEids,
 } from './html.mjs';
+import { setPageFooterDate } from './dates.mjs';
 
 function plainText(value, max = 5000) {
   return String(value ?? '').replace(/\r\n?/g, '\n').replace(/[\t ]+/g, ' ').trim().slice(0, max);
@@ -104,6 +105,23 @@ function figureSnippet(photo) {
     `  <figcaption>${escapeHtml(photo.caption)}</figcaption>`,
     '</figure>',
   ].join('\n');
+}
+
+// 只还原表单里的计数标记，描述其余部分始终按纯文本保存。
+function entryDescription(op, descEl) {
+  const text = compactText(op.desc, 1200);
+  if (!op.counts && text === innerPlainText(descEl)) return descEl.innerSource;
+  return escapeHtml(text).replace(/\[[^\]\n]{1,8}\]/g, (token) => {
+    const counter = op.counts?.[token];
+    if (!counter || !/^\d{1,10}$/.test(String(counter.number))) return token;
+    if (counter.name === 'data-course-count' && /^[a-zA-Z0-9_-]{1,80}$/.test(counter.value || '')) {
+      return `<span data-course-count="${counter.value}">${counter.number}</span>`;
+    }
+    if (/^data-total-(?:courses|notes|works|pdfs)$/.test(counter.name)) {
+      return `<span ${counter.name}>${counter.number}</span>`;
+    }
+    return token;
+  });
 }
 
 function entrySnippet(data) {
@@ -305,7 +323,7 @@ export function applyOperation(page, op) {
       edits.push({
         start: descEl.innerStart,
         end: descEl.innerEnd,
-        text: escapeHtml(compactText(op.desc, 1200)),
+        text: entryDescription(op, descEl),
       });
       next = applyEdits(body, edits);
       break;
@@ -388,8 +406,7 @@ export function applyOperation(page, op) {
       } else {
         const footer = registry.elements.find((r) => r.tag === 'FOOTER');
         if (!footer || !footer.endTag) throw new Error('这个页面没有页脚');
-        next = body.slice(0, footer.innerStart) + `最后更新：${escapeHtml(date)}` +
-          body.slice(footer.innerEnd);
+        next = setPageFooterDate(body, date);
       }
       break;
     }

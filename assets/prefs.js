@@ -1,4 +1,4 @@
-/* 显示设置：明暗主题 + 字体（无衬线 / 衬线）
+/* 显示设置：主题（跟随系统 / 浅色 / 深色）+ 字体（无衬线 / 衬线）
  *
  * 该脚本在 <head> 中同步加载：先设置 html[data-theme] / html[data-font]，
  * 避免样式加载后再切换造成闪烁；DOM 就绪后注入显示设置与跳到正文入口，
@@ -21,7 +21,9 @@
   var FONT_KEY = 'xiaao-font';
   var HEIGHT_KEY = 'xiaao-card-height';
   var root = document.documentElement;
+  var inEditor = root.classList.contains('editor-preview');
   var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  var themeMode = null; // null 表示跟随系统。即使浏览器拒绝存储，本页选择仍然有效。
   var themeBtn = null;
   var fontBtn = null;
 
@@ -64,73 +66,32 @@
   function systemTheme() {
     return mq && mq.matches ? 'dark' : 'light';
   }
-  function currentTheme() {
-    return root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  function nextTheme() {
+    // 首次点击先切换明暗，再固定为系统当前的颜色，最后恢复自动。
+    if (!themeMode) return systemTheme() === 'dark' ? 'light' : 'dark';
+    return themeMode === systemTheme() ? null : systemTheme();
   }
   function currentFont() {
     return root.getAttribute('data-font') === 'serif' ? 'serif' : 'sans';
   }
 
-  /* ---- 衬线字体：按需、延后加载 ----
-     两个 woff2 各 10MB 左右，不能放在首屏关键路径。
-     只在使用衬线模式、且当前页面确实使用这套字体时，等 window.load
-     之后（或用户主动切换时）再用 FontFace API 注册、加载；
-     字体到达前由 --font-serif 里的系统宋体回退链渲染。 */
-  var SERIF_FAMILY = 'Source Han Serif SC Web';
-  /* 字体 CDN：jsDelivr 按 commit 固定，字体更新后同步改这里的 hash。
-     加载顺序：本机已安装 -> jsDelivr -> 站点自己的 GitHub Pages（兜底）。 */
-  var FONT_CDN = 'https://cdn.jsdelivr.net/gh/XiaAo-pixel/XiaAo-pixel.github.io@08f5d8e/assets/fonts/';
-  var serifFaces = null;
+  /* 延后注册分片，由浏览器按字重和实际字符匹配 unicode-range。
+     每个分片优先本机字体。未覆盖的字与加载失败的字由 --font-serif 回退。 */
   var serifRequested = false;
 
-  function usesSerifWebfont() {
-    if (root.getAttribute('data-webfont') === 'off') return false;
-    if (currentFont() !== 'serif') return false;
-    if (!document.body) return false;
-    try {
-      return window.getComputedStyle(document.body).fontFamily.indexOf(SERIF_FAMILY) !== -1;
-    } catch (e) {
-      return false;
-    }
-  }
-
-  function getSerifFaces() {
-    if (serifFaces) return serifFaces;
-    if (!window.FontFace || !document.fonts) return null;
-    var fontBase = ASSET_BASE + 'fonts/';
-    try {
-      serifFaces = [
-        new FontFace(SERIF_FAMILY,
-          'local("Source Han Serif SC"), local("Source Han Serif SC Medium"), ' +
-          'url("' + FONT_CDN + 'SourceHanSerifSC-Medium.woff2") format("woff2"), ' +
-          'url("' + fontBase + 'SourceHanSerifSC-Medium.woff2") format("woff2")',
-          { weight: '400 500', display: 'swap' }),
-        new FontFace(SERIF_FAMILY,
-          'local("Source Han Serif SC Bold"), ' +
-          'url("' + FONT_CDN + 'SourceHanSerifSC-Bold.woff2") format("woff2"), ' +
-          'url("' + fontBase + 'SourceHanSerifSC-Bold.woff2") format("woff2")',
-          { weight: '600 900', display: 'swap' })
-      ];
-    } catch (e) {
-      serifFaces = null;
-    }
-    return serifFaces;
-  }
-
   function loadSerifWebfont() {
-    if (serifRequested) return;
-    if (!usesSerifWebfont()) return;
-    var faces = getSerifFaces();
-    if (!faces) return;
+    if (serifRequested || !document.body || currentFont() !== 'serif') return;
+    if (root.getAttribute('data-webfont') === 'off') return;
+    if (window.getComputedStyle(document.body).fontFamily.indexOf('XiaAo Serif') === -1) return;
+    var sheet = document.createElement('link');
+    sheet.rel = 'stylesheet';
+    sheet.href = ASSET_BASE + 'fonts/serif.css';
+    sheet.onerror = function () {
+      sheet.remove();
+      serifRequested = false;
+    };
     serifRequested = true;
-    faces.forEach(function (face) {
-      try {
-        document.fonts.add(face);
-      } catch (e) { /* 已经注册过就忽略 */ }
-      face.load().catch(function () {
-        serifRequested = false;
-      });
-    });
+    document.head.appendChild(sheet);
   }
 
   function scheduleSerifWebfont() {
@@ -146,10 +107,11 @@
     else window.addEventListener('load', run, { once: true });
   }
 
-  function applyTheme(theme, persist) {
-    theme = theme === 'dark' ? 'dark' : 'light';
-    root.setAttribute('data-theme', theme);
-    if (persist) save(THEME_KEY, theme);
+  function applyTheme(mode, persist) {
+    themeMode = mode === 'dark' || mode === 'light' ? mode : null;
+    root.setAttribute('data-theme', themeMode || systemTheme());
+    if (inEditor) root.classList.toggle('editor-dark', root.getAttribute('data-theme') === 'dark');
+    else if (persist) save(THEME_KEY, themeMode);
     updateControls();
   }
   function applyFont(font, persist) {
@@ -164,12 +126,15 @@
   function updateControls() {
     if (!themeBtn || !fontBtn) return;
 
-    var theme = currentTheme();
-    var dark = theme === 'dark';
+    var dark = root.getAttribute('data-theme') === 'dark';
+    var color = dark ? '深色' : '浅色';
+    var next = nextTheme();
+    var label = (themeMode ? '当前' + color : '自动跟随系统（当前' + color + '）') +
+      '，' + (next ? '切换到' + (next === 'dark' ? '深色' : '浅色') : '恢复跟随系统');
     themeBtn.querySelector('[data-role="icon"]').textContent = dark ? '🌙' : '☀️';
-    themeBtn.querySelector('[data-role="text"]').textContent = dark ? '深色' : '浅色';
-    themeBtn.setAttribute('aria-label', dark ? '当前深色主题，切换到浅色' : '当前浅色主题，切换到深色');
-    themeBtn.setAttribute('title', dark ? '切换到浅色' : '切换到深色');
+    themeBtn.querySelector('[data-role="text"]').textContent = themeMode ? color : '自动';
+    themeBtn.setAttribute('aria-label', label);
+    themeBtn.setAttribute('title', label);
 
     var serif = currentFont() === 'serif';
     fontBtn.querySelector('[data-role="text"]').textContent = serif ? '衬线' : '无衬线';
@@ -192,7 +157,7 @@
     themeBtn.innerHTML = '<span class="pref-ico" data-role="icon" aria-hidden="true">☀️</span>' +
                          '<span data-role="text">浅色</span>';
     themeBtn.addEventListener('click', function () {
-      applyTheme(currentTheme() === 'dark' ? 'light' : 'dark', true);
+      applyTheme(nextTheme(), true);
     });
 
     fontBtn = document.createElement('button');
@@ -381,7 +346,10 @@
     save(THEME_KEY, null);
     storedTheme = null;
   }
-  applyTheme(storedTheme === 'light' || storedTheme === 'dark' ? storedTheme : systemTheme(), false);
+  if (inEditor) {
+    applyTheme(root.classList.contains('editor-dark') ? 'dark' : 'light', false);
+    window.addEventListener('editor-preview-theme', function (e) { applyTheme(e.detail, false); });
+  } else applyTheme(storedTheme, false);
 
   var storedFont = read(FONT_KEY);
   if (storedFont && storedFont !== 'serif' && storedFont !== 'sans') {
@@ -392,14 +360,19 @@
 
   seedCardHeight();
 
-  /* 没有手动选择过时，跟随系统明暗变化 */
+  /* 自动模式跟随系统，手动模式只更新按钮提示。 */
   if (mq) {
-    var onSystemChange = function (e) {
-      if (!read(THEME_KEY)) applyTheme(e.matches ? 'dark' : 'light', false);
+    var onSystemChange = function () {
+      if (themeMode) updateControls();
+      else applyTheme(null, false);
     };
     if (mq.addEventListener) mq.addEventListener('change', onSystemChange);
     else if (mq.addListener) mq.addListener(onSystemChange);
   }
+  window.addEventListener('storage', function (event) {
+    if (!inEditor && event.key === THEME_KEY) applyTheme(event.newValue, false);
+    if (event.key === FONT_KEY) applyFont(event.newValue, false);
+  });
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initializePage);

@@ -1,7 +1,7 @@
 /** style.css 的主题变量读写，以及预览用的深色媒体查询转换。 */
 import { applyEdits } from './html.mjs';
 
-const DARK_QUERY_RE = /@media\s*\(\s*prefers-color-scheme\s*:\s*dark\s*\)\s*\{/gi;
+const DARK_QUERY_RE = /(?:@media\s*\(\s*prefers-color-scheme\s*:\s*dark\s*\)|:root\[data-theme=["']dark["']\])\s*\{/gi;
 
 function matchingBrace(css, openIndex) {
   let depth = 0;
@@ -103,6 +103,11 @@ export function transformDarkMedia(css) {
   if (!blocks.length) return absolutizeCssUrls(css);
   const edits = [];
   for (const block of blocks) {
+    // 当前样式直接在 :root[data-theme="dark"] 声明变量，旧版则用媒体查询。
+    if (css[block.start] === ':') {
+      edits.push({ start: block.start, end: block.open, text: 'html.editor-dark ' });
+      continue;
+    }
     const rules = parseSimpleRules(block.body);
     const out = [];
     for (const rule of rules) {

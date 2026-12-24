@@ -1,0 +1,159 @@
+/* 搜索和续读使用站点的主题变量，保留无脚本时的 hidden。 */
+.note-find-trigger {
+  flex: none;
+  padding: .38rem .72rem;
+  min-height: 34px;
+  border: 1px solid var(--rule);
+  border-radius: 9px;
+  color: var(--accent);
+  background: var(--entry-bg);
+  font: inherit;
+  font-size: .82rem;
+  font-weight: 550;
+  line-height: 1.45;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.note-find-trigger:hover,
+.note-finder button:hover {
+  color: var(--accent);
+  background: var(--accent-weak);
+  border-color: var(--accent);
+}
+@media (min-width: 920px) and (pointer: fine) {
+  .note-find-trigger::after {
+    content: attr(data-shortcut);
+    color: var(--muted);
+    margin-left: .6rem;
+    font-size: .75rem;
+    font-weight: 400;
+  }
+}
+@media (pointer: coarse) {
+  .note-find-trigger { min-height: 44px; }
+}
+
+#note-resume a {
+  display: flex;
+  gap: .7rem;
+  align-items: center;
+  margin: .3rem 0 .85rem;
+  padding: .55rem .8rem;
+  min-height: 44px;
+  border-radius: 10px;
+  background: var(--accent-weak);
+  font-size: .89rem;
+  line-height: 1.5;
+}
+#note-resume strong { flex: none; }
+#note-resume span {
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#note-resume a::after { content: "→"; flex: none; margin-left: auto; }
+
+/* 原生 dialog 在顶层打开，不受卡片或侧栏的裁切和滚动影响。 */
+html:has(.note-finder[open]) { overflow: hidden; }
+.note-finder {
+  position: fixed;
+  inset: 9vh 0 auto;
+  margin: 0 auto;
+  width: min(37rem, 94vw);
+  max-width: none;
+  max-height: 82vh;
+  max-height: 82dvh;
+  padding: .8rem 1.15rem 1rem;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  background: var(--read-bg);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  text-align: left;
+}
+.note-finder[open] { display: flex; flex-direction: column; }
+.note-finder::backdrop { background: rgba(9, 15, 33, .48); }
+.finder-head {
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0 -.45rem .55rem 0;
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+.note-finder button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 10px;
+  color: var(--muted);
+  background: transparent;
+  font: inherit;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+#finder-input {
+  width: 100%;
+  min-height: 44px;
+  padding: .55rem .8rem;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  color: var(--text);
+  background: var(--entry-bg);
+  font: inherit;
+  font-size: 1rem;
+}
+#finder-input:focus {
+  outline: 3px solid var(--accent-weak);
+  border-color: var(--accent);
+}
+#finder-input::placeholder { color: var(--muted); opacity: 1; }
+.finder-status,
+.finder-keys {
+  flex: none;
+  color: var(--muted);
+  font-size: .82rem;
+  line-height: 1.5;
+  margin-top: .7rem;
+}
+.finder-keys { text-align: right; font-size: .76rem; }
+#finder-results {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+#finder-results:not(:empty) { margin-top: .55rem; }
+#finder-results a {
+  display: block;
+  padding: .55rem .7rem;
+  color: var(--text);
+  font-size: .95rem;
+  line-height: 1.55;
+  border-radius: 9px;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+#finder-results a[aria-selected="true"] {
+  color: var(--accent);
+  background: var(--accent-weak);
+  box-shadow: inset 3px 0 var(--accent);
+}
+#finder-results small {
+  display: block;
+  margin-top: .15rem;
+  color: var(--muted);
+  font-size: .8rem;
+}
+@media (max-width: 540px), (max-height: 490px) {
+  .note-finder { inset-block-start: 3vh; max-height: 94vh; max-height: 94dvh; padding: .45rem .85rem .85rem; }
+  .finder-head { margin-bottom: .35rem; }
+  .finder-keys { display: none; }
+}
+@media print {
+  .note-finder, .note-find-trigger, #note-resume { display: none !important; }
+}

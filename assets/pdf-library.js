@@ -1,5 +1,5 @@
 /**
- * PDF 笔记总览页（pdfs.html）渲染脚本 —— 书架版式。
+ * PDF 书架（pdfs.html）渲染脚本。
  *
  * 数据来源：pdf/manifest.json（由「主页助手」上传 PDF 时自动维护）。
  * 封面缩略图：pdf/thumbs/<文件名>.png（上传时由主页助手用 PDF.js 生成）；
@@ -95,8 +95,7 @@
     var pdfs = Array.isArray(data && data.pdfs) ? data.pdfs.filter(function (p) { return p && p.file; }) : [];
 
     if (!pdfs.length) {
-      host.innerHTML = '<p class="muted">书架还是空的。在本地打开「主页助手」，点左下角的「PDF 笔记」即可上传；' +
-        '上传后点「发布」，PDF 就会摆上书架。</p>';
+      host.innerHTML = '<p class="muted">书架上暂时没有 PDF。</p>';
       return;
     }
 

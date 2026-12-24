@@ -689,6 +689,7 @@
     try {
       writeStore(resumeKey, JSON.stringify({
         y: Math.round(window.pageYOffset),
+        finished: window.pageYOffset > document.documentElement.scrollHeight - window.innerHeight - 100,
         id: entry ? entry.el.id : '',
         text: entry ? shorten(entry.text, 48) : '',
         ts: Date.now()
@@ -704,6 +705,12 @@
   function removeResumeChip() {
     var chip = document.querySelector('.resume-chip');
     if (chip && chip.parentNode) chip.parentNode.removeChild(chip);
+  }
+
+  function goToPosition(data, behavior) {
+    var target = data.id ? document.getElementById(data.id) : null;
+    if (target) target.scrollIntoView({ behavior: behavior, block: 'start' });
+    else window.scrollTo({ top: data.y, behavior: behavior });
   }
 
   function showResumeChip(data) {
@@ -732,9 +739,7 @@
     dismiss.textContent = '×';
 
     go.addEventListener('click', function () {
-      var target = data.id ? document.getElementById(data.id) : null;
-      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      else window.scrollTo({ top: data.y, behavior: 'smooth' });
+      goToPosition(data, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
       removeResumeChip();
     });
     dismiss.addEventListener('click', function () {
@@ -750,14 +755,24 @@
 
   function maybeOfferResume() {
     if (pageKind !== 'note' || location.hash) return;
-    if (readSession(dismissedKey, '') === '1') return;
+    /* 唯有明确点击首页的“继续阅读”才直接恢复位置，普通链接仍由读者决定。 */
+    var url = new URL(location.href);
+    var resumeNow = url.searchParams.get('resume') === '1';
+    if (resumeNow) {
+      url.searchParams.delete('resume');
+      history.replaceState(history.state, '', url.href);
+    } else if (readSession(dismissedKey, '') === '1') return;
     var raw = readStore(resumeKey, '');
     if (!raw) return;
     var data;
     try { data = JSON.parse(raw); } catch (error) { return; }
-    if (!data || typeof data.y !== 'number') return;
-    if (Date.now() - (data.ts || 0) > 60 * 24 * 60 * 60 * 1000) return;
+    if (!data || data.finished || !Number.isFinite(data.y) || !Number.isFinite(data.ts)) return;
+    if (data.ts > Date.now() || Date.now() - data.ts > 60 * 24 * 60 * 60 * 1000) return;
     var max = document.documentElement.scrollHeight - window.innerHeight;
+    if (resumeNow && data.y >= 350 && (document.getElementById(data.id) || data.y <= max)) {
+      goToPosition(data, 'auto');
+      return;
+    }
     if (data.y < 350 || data.y > max - 100) return;
     showResumeChip(data);
   }

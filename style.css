@@ -1,17 +1,8 @@
 /* 大学生个人主页样式：全屏背景 + 磨砂卡片 + 左侧栏目栏（支持子栏目）
    支持明暗主题与衬线/无衬线字体切换（由 assets/prefs.js 设置偏好） */
 
-/* 衬线模式的字体：思源宋体（Source Han Serif SC），网页字体文件在 assets/fonts/
-   - 正常体用 SourceHanSerifSC-Medium.woff2（按常规字重渲染）
-   - 加粗用 SourceHanSerifSC-Bold.woff2
-   西文也用思源宋体自带的西文字形。字重区间：600 及以上走粗体文件，
-   其余走正常体，因此标题/加粗不会被浏览器伪加粗。
-
-   注意：这两个字体不再写在 CSS 的 @font-face 里。它们各 10MB 左右，
-   若由 CSS 触发，浏览器会在首屏就抢带宽。现在由 assets/prefs.js 在
-   window.load 之后用 FontFace API 按需注册、加载；页面先用系统宋体
-   渲染（--font-serif 的回退链），字体到了再平滑替换。 */
-
+/* 选用衬线字体时，prefs.js 按需加载 assets/fonts/serif.css。
+   思源宋体按页面字符和字重分片，生成方法见 scripts/build-serif-subsets.py。 */
 
 /* 侧栏「Aa」小图标用的西文字体：XCharter（Charter 的扩展版，CTAN xcharter 包）
    与 minimalist-pku-beamer-2026 模板同款；许可见 assets/fonts/XCharter-README.txt */
@@ -59,9 +50,7 @@
 
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI",
                "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
-  /* 衬线模式（html[data-font="serif"]）走思源宋体网页字体，见上方 @font-face；
-     没装/没加载成功时按系统宋体链条回退 */
-  --font-serif: "Source Han Serif SC Web", "Source Han Serif SC",
+  --font-serif: "XiaAo Serif", "Source Han Serif SC",
                 "Source Han Serif CN", "Noto Serif SC",
                 "Songti SC", "STSong", "SimSun",
                 Georgia, "Times New Roman", serif;
@@ -281,6 +270,7 @@ nav { display: flex; flex-direction: column; gap: .25rem; }
 }
 .nav-item:hover { color: var(--text); background: var(--accent-weak); }
 .nav-item.active { color: var(--on-accent); background: var(--accent); }
+body:not(.note-page) .nav-item { font-weight: 600; }
 
 /* 显示设置：明暗 / 字族切换（由 assets/prefs.js 注入） */
 .sidebar-prefs {
@@ -511,6 +501,9 @@ nav { display: flex; flex-direction: column; gap: .25rem; }
 .page-note .nav-item { flex: none; }
 .page-note .note-nav > a { width: 100%; }
 .note-home { display: block; padding: .3rem .55rem; font-size: .82rem; text-align: left; }
+.note-switch { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .3rem; }
+.note-switch .note-find-trigger { padding: .3rem .5rem; font-size: .78rem; }
+.note-switch .note-find-trigger::after { content: none; }
 /* 书名：一条带底色的「本书」入口 */
 .note-book {
   display: block;
@@ -788,17 +781,55 @@ blockquote {
 .entry .t { font-weight: 700; margin-bottom: .2rem; }
 .entry .d { font-size: .9rem; color: var(--muted); }
 
-/* 首页：四个快速入口 + 紧凑的精选作品，其他入口页保持原布局。 */
-.home-page .entries { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: .7rem; }
-.home-page .entry { min-width: 0; padding: .85rem 1rem; overflow-wrap: anywhere; }
-.home-page .entry .t { display: block; }
-.home-page .entry .d { display: block; font-size: .84rem; line-height: 1.6; }
+/* 首页的诗句和专业信息按完整短句换行。 */
+.home-page .content { padding-top: 2.05rem; }
+.home-quote {
+  margin: 0 0 .85rem;
+  font: .97rem/1.65 "Songti SC", STSong, SimSun, serif;
+  letter-spacing: .02em;
+  color: var(--muted);
+}
+.home-quote span, .home-bio span { display: inline-block; }
+.home-page h1 { font-size: 1.78rem; line-height: 1.38; margin: 0; }
+.home-bio { margin: .55rem 0 0; }
+.contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1rem;
+  margin: .1rem 0 1.25rem;
+}
+.contact a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  font-size: .935rem;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+.contact a:hover { text-decoration-color: currentColor; }
+.home-page .entries { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin: 0; }
+.home-page .entry { min-width: 0; padding: .95rem 1.05rem; overflow-wrap: anywhere; }
+.home-page .entry .t {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  line-height: 1.55;
+  margin-bottom: .25rem;
+  font-weight: 650;
+}
+.home-page .entry .t::after { content: "→"; font-size: .84rem; font-weight: 400; color: var(--muted); }
+.home-page .entry .d { font-size: .84rem; line-height: 1.6; font-variant-numeric: tabular-nums; }
+
+/* 链接和切换按钮分别获取焦点，按钮不嵌入整块作品链接。 */
+.work-showcase { position: relative; margin: 1.55rem 0 0; }
 .featured-work {
   display: grid;
-  grid-template-columns: minmax(0, .95fr) minmax(0, 1.25fr);
+  grid-template-columns: minmax(0, .95fr) minmax(0, 1.2fr);
   align-items: center;
-  gap: 1rem;
-  margin: 1rem 0;
+  gap: 1.45rem;
   padding: .7rem;
   border: 1px solid var(--rule);
   border-radius: 14px;
@@ -806,17 +837,102 @@ blockquote {
   color: inherit;
 }
 .featured-work:hover { border-color: var(--accent); text-decoration: none; }
-.featured-work img { display: block; width: 100%; height: 140px; object-fit: contain; background: #e8f1eb; border-radius: 9px; }
-.featured-work-copy { min-width: 0; padding: .2rem .3rem .2rem 0; overflow-wrap: anywhere; }
-.featured-work-copy .eyebrow { display: block; margin-bottom: .25rem; color: var(--muted); font-size: .74rem; letter-spacing: .08em; }
-.featured-work-copy .t { display: block; margin: 0 0 .3rem; font-size: 1.02rem; font-weight: 700; }
-.featured-work-copy .d { display: block; margin: 0; color: var(--muted); font-size: .84rem; line-height: 1.65; }
-@media (max-width: 720px) {
-  .home-page .entries { grid-template-columns: minmax(0, 1fr); gap: .6rem; }
-  .home-page .entry { padding: .75rem .9rem; }
-  .featured-work { grid-template-columns: minmax(0, 1fr); gap: .65rem; }
-  .featured-work-copy { padding: 0 .2rem .25rem; }
+.featured-work img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.62;
+  object-fit: cover;
+  object-position: 50% 40%;
+  background: var(--accent-weak);
+  border-radius: 9px;
 }
+.featured-work-copy { min-width: 0; padding: .2rem .3rem .2rem 0; overflow-wrap: anywhere; }
+.featured-work-copy span { display: block; }
+.featured-work-copy .eyebrow { color: var(--muted); font-size: .8rem; letter-spacing: .025em; margin-bottom: .42rem; }
+.featured-work-copy .t { font-size: 1.28rem; line-height: 1.4; margin-bottom: .3rem; font-weight: 700; }
+.featured-work-copy .d { font-size: .925rem; color: var(--muted); }
+.work-action { margin-top: .75rem; font-weight: 600; color: var(--accent); font-size: .935rem; }
+.work-controls:not([hidden]) {
+  position: absolute;
+  top: .55rem;
+  right: .55rem;
+  display: flex;
+  align-items: center;
+  gap: .1rem;
+}
+.work-controls button {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.work-controls svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+.work-controls button:hover, .work-controls button:focus-visible { background: var(--accent-weak); color: var(--accent); }
+@media (pointer: coarse) {
+  .work-controls button, .contact a { min-height: 44px; min-width: 44px; }
+}
+@media (max-width: 920px) {
+  .home-page .entry { padding: .75rem; }
+  .home-page .entry .t { font-size: .94rem; }
+  .home-page .entry .d { font-size: .8rem; }
+  .featured-work { gap: .85rem; }
+  .featured-work-copy .t { font-size: 1.13rem; }
+  .featured-work-copy .d { font-size: .86rem; }
+  .featured-work-copy .eyebrow { margin-right: 5.5rem; }
+}
+@media (max-width: 720px) {
+  .home-page .content { padding-top: 1.35rem; }
+  .home-quote { font-size: .905rem; line-height: 1.55; }
+  .home-bio { font-size: .93rem; margin-top: .45rem; line-height: 1.68; }
+  .home-page h1 { font-size: 1.55rem; }
+  .contact { margin: .2rem 0 .65rem; }
+  .contact a { font-size: .9rem; min-height: 44px; }
+  .home-page .entries { gap: .57rem; }
+  .home-page .entry { padding: .76rem .8rem; }
+  .home-page .entry .t::after { display: none; }
+  .work-showcase { margin-top: .85rem; }
+  .featured-work { gap: .7rem; padding: .62rem; }
+  .featured-work-copy { padding: 0 .25rem .25rem; }
+  .featured-work-copy .eyebrow { font-size: .75rem; }
+  .work-action { font-size: .895rem; }
+}
+@media (max-width: 560px) {
+  .featured-work { grid-template-columns: 1fr; }
+  .featured-work img { aspect-ratio: 1.72; object-position: 50% 37%; }
+  .featured-work-copy {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: .2rem .4rem;
+  }
+  .featured-work-copy .eyebrow { margin: 0; grid-column: 1 / -1; }
+  .featured-work-copy .t { margin: 0; }
+  .featured-work-copy .d { grid-column: 1 / -1; margin: .12rem 0 0; line-height: 1.6; }
+  .work-action { grid-column: 2; grid-row: 2; margin: 0; }
+  .work-controls:not([hidden]) {
+    top: 1.05rem;
+    right: 1.05rem;
+    border-radius: 999px;
+    background: var(--card);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
+  }
+  .work-controls button { color: var(--text); }
+}
+@media (max-width: 369px) {
+  .home-page .entry { padding: .62rem .52rem; }
+  .home-page .entry .d { font-size: .76rem; }
+  .home-page .entry .t { font-size: .9rem; }
+  .contact { column-gap: .65rem; }
+  .contact a { font-size: .835rem; }
+}
+@media (max-width: 319px) { .home-page .entries { grid-template-columns: 1fr; } }
 
 /* 首页访问统计 */
 .visit-stats {
@@ -889,6 +1005,7 @@ footer .visit-stats-compact .num,
 footer .visit-stats-compact .lbl { display: inline; color: var(--muted); font-size: .75rem; line-height: 1.5; }
 footer .visit-stats-compact .num { font-weight: 600; overflow-wrap: anywhere; }
 footer .visit-stats-compact .lbl { margin: 0; }
+footer .visit-stats-compact .visit-stat[hidden] { display: none; }
 footer .visit-stats-note { min-height: 0; margin-top: .25rem; font-size: .72rem; overflow-wrap: anywhere; }
 footer .visit-stats-note:empty { display: none; }
 
@@ -907,16 +1024,35 @@ footer .visit-stats-note:empty { display: none; }
   font-variant-numeric: tabular-nums;
 }
 
-/* 最近更新：标题 / 课程两层信息，日期可在窄屏另起一行，不截断长标题。 */
-.postlist.recent-list { list-style: none; padding: 0; }
-.recent-list li { flex-wrap: wrap; gap: .25rem 1rem; padding: .55rem 0; border-bottom: 1px solid var(--rule); }
-.recent-list li > a { flex: 1 1 15rem; min-width: 0; overflow-wrap: anywhere; }
-.recent-list .update-title { display: block; font-weight: 600; line-height: 1.55; }
-.recent-list .update-course { display: block; margin-top: .15rem; color: var(--muted); font-size: .78rem; }
-.recent-list .date { font-size: .78rem; white-space: nowrap; }
-@media (max-width: 480px) {
-  .recent-list li > a { flex-basis: 100%; }
-  .recent-list .date { margin-left: 0; }
+/* 一天只显示一次日期。课程和短标题在手机上分两行排版。 */
+.course-heading, .updates-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .4rem .9rem;
+}
+.course-heading h1, .updates-heading h2 { margin: 0; }
+.course-heading .note-find-trigger, .updates-heading .note-find-trigger { margin-left: auto; }
+.updates-heading { margin: 1.45rem 0 .4rem; }
+.note-updates .date { color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
+.postlist.recent-list { list-style: none; margin: 0; padding: 0; }
+.recent-list li { display: block; margin: 0; border-bottom: 1px solid var(--rule); }
+.recent-list li .date { display: block; margin: 1.1rem 0 0; }
+.recent-list li > a { display: flex; align-items: baseline; gap: 1.3rem; padding: .8rem 0; color: var(--text); }
+.recent-list .update-course { flex: 0 0 6.25em; color: var(--muted); font-size: .88rem; }
+.recent-list .update-title { font-size: .98rem; font-weight: 500; line-height: 1.6; overflow-wrap: anywhere; }
+.recent-list a:hover, .recent-list a:focus-visible { color: var(--accent); }
+@media (max-width: 920px) {
+  .recent-list li > a { display: grid; gap: .15rem; }
+  .recent-list .update-course { font-size: .8rem; }
+}
+@media (max-width: 720px) {
+  .updates-heading { column-gap: .55rem; margin-top: .85rem; }
+  .updates-heading h2 { font-size: 1.05rem; }
+  .note-updates .date { font-size: .76rem; }
+}
+@media (max-width: 369px) {
+  .updates-heading .date { order: 1; width: 100%; }
 }
 
 /* 公式超宽：横向滚动，不撑破卡片（display 与行内公式都处理） */
@@ -1735,6 +1871,8 @@ body.note-drawer-open .resume-chip { display: none; }
 
 /* 减少动态效果：抽屉与平滑滚动直接到位 */
 @media (prefers-reduced-motion: reduce) {
+  .entry { transition: none; }
+  .entry:hover { transform: none; }
   .chapter-group > summary::before,
   .proof-chev,
   .reading-progress span { transition: none; }

@@ -139,16 +139,43 @@
     return parts.slice(-6).join('  ›  ');
   }
 
+  // 描述只在侧栏显示可移动的计数标记。预览复用原节点，临时删掉标记再撤销也能恢复。
+  var counterNames = {
+    'data-total-courses': '[课程数]',
+    'data-total-notes': '[笔记数]',
+    'data-total-works': '[作品数]',
+    'data-total-pdfs': '[资料数]',
+    'data-course-count': '[篇数]',
+  };
+  var countNodes = new WeakMap();
+
   function entryData(el) {
     if (!el.classList || !el.classList.contains('entry')) return null;
     var titleEl = el.querySelector('.t');
     var descEl = el.querySelector('.d');
+    var counts = {};
+    var desc = descEl && descEl.cloneNode(true);
+    if (desc) {
+      var nodes = new Map();
+      Object.keys(counterNames).forEach(function (name) {
+        var selector = 'span[' + name + ']';
+        var original = descEl.querySelector(selector);
+        if (!original) return;
+        var token = counterNames[name];
+        nodes.set(token, original);
+        counts[token] = { name: name, value: original.getAttribute(name), number: textOf(original) };
+        desc.querySelectorAll(selector).forEach(function (node) { node.replaceWith(token); });
+      });
+      if (nodes.size) countNodes.set(descEl, nodes);
+      else countNodes.delete(descEl);
+    }
     return {
       href: el.getAttribute('href') || '',
       target: el.getAttribute('target') || '',
       newTab: el.getAttribute('target') === '_blank',
       title: titleEl ? titleEl.textContent.trim() : '',
-      desc: descEl ? descEl.textContent.trim() : '',
+      desc: desc ? desc.textContent.trim() : '',
+      counts: counts,
     };
   }
 
@@ -364,6 +391,13 @@
     }
     var raw = marker.el;
     var textEl = raw.closest ? raw.closest('[data-editor-text][data-eid]') : null;
+    // 含计数的描述交给卡片表单编辑，避免富文本粘贴和清洗丢失标记。
+    if (textEl && textEl.classList.contains('d') && closestEntry(textEl) &&
+        Object.keys(counterNames).some(function (name) { return textEl.querySelector('span[' + name + ']'); })) {
+      event.preventDefault();
+      selectElement(closestEntry(textEl));
+      return;
+    }
     if (!textEl) {
       var chosen = chooseSelectable(raw);
       if (chosen) selectElement(chosen);
@@ -559,6 +593,7 @@
   function setDark(value) {
     dark = Boolean(value);
     document.documentElement.classList.toggle('editor-dark', dark);
+    window.dispatchEvent(new CustomEvent('editor-preview-theme', { detail: dark ? 'dark' : 'light' }));
   }
 
   function applyTheme(payload) {
@@ -593,7 +628,15 @@
     var titleEl = el.querySelector('.t');
     var descEl = el.querySelector('.d');
     if (titleEl) titleEl.textContent = payload.title || '';
-    if (descEl) descEl.textContent = payload.desc || '';
+    if (descEl) {
+      var nodes = countNodes.get(descEl);
+      var text = payload.desc || '';
+      if (!nodes) descEl.textContent = text;
+      else descEl.replaceChildren.apply(descEl, text.split(/(\[[^\]\n]{1,8}\])/).map(function (part) {
+        var node = nodes.get(part);
+        return node ? node.cloneNode(true) : part;
+      }));
+    }
   }
 
   function updateFigure(payload) {
@@ -680,7 +723,14 @@
         break;
       case 'setFooterText': {
         var footer = document.querySelector('main.content > footer');
-        if (footer) footer.textContent = data.text || '';
+        if (!footer) break;
+        // 与源码保存保持一致，只替换日期，不销毁首页的访问统计。
+        var datePattern = /最后更新[：:]\s*\d{4}-\d{2}-\d{2}/;
+        var walker = document.createTreeWalker(footer, NodeFilter.SHOW_TEXT);
+        var dateNode = walker.nextNode();
+        while (dateNode && !datePattern.test(dateNode.data)) dateNode = walker.nextNode();
+        if (dateNode) dateNode.data = dateNode.data.replace(datePattern, data.text || '');
+        else footer.append(data.text || '');
         break;
       }
       case 'setCoverDate': {

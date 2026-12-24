@@ -4,9 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PDF 阅读器 | XiaAo</title>
+  <link rel="icon" href="../assets/avatar.jpg" type="image/jpeg">
   <!-- prefs.js 同步执行，先在 <html> 上落好 data-theme，避免深浅色闪变 -->
   <script src="../assets/prefs.js"></script>
   <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../assets/note-finder.css">
+  <script src="../assets/note-finder.js" defer></script>
   <style>
     /* 阅读器是整页应用，不走卡片版布局；只借用 style.css 的主题变量 */
     html, body { height: 100%; }
@@ -67,7 +70,7 @@
 <body>
 
 <header class="pdf-topbar">
-  <a href="../pdfs.html">← PDF 笔记</a>
+  <a href="../pdfs.html">← PDF 书架</a>
   <span class="pdf-title" id="pdf-title">正在打开…</span>
   <span class="pdf-page-indicator" id="pdf-page-indicator"></span>
   <a id="pdf-download" href="#" download>下载</a>
@@ -105,14 +108,14 @@
     downloadEl.hidden = true;
     frame.remove();
     var wrap = document.querySelector('.pdf-frame-wrap');
-    wrap.innerHTML = '<p class="pdf-missing">链接里没有带 PDF 文件。<br><a href="../pdfs.html">返回 PDF 笔记总览</a></p>';
+    wrap.innerHTML = '<p class="pdf-missing">链接里没有带 PDF 文件。<br><a href="../pdfs.html">返回 PDF 书架</a></p>';
     return;
   }
 
   // 标题优先用参数里的（总览页从 manifest 带过来），否则用文件名
   var displayName = title || decodeURIComponent(file.split('/').pop() || file);
   titleEl.textContent = displayName;
-  document.title = displayName + ' · PDF 笔记';
+  document.title = displayName + ' · PDF 书架';
 
   var fileUrl = new URL(file, location.href).href;
   downloadEl.href = fileUrl;

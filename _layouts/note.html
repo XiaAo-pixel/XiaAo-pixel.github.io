@@ -4,9 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ page.title }} | XiaAo</title>
+  <link rel="icon" href="/assets/avatar.jpg" type="image/jpeg">
   <script>document.documentElement.classList.add('js');</script>
   <script src="/assets/prefs.js"></script>
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/assets/note-finder.css">
+  <script src="/assets/note-finder.js" defer></script>
   <script>
     MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] } };
   </script>
@@ -60,7 +63,10 @@
       <span class="name">XiaAo</span>
     </a>
     <nav class="note-nav" aria-label="全书章节">
-      <a class="nav-item note-home" href="/courses.html">← 课程笔记</a>
+      <div class="note-switch">
+        <a class="nav-item note-home" href="/courses.html">← 课程笔记</a>
+        <button type="button" class="note-find-trigger" hidden>搜全部</button>
+      </div>
       <a class="note-book" href="{{ cover.url | default: '/courses.html' }}">{{ cover.title | default: page.course }}</a>
 
       <div class="book-search" role="search">

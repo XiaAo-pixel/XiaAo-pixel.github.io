@@ -97,7 +97,8 @@ function assetUrl(src) {
 }
 
 function parseDateFromFooter(text) {
-  const m = /(\d{4}-\d{2}-\d{2})/.exec(String(text || ''));
+  const footer = String(text || '');
+  const m = /最后更新[：:]\s*(\d{4}-\d{2}-\d{2})/.exec(footer) || /(\d{4}-\d{2}-\d{2})/.exec(footer);
   return m ? m[1] : '';
 }
 
@@ -1567,6 +1568,7 @@ function selectionHtml(d) {
       <div class="field">
         <label class="field-label" for="entry-desc">描述</label>
         <textarea class="field-textarea" id="entry-desc" placeholder="一两句话说明">${esc(d.entry.desc)}</textarea>
+        ${Object.keys(d.entry.counts || {}).length ? '<div class="field-inline-hint">方括号中的数量会自动更新。可以移动标记，也可以删掉标记，改写整段描述。</div>' : ''}
       </div>
     </div>`;
   } else if (isFigure) {
@@ -1806,6 +1808,7 @@ function bindSelection(d) {
         href: draft.href || '#',
         title: draft.title,
         desc: draft.desc,
+        counts: draft.counts,
         newTab: draft.newTab,
       }, {}), 680);
     };
@@ -4213,7 +4216,7 @@ function selectInPreview(eid) {
 
 
 /* ------------------------------------------------------------------ */
-/* PDF 笔记库（上传 / 管理，发布后出现在主页「PDF 笔记」页）              */
+/* PDF 书架管理                                                        */
 /* ------------------------------------------------------------------ */
 const pdfUI = {
   root: null, items: [], loaded: false, loading: false,
@@ -4222,8 +4225,8 @@ const pdfUI = {
 
 function openPdfLibrary() {
   const modal = openModal({
-    title: 'PDF 笔记',
-    subtitle: '上传的 PDF 在点「发布」后出现在主页「PDF 笔记」页；标题和分类随时可改，阅读进度由线上阅读器自动记录。',
+    title: 'PDF 书架',
+    subtitle: '上传后点「发布」，PDF 就会出现在主页的书架上。你可以随时修改标题和分类，阅读器会在本机记住阅读进度。',
     cardClass: 'content-modal pdf-modal',
     wide: true,
     body: '<div class="content-manager-shell" id="pdf-manager-root"></div>',
@@ -4390,7 +4393,7 @@ function renderPdfManager() {
         ? '<div class="pdf-loading"><div class="spinner"></div><span>正在读取列表…</span></div>'
         : (list || `<div class="content-empty">
             <span>${icon('file')}</span>
-            <p>还没有 PDF。上传后点编辑器右上角「发布」，主页的「PDF 笔记」页就能看到。</p>
+            <p>书架上还没有 PDF。上传后点右上角的「发布」，访客就能看到。</p>
           </div>`)}
     </div>
   </div>`;

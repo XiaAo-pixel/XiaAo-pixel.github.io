@@ -10,7 +10,6 @@ import {
   buildMarkerEdits,
   escapeAttr,
   escapeHtml,
-  indentationAt,
 } from './html.mjs';
 import { getNotesIndex } from './notes.mjs';
 import { readConfig } from './site.mjs';
@@ -24,19 +23,6 @@ function stripLiquid(html) {
     .replace(/\{%-?\s*comment\s*-?%}[\s\S]*?\{%-?\s*endcomment\s*-?%}/g, '')
     .replace(/\{%[\s\S]*?%\}/g, '')
     .replace(/\{\{[\s\S]*?\}\}/g, '');
-}
-
-function recentListRows(notes) {
-  return notes.courses.flatMap((course) => course.sections.map((section) => ({
-    ...section,
-    courseTitle: course.title,
-    href: section.permalink || `/${course.course}/${section.file.replace(/\.md$/i, '.html')}`,
-  }))).filter((section) => /^\d{4}-\d{2}-\d{2}$/.test(section.date))
-    .sort((a, b) => b.date.localeCompare(a.date) || b.href.localeCompare(a.href, 'en'))
-    .slice(0, 5).map((section) => {
-      const title = section.title.split('·').pop().trim();
-      return `<li data-eo="1"><a href="${escapeAttr(section.href)}"><span class="update-title">${escapeHtml(title)}</span><span class="update-course">${escapeHtml(section.courseTitle)}</span></a><time class="date" datetime="${escapeAttr(section.date)}">${escapeHtml(section.date)}</time></li>`;
-    });
 }
 
 function coverTocHtml(courseNotes) {
@@ -183,27 +169,11 @@ export async function buildPreviewHtml(root, page, { dark = false } = {}) {
   const replacements = [];
   const dynamicRanges = [];
 
-  if (page.type === 'page' && page.id === 'index.html') {
-    const list = registry.elements.find((r) => r.tag === 'UL' &&
-      r.classesLower.includes('postlist'));
-    if (list) {
-      const rows = recentListRows(notes);
-      const parentIndent = indentationAt(body, list.startOffset);
-      const childIndent = `${parentIndent}  `;
-      const inner = rows.length
-        ? `\n${rows.map((row) => `${childIndent}${row}`).join('\n')}\n${parentIndent}`
-        : `\n${parentIndent}`;
-      replacements.push({ start: list.innerStart, end: list.innerEnd, text: inner });
-      dynamicRanges.push({ start: list.innerStart, end: list.innerEnd });
-    }
-    // 首页的「最近更新」Liquid 放在 <template> 里作线上数据源；预览里直接移除，
-    // 避免模板代码和填充脚本干扰编辑器实时生成的行。
-    const tpl = registry.elements.find((r) => r.tag === 'TEMPLATE' &&
-      r.attrs.id === 'recent-updates-liquid');
-    if (tpl) {
-      replacements.push({ start: tpl.startOffset, end: tpl.endOffset, text: '' });
-      dynamicRanges.push({ start: tpl.startOffset, end: tpl.endOffset });
-    }
+  // 首页由 home.js 和本地 /assets/note-index.json 驱动，与发布版共用排序及短标题。
+  // 索引尚未加载时，也别把兜底清单标记成可编辑的正文。
+  if (page.id === 'index.html') {
+    const list = registry.elements.find(r => r.attrs.id === 'recent-updates');
+    if (list) dynamicRanges.push({ start: list.innerStart, end: list.innerEnd });
   }
 
   let courseNotes = null;

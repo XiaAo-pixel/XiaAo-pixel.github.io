@@ -14,8 +14,12 @@ export function setPageFooterDate(body, date) {
     const footer = registry.elements.find((record) => record.tag === 'FOOTER');
     if (!footer || !footer.endTag) return body;
     const text = `最后更新：${date}`;
-    if (String(footer.innerSource || '').replace(/<[^>]*>/g, '').trim() === text) return body;
-    return body.slice(0, footer.innerStart) + text + body.slice(footer.innerEnd);
+    // 首页的页脚还包含访问统计。只替换日期，保留其余标记及缩进。
+    const inner = footer.innerSource || '';
+    const next = /最后更新[：:]\s*\d{4}-\d{2}-\d{2}/.test(inner)
+      ? inner.replace(/最后更新[：:]\s*\d{4}-\d{2}-\d{2}/, text)
+      : inner + (inner.trim() ? '\n' : '') + text;
+    return body.slice(0, footer.innerStart) + next + body.slice(footer.innerEnd);
   } catch {
     return body;
   }
