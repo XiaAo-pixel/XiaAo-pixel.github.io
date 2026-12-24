@@ -867,7 +867,7 @@ $$
 
 $$\square$$
 
-## 4.4 $$L^1$$ 空间的若干讨论
+## 4.4 L¹ 空间的若干讨论
 
 <div class="proposition">
 

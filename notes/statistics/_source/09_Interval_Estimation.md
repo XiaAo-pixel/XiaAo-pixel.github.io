@@ -760,6 +760,10 @@ P\Bigl( \frac{nb}{nb + 1}\, \chi^2_{2(Y+a),\, 1-\alpha/2} \leq \chi^2_Y \leq \fr
 $$
 >
 > 该概率随 $$\lambda \to \infty$$ 趋于零的事实见习题 9.31。
+>
+> ![泊松均值的两种区间估计随参数变化的覆盖概率](fig/ch09_fig_9_2_5.png)
+>
+> *图 9.2.5　 90% 可信区间（虚线）与 90% 置信区间（实线）的覆盖概率（原书 Figure 9.2.5）*
 
 例 9.2.17 展示的行为在一定程度上具有典型性。下面是一个能显式完成计算的例子。
 
@@ -1122,7 +1126,7 @@ $$
 >
 > $$
 \Bigl\lbrace  \theta : \pi(\theta \mid \textbf{x}) \geq k \Bigr \rbrace,
-\qquad \text{其中}\
+\qquad \text{其中}\quad
 \int_{\lbrace  \theta : \pi(\theta \mid \textbf{x}) \geq k  \rbrace} \pi(\theta \mid \textbf{x})\, d\theta = 1 - \alpha.
 $$
 

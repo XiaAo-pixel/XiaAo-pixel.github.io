@@ -511,7 +511,7 @@ $$
 > 最后一个等式由 $$A_i^{*}$$ 两两不相交得到。为验证不相交性，写
 >
 > $$
-A_i^{*} \cap A_k^{*} = \Bigl( A_i \setminus \bigcup_{j=1}^{i-1} A_j \Bigr) \cap \Bigl( A_k \setminus \bigcup_{j=1}^{k-1} A_j \Bigr) \qquad \text{（$$A_i^{*}$$ 的定义）}
+A_i^{*} \cap A_k^{*} = \Bigl( A_i \setminus \bigcup_{j=1}^{i-1} A_j \Bigr) \cap \Bigl( A_k \setminus \bigcup_{j=1}^{k-1} A_j \Bigr) \qquad \text{（} A_i^{*} \text{ 的定义）}
 $$
 >
 > $$
@@ -998,7 +998,7 @@ $$A$$ 与 $$B$$ 独立也蕴含其补事件独立。事实上有如下定理。
 > $$
 \begin{aligned}
 P(A \cap B^c) &= P(A) - P(A \cap B)\\
-&= P(A) - P(A) P(B) \qquad \text{（$$A$$ 与 $$B$$ 独立）}\\
+&= P(A) - P(A) P(B) \qquad \text{（} A \text{ 与 } B \text{ 独立）}\\
 &= P(A)(1 - P(B))\\
 &= P(A) P(B^c).
 \end{aligned}

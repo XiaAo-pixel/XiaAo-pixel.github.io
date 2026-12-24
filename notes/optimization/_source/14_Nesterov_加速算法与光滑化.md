@@ -31,7 +31,11 @@ $$
 为了分析和推广，常把 FISTA 写成如下等价形式：
 
 $$
-y^k=(1-\gamma_k)x^{k-1}+\gamma_k v^{k-1},\quad x^k=\operatorname{prox}_{t_k h}\left(y^k-t_k\nabla f(y^k)\right),\quad v^k=x^{k-1}+\frac{1}{\gamma_k}(x^k-x^{k-1}),
+\begin{aligned}
+y^k&=(1-\gamma_k)x^{k-1}+\gamma_k v^{k-1},\\
+x^k&=\operatorname{prox}_{t_k h}\left(y^k-t_k\nabla f(y^k)\right),\\
+v^k&=x^{k-1}+\frac{1}{\gamma_k}(x^k-x^{k-1}),
+\end{aligned}
 \tag{14.2}
 $$
 
@@ -118,7 +122,11 @@ $$v^k$$ 仍用 $$u$$ 按原公式更新，即 $$v^k=x^{k-1}+\gamma_k^{-1}(u-x^{k
 ### 14.2.1 第二类 Nesterov 加速算法
 
 $$
-z^k=(1-\gamma_k)x^{k-1}+\gamma_k y^{k-1},\quad y^k=\operatorname{prox}_{(t_k/\gamma_k)h}\left(y^{k-1}-\frac{t_k}{\gamma_k}\nabla f(z^k)\right),\quad x^k=(1-\gamma_k)x^{k-1}+\gamma_k y^k.
+\begin{aligned}
+z^k&=(1-\gamma_k)x^{k-1}+\gamma_k y^{k-1},\\
+y^k&=\operatorname{prox}_{(t_k/\gamma_k)h}\left(y^{k-1}-\frac{t_k}{\gamma_k}\nabla f(z^k)\right),\\
+x^k&=(1-\gamma_k)x^{k-1}+\gamma_k y^k.
+\end{aligned}
 \tag{14.6}
 $$
 
@@ -127,7 +135,11 @@ $$
 ### 14.2.2 第三类 Nesterov 加速算法
 
 $$
-z^k=(1-\gamma_k)x^{k-1}+\gamma_k y^{k-1},\quad y^k=\operatorname{prox}_{\left(t_k\sum_{i=1}^{k}\gamma_i^{-1}\right)h}\left(-t_k\sum_{i=1}^{k}\frac{1}{\gamma_i}\nabla f(z^i)\right),\quad x^k=(1-\gamma_k)x^{k-1}+\gamma_k y^k.
+\begin{aligned}
+z^k&=(1-\gamma_k)x^{k-1}+\gamma_k y^{k-1},\\
+y^k&=\operatorname{prox}_{\left(t_k\sum_{i=1}^{k}\gamma_i^{-1}\right)h}\left(-t_k\sum_{i=1}^{k}\frac{1}{\gamma_i}\nabla f(z^i)\right),\\
+x^k&=(1-\gamma_k)x^{k-1}+\gamma_k y^k.
+\end{aligned}
 $$
 
 它与第二类算法的区别仅在于 $$y^k$$ 的更新：计算 $$y^k$$ 时用到了全部历史梯度 $$\{\nabla f(z^i)\}_{i=1}^{k}$$ 的加权和，这与对偶平均方法的思想相同。取 $$\gamma_k=\frac{2}{k+1}$$，$$t_k=L^{-1}$$ 时也有 $$\mathcal{O}(k^{-2})$$ 的收敛速度。
@@ -149,7 +161,11 @@ $$
 对 LASSO 问题 $$\min_x\frac{1}{2}\|Ax-b\|^2+\mu\|x\|_1$$，FISTA (14.1) 的迭代格式为
 
 $$
-y^k=x^{k-1}+\frac{k-2}{k+1}(x^{k-1}-x^{k-2}),\quad w^k=y^k-t_kA^\top(Ay^k-b),\quad x^k=\operatorname{sign}(w^k)\max\{|w^k|-t_k\mu,0\}.
+\begin{aligned}
+y^k&=x^{k-1}+\frac{k-2}{k+1}(x^{k-1}-x^{k-2}),\\
+w^k&=y^k-t_kA^\top(Ay^k-b),\\
+x^k&=\operatorname{sign}(w^k)\max\{|w^k|-t_k\mu,0\}.
+\end{aligned}
 $$
 
 与近似点梯度法一样，最后一步把 $$w^k$$ 中绝对值小于 $$t_k\mu$$ 的分量置零，迭代点保持稀疏。第二类 Nesterov 加速算法的迭代格式为

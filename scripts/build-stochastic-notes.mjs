@@ -90,6 +90,37 @@ function convertInlineMath(text) {
   return parts.join('$$');
 }
 
+// kramdown 先识别表格，再解析行内数学；裸竖线会把整句拆成多列。
+// 只改公式里的竖线，保留表格列分隔符、Mermaid 等。A|_D 仍是单竖线，\| 是范数。
+function protectMathBars(text) {
+  return text.replace(/\$\$[\s\S]*?\$\$/g, (formula) =>
+    formula.replace(/\\?\|/g, (bar, i) => {
+      const name = bar === '\\|' ? '\\Vert' : '\\vert';
+      return name + (/[a-zA-Z]/.test(formula.charAt(i + bar.length)) ? ' ' : '');
+    }));
+}
+
+// 独占一行的 $$ 仍须与相邻段落隔开，引用里的空行沿用 >，列表缩进保持不动。
+function separateDisplayMath(text) {
+  const lines = text.split(/\r?\n/);
+  const out = [];
+  let inDisplay = false;
+  const nonBlank = (line) => line && !/^\s*>?\s*$/.test(line);
+  for (const [i, line] of lines.entries()) {
+    if (!/^\s*(?:>\s*)?\$\$\s*$/.test(line)) {
+      out.push(line);
+      continue;
+    }
+    const gap = line.includes('>') ? '>' : '';
+    if (!inDisplay && nonBlank(out.at(-1))) out.push(gap);
+    out.push(line);
+    if (inDisplay && nonBlank(lines[i + 1])) out.push(gap);
+    inDisplay = !inDisplay;
+  }
+  if (inDisplay) throw new Error('检测到未配对的独立 $$，请检查源文件');
+  return out.join(text.includes('\r\n') ? '\r\n' : '\n');
+}
+
 // 标题整体下移一级（## → ### …），h1 已先行移除。围栏已被占位，不会误伤。
 function demoteHeaders(text) {
   return text.replace(/^(#{2,5})(\s)/gm, (_m, hashes, sp) => `#${hashes}${sp}`);
@@ -181,6 +212,8 @@ function build() {
     t = handleDetails(t);
     t = cleanRemoved(t);
     t = rewriteLinks(t, linkMap);
+    t = protectMathBars(t);
+    t = separateDisplayMath(t);
     t = restoreFences(t, fences);
     body = t.replace(/\s+$/, '') + '\n';
 

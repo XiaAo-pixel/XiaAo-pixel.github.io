@@ -679,6 +679,14 @@ body:not(.note-page) .nav-item { font-weight: 600; }
   height: auto;
   margin: 1.15rem auto;
 }
+.note-figure-link {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: 1.15rem auto;
+  cursor: zoom-in;
+}
+.page-note .content .note-figure-link img { margin: 0; }
 
 /* 行内代码：讲义里偶尔用反引号写 LaTeX / CVX 源码；允许在必要时断行 */
 .page-note .content code {
@@ -1055,7 +1063,8 @@ footer .visit-stats-note:empty { display: none; }
   .updates-heading .date { order: 1; width: 100%; }
 }
 
-/* 公式超宽：横向滚动，不撑破卡片（display 与行内公式都处理） */
+/* 普通行内元素不受 max-width 限制。长行内式单独滚动，保留上下标的空间。 */
+.content .note-equation-scroll,
 .content mjx-container[jax="CHTML"][display="true"] {
   display: block;
   max-width: 100%;
@@ -1063,14 +1072,25 @@ footer .visit-stats-note:empty { display: none; }
   overflow-y: hidden;
   padding: 2px 0 4px;
 }
+.content .note-equation-scroll { margin: 1em 0; }
+.content .note-equation-scroll mjx-container[jax="CHTML"][display="true"] {
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+}
 .content mjx-container[jax="CHTML"]:not([display="true"]) {
+  display: inline-block;
   max-width: 100%;
+  padding: .2em .08em;
+  margin: -.2em -.08em;
   overflow-x: auto;
   overflow-y: hidden;
   vertical-align: middle;
 }
-.content mjx-container::-webkit-scrollbar { height: 5px; }
-.content mjx-container::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 3px; }
+/* 隐藏的无障碍 MathML 有时比可见公式更宽，不能让它产生多余的滚动条。 */
+.content mjx-assistive-mml { width: 1px !important; height: 1px !important; }
+.content :is(mjx-container, .note-equation-scroll, [data-note-table], .mermaid)::-webkit-scrollbar { height: 5px; }
+.content :is(mjx-container, .note-equation-scroll, [data-note-table], .mermaid)::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 3px; }
 
 /* 占位符：黄色高亮，替换为真实内容后删除 class="ph" */
 .ph { background: var(--hl); padding: 0 3px; border-radius: 2px; }
@@ -1281,6 +1301,7 @@ body:not(.note-page) .sidebar[data-mobile-nav] [hidden] { display: none !importa
   border-collapse: collapse;
   margin: 1rem 0;
   display: block;
+  max-width: 100%;
   overflow-x: auto;
 }
 .content th, .content td {
@@ -1288,6 +1309,24 @@ body:not(.note-page) .sidebar[data-mobile-nav] [hidden] { display: none !importa
   padding: .45rem .85rem;
 }
 .content th { background: var(--accent-weak); }
+/* 短列不挤成单字竖排，较长的说明仍能折行。 */
+.content [data-note-table] {
+  max-width: 100%;
+  margin: 1rem 0;
+  overflow-x: auto;
+}
+.content [data-note-table] table {
+  display: table;
+  margin: 0;
+  width: max-content;
+  max-width: none;
+}
+.content [data-note-table] :is(th, td) { max-width: 22em; }
+/* 宽表整体滚动，单元格内的公式不再各自出现滚动条。 */
+.content :is(th, td) mjx-container[jax="CHTML"]:not([display="true"]) {
+  max-width: none;
+  overflow: visible;
+}
 
 /* 笔记中的 mermaid 流程图（assets/mermaid-init.js 渲染成的 SVG） */
 .content .mermaid {
@@ -1295,7 +1334,8 @@ body:not(.note-page) .sidebar[data-mobile-nav] [hidden] { display: none !importa
   text-align: center;
   overflow-x: auto;
 }
-.content .mermaid svg { max-width: 100%; height: auto; }
+/* Mermaid 已为每张 SVG 指定原图的 max-width，窄屏允许横向阅读。 */
+.content .mermaid svg { width: max(100%, 46rem); height: auto; }
 
 /* 上传的照片头像（替换姓氏圆标后生效） */
 img.avatar { object-fit: cover; display: block; }

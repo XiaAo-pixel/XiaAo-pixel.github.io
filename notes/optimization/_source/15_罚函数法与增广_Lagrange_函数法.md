@@ -154,13 +154,13 @@ $$
 
 继续上面的例子 $$\min x+\sqrt{3}y$$ s.t. $$x^2+y^2=1$$，其 KKT 乘子为 $$\lambda^*=1$$。取 $$\sigma=2$$，$$\lambda=0.9$$，增广 Lagrange 函数 $$L_2(x,y,0.9)$$ 的极小点为 $$(-0.5100,-0.8833)$$，到 $$x^*$$ 的距离约为 0.020，约束违反度约为 0.040；而同样 $$\sigma=2$$ 的二次罚函数的极小点到 $$x^*$$ 的距离约为 0.19，约束违反度约为 0.42（图 15.1）。若固定 $$\sigma=2$$ 运行算法 15.2，约束违反度每步大约缩小为原来的 $$\frac{1}{5}$$，罚因子无需增大。
 
-### 15.2.2 收敛性
-
-在一定条件下，增广 Lagrange 函数（取 $$\lambda=\lambda^*$$ 时）是精确罚函数，即罚因子有限时，原问题的极小点就是它的极小点。
-
 ![图 15.1](fig/fig15-1.png)
 
 *图 15.1 二次罚函数与增广 Lagrange 函数的等高线：虚线为约束 $$x^2+y^2=1$$，$$\ast$$ 为原问题的最优解，$$\circ$$ 为罚函数（或增广 Lagrange 函数）的极小点*
+
+### 15.2.2 收敛性
+
+在一定条件下，增广 Lagrange 函数（取 $$\lambda=\lambda^*$$ 时）是精确罚函数，即罚因子有限时，原问题的极小点就是它的极小点。
 
 > **定理 15.3（增广 Lagrange 函数的精确性）**
 >
@@ -235,7 +235,10 @@ $$
 保留非负约束 $$s\ge0$$，只对等式约束构造增广 Lagrange 函数
 
 $$
-L_\sigma(x,s,\lambda,\mu)=f(x)+\sum_{i\in\mathcal{E}}\lambda_ic_i(x)+\sum_{i\in\mathcal{I}}\mu_i(c_i(x)+s_i)+\frac{\sigma}{2}\left[\sum_{i\in\mathcal{E}}c_i(x)^2+\sum_{i\in\mathcal{I}}(c_i(x)+s_i)^2\right],\quad s\ge0.
+\begin{aligned}
+L_\sigma(x,s,\lambda,\mu)&=f(x)+\sum_{i\in\mathcal{E}}\lambda_ic_i(x)+\sum_{i\in\mathcal{I}}\mu_i(c_i(x)+s_i)\\
+&\quad+\frac{\sigma}{2}\left[\sum_{i\in\mathcal{E}}c_i(x)^2+\sum_{i\in\mathcal{I}}(c_i(x)+s_i)^2\right],\quad s\ge0.
+\end{aligned}
 $$
 
 第 $$k$$ 步需要求解 $$\min_{x,\ s\ge0}L_{\sigma_k}(x,s,\lambda^k,\mu^k)$$。固定 $$x$$ 时，关于 $$s$$ 的问题是可分的一元二次规划，$$\min_{s_i\ge0}\mu_i(c_i+s_i)+\frac{\sigma}{2}(c_i+s_i)^2$$，其解为

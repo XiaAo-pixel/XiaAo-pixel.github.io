@@ -336,7 +336,9 @@
       link.className = 'outline-link';
       link.href = '#' + entry.el.id;
       link.setAttribute('data-level', String(entry.level));
-      link.title = entry.text;
+      // 不在 TeX 命令或定界符中间截断，也不把源码放进无法排版的原生提示。
+      var hasMath = /\\[([]|\$/.test(entry.text);
+      if (!hasMath) link.title = entry.text;
       if (entry.kind && entry.kind !== 'heading') {
         link.setAttribute('data-kind', entry.kind);
         var dot = document.createElement('span');
@@ -345,7 +347,7 @@
         link.appendChild(dot);
       }
       var text = document.createElement('span');
-      text.textContent = shorten(entry.text, 44);
+      text.textContent = hasMath ? entry.text : shorten(entry.text, 44);
       link.appendChild(text);
       outlineList.appendChild(link);
       entry.link = link;
@@ -353,6 +355,27 @@
   }
 
   buildOutline();
+
+  // 让整张表横向滚动，保留浏览器原生的表格布局和各列宽度。
+  content.querySelectorAll('table').forEach(function (table) {
+    var scroll = document.createElement('div');
+    scroll.setAttribute('data-note-table', '');
+    table.parentNode.insertBefore(scroll, table);
+    scroll.appendChild(table);
+  });
+
+  // 图中的坐标、下标在窄屏缩略图上难以辨认，保留已有的图片链接。
+  content.querySelectorAll('img[src]').forEach(function (image) {
+    if (image.closest('a, button, picture')) return;
+    var link = document.createElement('a');
+    link.className = 'note-figure-link';
+    link.href = image.src;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.title = '在新标签页查看原图';
+    image.parentNode.insertBefore(link, image);
+    link.appendChild(image);
+  });
 
   var currentOutline = -1;
 
@@ -778,12 +801,21 @@
   }
 
   function afterTypeset(callback) {
-    if (window.MathJax && MathJax.startup && MathJax.startup.promise) {
-      MathJax.startup.promise.then(function () { window.setTimeout(callback, 160); },
-        function () { window.setTimeout(callback, 160); });
-    } else {
-      window.setTimeout(callback, 800);
-    }
+    // 本脚本排在 MathJax 之前，等所有 defer 脚本执行完再读取启动状态。
+    document.addEventListener('DOMContentLoaded', function () {
+      var ready = window.MathJax && MathJax.startup && MathJax.startup.promise;
+      Promise.resolve(ready).then(function () {
+        // 带编号的公式有 MathJax 计算出的最小宽度。让外层滚动，避免编号与公式重叠。
+        content.querySelectorAll('mjx-container[display="true"][width="full"]').forEach(function (math) {
+          var scroll = document.createElement('span');
+          scroll.className = 'note-equation-scroll';
+          math.parentNode.insertBefore(scroll, math);
+          scroll.appendChild(math);
+        });
+      }).then(function () {
+        return document.fonts && document.fonts.ready;
+      }).then(callback, callback);
+    }, { once: true });
   }
 
   function revealActiveSection() {

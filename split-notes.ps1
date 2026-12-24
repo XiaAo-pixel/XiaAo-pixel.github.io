@@ -88,6 +88,38 @@ function Convert-AllTabular([string]$body) {
     })
 }
 
+# kramdown 只有在段落边界才开始解析独立公式。否则行首的 +、-、> 会先被
+# 当成列表或引用，拆开公式。仅补分段空行，保留引用层级及 TeX 内所有反斜杠。
+function Add-DisplayMathSpacing([string]$body) {
+  $lines = $body -split "\r?\n"
+  $out = New-Object 'System.Collections.Generic.List[string]'
+  $inMath = $false
+  $codeFence = ''
+  for ($i = 0; $i -lt $lines.Count; $i++) {
+    $line = $lines[$i]
+    if ($codeFence) {
+      # Mathematica 示例用 Liquid raw 包裹，结束标记与围栏在同一行。
+      if ($line -match "^[ \t>]*(?:\{%\s*endraw\s*%\})?$codeFence[ \t]*$") { $codeFence = '' }
+    } elseif (-not $inMath -and $line -match '^[ \t>]*(```+|~~~+)') {
+      $codeFence = $Matches[1]
+    } elseif ($line -match '^([ \t>]*)\$\$[ \t]*$') {
+      if (-not $inMath) {
+        $spacer = $Matches[1].TrimEnd()
+        if ($out.Count -and $out[-1] -notmatch '^[ \t>]*$') { $out.Add($spacer) }
+      }
+      $out.Add($line)
+      if ($inMath -and $i + 1 -lt $lines.Count -and $lines[$i + 1] -notmatch '^[ \t>]*$') {
+        $out.Add($spacer)
+      }
+      $inMath = -not $inMath
+      continue
+    }
+    $out.Add($line)
+  }
+  if ($inMath) { throw '独立公式缺少结束的 $$，请检查章节源文件。' }
+  return $out -join "`n"
+}
+
 # ---------- 要处理哪些课程 ----------
 if ($Course) { $courses = @($Course) }
 else { $courses = @(Get-ChildItem $notesRoot -Directory | ForEach-Object { $_.Name }) }
@@ -149,6 +181,7 @@ foreach ($course in $courses) {
 
     # LaTeX 版式表格先转成 Markdown 表格（必须在加 markdown="1" 之前做）
     $body = Convert-AllTabular $body
+    $body = Add-DisplayMathSpacing $body
 
     # 给讲义里的语义容器加 markdown="1"：裸 <div class="..."> 在 kramdown 里是**原始 HTML**，
     # 里面的 Markdown（**加粗**、编号列表、$$公式$$、Markdown 表格）都不会被解析，

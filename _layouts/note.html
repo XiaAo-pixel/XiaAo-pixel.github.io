@@ -13,6 +13,8 @@
   <script>
     MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] } };
   </script>
+  {% comment %}先从原文建立大纲，再让 MathJax 同时排版标题与大纲中的公式。{% endcomment %}
+  <script defer src="/assets/note.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 {% comment %} mermaid 流程图：仅 front matter 标记 mermaid: true 的笔记页加载。
      mermaid.min.js 先加载库，mermaid-init.js 再把 kramdown 的 code.language-mermaid
@@ -21,7 +23,6 @@
   <script defer src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <script defer src="/assets/mermaid-init.js"></script>
 {% endif %}
-  <script defer src="/assets/note.js"></script>
 </head>
 <body class="note-page" data-note-kind="{{ page.kind | default: 'note' }}" data-course="{{ page.course }}">
 {% comment %} 笔记页 = 独立整页阅读版式（仿 bookdown）：
