@@ -477,21 +477,28 @@ async function runSmokeTest() {
   try {
     const deadline = Date.now() + 15000;
     let info = null;
+    const ready = () => info?.pages && info.hasTopbar && info.hasIframe && info.previewReady && info.hasControls;
     while (Date.now() < deadline) {
       info = await mainWindow.webContents.executeJavaScript(`(() => ({
         title: document.title,
         pages: document.querySelectorAll('#page-nav [data-page-id]').length,
         rail: (document.querySelector('#page-nav')?.innerText || '').replace(/\\s+/g, ' ').slice(0, 240),
-        version: document.querySelector('#app-version')?.textContent || '',
         hasTopbar: !!document.querySelector('.topbar'),
-        hasIframe: !!document.querySelector('#preview')
+        hasIframe: !!document.querySelector('#preview'),
+        previewReady: !!document.querySelector('#stage-loading.done'),
+        hasControls: ['page-search', 'pdf-btn', 'appearance-btn', 'page-title-field']
+          .every(id => !!document.getElementById(id)),
+        fonts: [...document.fonts].filter(face => face.status === 'loaded').map(face => face.family + ' ' + face.weight)
       }))()`, true);
-      if (info && info.pages > 0 && info.hasTopbar) break;
+      if (ready()) break;
       await sleep(250);
     }
-    if (!info || !info.pages) throw new Error('编辑器未在 15 秒内渲染页面列表');
+    if (!ready()) {
+      throw new Error('编辑器未在 15 秒内加载页面列表、预览和编辑面板');
+    }
     writeSmoke({
       ok: true,
+      version: app.getVersion(),
       project: currentProject,
       url: serverState?.url || '',
       ...info,

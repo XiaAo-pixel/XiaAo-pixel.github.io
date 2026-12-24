@@ -1,0 +1,19 @@
+/* 完整字库覆盖自定义标题、文件名、课程名称，优先使用系统安装的对应字重。 */
+@font-face {
+  font-family: "Source Han Serif SC";
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: local("Source Han Serif SC Medium"), local("SourceHanSerifSC-Medium"),
+       url("/assets/fonts/SourceHanSerifSC-Medium.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Source Han Serif SC";
+  font-style: normal;
+  font-weight: 550 900;
+  font-display: swap;
+  src: local("Source Han Serif SC Bold"), local("SourceHanSerifSC-Bold"),
+       url("/assets/fonts/SourceHanSerifSC-Bold.woff2") format("woff2");
+}
+

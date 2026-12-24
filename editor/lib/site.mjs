@@ -171,7 +171,7 @@ export async function listPages(root) {
       can: {
         addEntry: hasEntries,
         addPhoto: hasPhotoWall,
-        addLocation: hasPhotoWall,
+        addLocation: hasPhotoWall || id === 'hobby-travel.html',
         addBlock: true,
         syncSidebar: !isCover && hasSidebar,
         coverTitle: isCover,
@@ -266,7 +266,7 @@ function entryCards(registry) {
     });
 }
 
-function buildMeta(type, body, data, registry) {
+function buildMeta(type, body, data, registry, id) {
   const footer = registry.elements.find((r) => r.tag === 'FOOTER');
   const aside = findClass(registry, 'sidebar');
   const entries = registry.elements.filter((r) => r.classesLower.includes('entry')).length;
@@ -290,7 +290,7 @@ function buildMeta(type, body, data, registry) {
     can: {
       addEntry: Boolean(findClass(registry, 'entries')),
       addPhoto: Boolean(findClass(registry, 'photo-wall')),
-      addLocation: Boolean(findClass(registry, 'photo-wall')) && type === 'page',
+      addLocation: (locations.length > 0 || id === 'hobby-travel.html') && type === 'page',
       addBlock: true,
       syncSidebar: type === 'page' && Boolean(aside),
       coverTitle: type === 'cover',
@@ -307,7 +307,7 @@ export async function readPage(root, id) {
   const { prefix, body, data } = splitFrontmatter(raw);
   const type = String(data.kind || '').toLowerCase() === 'book' ? 'cover' : 'page';
   const registry = buildRegistry(body, type === 'cover' ? 'cover' : 'page');
-  const meta = buildMeta(type, body, data, registry);
+  const meta = buildMeta(type, body, data, registry, id);
   return {
     id,
     type,

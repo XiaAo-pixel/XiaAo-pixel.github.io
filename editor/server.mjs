@@ -8,11 +8,10 @@ import http from 'node:http';
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
-import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
 
-import { listPages, readPage, readConfig, isValidPageId } from './lib/site.mjs';
+import { listPages, readPage, isValidPageId } from './lib/site.mjs';
 import { buildPreviewHtml } from './lib/preview.mjs';
 import { applyOperation } from './lib/operations.mjs';
 import { getNotesIndex, noteIndexRows } from './lib/notes.mjs';
@@ -33,9 +32,11 @@ import {
   liveVars,
 } from './lib/theme.mjs';
 import {
+  assertSafePath,
   saveUpload,
   serializeWrite,
   styleFile,
+  writeBinaryFile,
   writeTextFile,
 } from './lib/store.mjs';
 import {
@@ -47,7 +48,7 @@ import {
 } from './lib/html.mjs';
 import { setCoverPrefixDate, setPageFooterDate, todayIso } from './lib/dates.mjs';
 import { getGitStatus, publishRepo } from './lib/git.mjs';
-import { listPdfs, savePdf, updatePdfMeta, deletePdf, savePdfThumb } from './lib/pdfs.mjs';
+import { listPdfs, savePdf, updatePdfMeta, deletePdf, savePdfThumb, MAX_PDF_BYTES } from './lib/pdfs.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_ROOT = path.resolve(__dirname, '..');
@@ -134,6 +135,10 @@ async function readJsonBody(req) {
 
 /** 读二进制请求体（PDF 上传用），不做大小写转换、不做 JSON 解析。 */
 async function readRawBody(req, limitBytes) {
+  if (Number(req.headers['content-length']) > limitBytes) {
+    req.resume();
+    throw Object.assign(new Error('文件超过 100 MB 上限'), { status: 413 });
+  }
   const chunks = [];
   let size = 0;
   for await (const chunk of req) {
@@ -209,7 +214,61 @@ async function serveFile(res, file, { head = false } = {}) {
     res.end();
     return;
   }
-  fs.createReadStream(file).pipe(res);
+  const stream = fs.createReadStream(file);
+  stream.on('error', () => res.destroy());
+  res.on('close', () => stream.destroy());
+  stream.pipe(res);
+}
+
+// 图片与引用它的页面共用一次版本检查、一次写入队列。仅回收本次创建的文件。
+async function savePageOperation(page, op, photo) {
+  let uploaded;
+  try {
+    if (photo) {
+      if (!['addPhoto', 'setFigure'].includes(op.type)) throw new Error('请选择需要更新的照片');
+      uploaded = await saveUpload(root, { kind: 'photo', dataUrl: photo.dataUrl });
+      const { src, width, height } = uploaded;
+      Object.assign(op.type === 'addPhoto' ? (op.data ??= {}) : op, { src, width, height });
+    }
+    let { body, prefix } = applyOperation(page, op);
+    if (body === page.body && prefix === page.prefix) {
+      if (uploaded) throw new Error('照片未插入页面');
+      return { page: pageResponse(page), unchanged: true };
+    }
+    if (op.type !== 'setFooterDate') {
+      if (page.type === 'cover') prefix = setCoverPrefixDate(prefix, todayIso());
+      else body = setPageFooterDate(body, todayIso());
+    }
+    await writeTextFile(root, page.file, prefix + body);
+  } catch (error) {
+    if (uploaded) await fsp.unlink(path.join(root, uploaded.src));
+    throw error;
+  }
+  return { page: pageResponse(await readPage(root, page.id)), unchanged: false, uploaded };
+}
+
+async function saveThemeFiles(style, css, image) {
+  if (!image) {
+    if (css !== style.raw) await writeTextFile(root, style.file, css);
+    return;
+  }
+  if (readTheme(css).wallpaper.url !== 'assets/wallpaper.jpg') {
+    throw new Error('未找到可更新的壁纸样式');
+  }
+  const target = path.join(root, 'assets', 'wallpaper.jpg');
+  await assertSafePath(root, target);
+  const previous = await fsp.readFile(target).catch(error => {
+    if (error.code !== 'ENOENT') throw error;
+    return null;
+  });
+  await saveUpload(root, { kind: 'wallpaper', dataUrl: image.dataUrl });
+  try {
+    if (css !== style.raw) await writeTextFile(root, style.file, css);
+  } catch (error) {
+    if (previous) await writeBinaryFile(root, target, previous);
+    else await fsp.unlink(target);
+    throw error;
+  }
 }
 
 function pageResponse(page) {
@@ -445,8 +504,9 @@ async function buildStyleCss() {
 function errorPage(message) {
   return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <title>预览失败 | 主页助手</title>
+<link rel="stylesheet" href="/__editor/fonts.css">
 <style>
-body{margin:0;padding:3rem;font:16px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+body{margin:0;padding:3rem;font:16px/1.7 "Source Han Serif SC","Noto Serif SC",SimSun,serif;
 background:#f4f5fa;color:#293046}
 .box{max-width:640px;margin:8vh auto;background:#fff;border:1px solid #e5e8f1;border-radius:18px;
 padding:2rem 2.2rem;box-shadow:0 18px 60px rgba(50,60,110,.12)}
@@ -538,9 +598,12 @@ async function handle(req, res, url) {
     return;
   }
 
-  // 预览只需要作品封面，无需公开整个源码目录。
-  if (req.method === 'GET' && /^\/works\/[a-z0-9-]+\/cover\.(?:png|jpe?g|webp|svg)$/.test(pathname)) {
-    await serveFile(res, path.join(root, pathname.slice(1)));
+  // 作品详情页内嵌了构建后的场景，只提供入口、封面与运行资源。
+  const workAsset = /^\/works\/[a-z0-9-]+\/(?:index\.html|style\.css|cover\.(?:png|jpe?g|webp|svg)|assets\/[\w-]+\.(?:css|m?js|png|jpe?g|webp|svg))$/;
+  if (req.method === 'GET' && workAsset.test(pathname)) {
+    const file = path.join(root, pathname.slice(1));
+    await assertSafePath(root, file);
+    await serveFile(res, file);
     return;
   }
 
@@ -551,7 +614,8 @@ async function handle(req, res, url) {
       fail(res, 404, '资源不存在');
       return;
     }
-    await serveFile(res, file, { head: req.method === 'HEAD' });
+    await assertSafePath(root, file);
+    await serveFile(res, file);
     return;
   }
 
@@ -564,6 +628,7 @@ async function handle(req, res, url) {
       fail(res, 404, '资源不存在');
       return;
     }
+    await assertSafePath(root, file);
     await serveFile(res, file, { head: req.method === 'HEAD' });
     return;
   }
@@ -599,20 +664,7 @@ async function handle(req, res, url) {
           error.conflict = true;
           throw error;
         }
-        const applied = applyOperation(page, body.op || {});
-        let nextBody = applied.body;
-        let prefix = applied.prefix;
-        const changed = nextBody !== page.body || prefix !== page.prefix;
-        if (changed && body.op?.type !== 'setFooterDate') {
-          if (page.type === 'cover') prefix = setCoverPrefixDate(prefix, todayIso());
-          else nextBody = setPageFooterDate(nextBody, todayIso());
-        }
-        if (nextBody === page.body && prefix === page.prefix) {
-          return { page: pageResponse(page), unchanged: true };
-        }
-        await writeTextFile(root, page.file, prefix + nextBody);
-        const fresh = await readPage(root, page.id);
-        return { page: pageResponse(fresh), unchanged: false };
+        return savePageOperation(page, body.op || {}, body.photo);
       });
       json(res, 200, result);
     } catch (error) {
@@ -636,8 +688,11 @@ async function handle(req, res, url) {
         let source = String(body.source ?? '');
         if (!source.trim()) throw new Error('源文件不能为空');
         if (Buffer.byteLength(source, 'utf8') > 4 * 1024 * 1024) throw new Error('源文件过大');
+        const parsed = splitFrontmatter(source);
+        if (page.type === 'cover' && String(parsed.data.kind).toLowerCase() !== 'book') {
+          throw new Error('请保留封面文件开头的 kind: book，否则编辑器将无法识别该页面');
+        }
         if (!body.skipAutoDate) {
-          const parsed = splitFrontmatter(source);
           if (page.type === 'cover') {
             source = setCoverPrefixDate(parsed.prefix, todayIso()) + parsed.body;
           } else {
@@ -675,7 +730,9 @@ async function handle(req, res, url) {
           };
         }
         if (body.accent) updates.accent = { light: body.accent.light, dark: body.accent.dark };
-        if (Object.hasOwn(body, 'wallpaper')) {
+        if (body.wallpaperImage) {
+          updates.wallpaper = 'assets/wallpaper.jpg';
+        } else if (Object.hasOwn(body, 'wallpaper')) {
           let wallpaper = body.wallpaper;
           if (wallpaper) {
             const clean = String(wallpaper).replace(/^\/+/, '');
@@ -684,15 +741,16 @@ async function handle(req, res, url) {
             if (!file.startsWith(path.resolve(root, 'assets') + path.sep)) {
               throw new Error('壁纸必须放在 assets/ 目录');
             }
-            if (!(await statSafe(file))) throw new Error('壁纸文件不存在');
+            await assertSafePath(root, file);
+            if (!/\.(?:jpe?g|png|webp|avif)$/i.test(clean) || !(await statSafe(file))?.isFile()) {
+              throw new Error('壁纸文件不存在或格式不支持');
+            }
             wallpaper = clean;
           }
           updates.wallpaper = wallpaper || null;
         }
         const nextCss = updateTheme(style.raw, updates);
-        if (nextCss !== style.raw) {
-          await writeTextFile(root, style.file, nextCss);
-        }
+        await saveThemeFiles(style, nextCss, body.wallpaperImage);
         const fresh = await styleFile(root);
         const theme = readTheme(fresh.raw);
         return {
@@ -826,7 +884,7 @@ async function handle(req, res, url) {
 
   if (pathname === '/__api/pdfs' && req.method === 'GET') {
     try {
-      json(res, 200, await listPdfs(root));
+      json(res, 200, await serializeWrite(() => listPdfs(root)));
     } catch (error) {
       fail(res, 500, error.message);
     }
@@ -839,7 +897,7 @@ async function handle(req, res, url) {
       // 文件名/分类走查询参数，正文是原始字节（不走 base64，几十 MB 的 PDF 也能传）
       const name = searchParams.get('name') || '';
       const category = searchParams.get('category') || '';
-      const data = await readRawBody(req, 105 * 1024 * 1024);
+      const data = await readRawBody(req, MAX_PDF_BYTES);
       const result = await serializeWrite(() => savePdf(root, { name, category, data }));
       json(res, 200, { pdf: result });
     } catch (error) {
@@ -854,6 +912,7 @@ async function handle(req, res, url) {
       const body = await readJsonBody(req);
       const result = await serializeWrite(() => updatePdfMeta(root, {
         file: body.file,
+        mtimeMs: body.mtimeMs,
         title: body.title,
         category: body.category,
       }));
@@ -870,6 +929,7 @@ async function handle(req, res, url) {
       const body = await readJsonBody(req);
       const result = await serializeWrite(() => savePdfThumb(root, {
         file: body.file,
+        mtimeMs: body.mtimeMs,
         dataUrl: body.dataUrl,
       }));
       json(res, 200, result);
@@ -883,7 +943,7 @@ async function handle(req, res, url) {
     try {
       checkWriteRequest(req);
       const body = await readJsonBody(req);
-      const result = await serializeWrite(() => deletePdf(root, { file: body.file }));
+      const result = await serializeWrite(() => deletePdf(root, { file: body.file, mtimeMs: body.mtimeMs }));
       json(res, 200, result);
     } catch (error) {
       fail(res, error.status || 400, error.message);

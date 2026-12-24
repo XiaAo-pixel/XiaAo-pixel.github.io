@@ -1,250 +1,242 @@
-/** PDF 笔记库：上传、改名/分类、删除，以及 pdf/manifest.json 的维护。 */
+/** PDF 书架。所有写操作由服务端 serializeWrite 串行调用。 */
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { writeTextFile, writeBinaryFile, backupFile } from './store.mjs';
+import { randomUUID } from 'node:crypto';
+import { assertSafePath, decodeImageDataUrl, writeTextFile, writeBinaryFile } from './store.mjs';
 import { todayIso } from './dates.mjs';
 
-// PDF 文件统一平铺在 pdf/files/ 下；分类只是 manifest 里的元数据，不建子目录，
-// 这样改名/改分类都不会动文件路径，阅读进度和已分享的链接不会失效。
-// 缩略图放在 pdf/thumbs/<同名无扩展名>.png，路径由 PDF 文件名唯一决定。
-const PDF_DIRNAME = 'pdf';
-const PDF_FILES_SUBDIR = 'files';
-const PDF_THUMBS_SUBDIR = 'thumbs';
-const MANIFEST_REL = 'pdf/manifest.json';
-const MAX_PDF_BYTES = 100 * 1024 * 1024; // GitHub Pages 单文件硬上限
+export const MAX_PDF_BYTES = 100 * 1024 * 1024;
 const MAX_THUMB_BYTES = 2 * 1024 * 1024;
+const MAX_NAME_LENGTH = 150;
+const WINDOWS_RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9]) *(?:\.|$)/i;
 
-const WINDOWS_RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i;
-
-function sanitizePdfName(raw) {
-  const base = String(raw || '')
-    .split(/[\\/]/).pop()
-    // Windows 文件名非法字符 + 控制字符
-    .replace(/[\u0000-\u001f\u007f<>:"|?*]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-  if (!base) return null;
-  if (WINDOWS_RESERVED.test(base)) return null;
-  const withExt = /\.pdf$/i.test(base) ? base : `${base}.pdf`;
-  if (withExt.length > 150) return null;
-  return withExt;
+function validName(name) {
+  return typeof name === 'string' && /\.pdf$/i.test(name) && /[^.\s]/.test(name.slice(0, -4))
+    && !/[/\\\u0000-\u001f\u007f<>:"|?*]/.test(name) && !WINDOWS_RESERVED.test(name.trimStart());
 }
 
-/** 客户端传来的「files/xxx.pdf」→ 绝对路径；只接受平铺的一层，防路径穿越。 */
-function resolvePdfFile(root, fileRel) {
-  const normalized = String(fileRel || '').replaceAll('\\', '/');
-  const m = /^files\/(.+)$/i.exec(normalized);
-  const name = m ? sanitizePdfName(m[1]) : null;
-  if (!name) {
-    const error = new Error('PDF 路径不合法');
-    error.status = 400;
+function validFile(file) {
+  return typeof file === 'string' && file.startsWith('files/') && validName(file.slice(6));
+}
+
+function metadataText(value) {
+  if (typeof value !== 'string') throw new Error('PDF 标题和分类应为文本');
+  return value.trim();
+}
+
+async function entries(root, dir) {
+  const absolute = path.join(root, 'pdf', dir);
+  await assertSafePath(root, absolute);
+  try {
+    return await fs.readdir(absolute, { withFileTypes: true });
+  } catch (error) {
+    if (error.code === 'ENOENT') return [];
     throw error;
   }
-  return {
-    name,
-    rel: `files/${name}`,
-    abs: path.join(root, PDF_DIRNAME, PDF_FILES_SUBDIR, name),
-  };
+}
+
+// 更新、删除和写缩略图必须精确命中列表中的文件，不能像上传时那样改写名字。
+async function requirePdf(root, file, mtimeMs) {
+  if (!validFile(file)) throw new Error('PDF 路径不合法');
+  const name = file.slice(6);
+  const files = await entries(root, 'files');
+  if (!files.some(item => item.name === name && item.isFile())) {
+    throw new Error('PDF 文件不存在，请先刷新列表');
+  }
+  const abs = path.join(root, 'pdf', file);
+  await assertSafePath(root, abs);
+  const stat = await fs.stat(abs);
+  if (mtimeMs !== undefined && mtimeMs !== stat.mtimeMs) {
+    throw Object.assign(new Error('PDF 文件已被替换，请先刷新列表'), { status: 409 });
+  }
+  return { name, abs, stat };
 }
 
 async function readManifest(root) {
+  const file = path.join(root, 'pdf', 'manifest.json');
+  await assertSafePath(root, file);
   try {
-    const raw = await fs.readFile(path.join(root, ...MANIFEST_REL.split('/')), 'utf8');
-    const data = JSON.parse(raw);
-    if (data && Array.isArray(data.pdfs)) {
-      return { version: 1, pdfs: data.pdfs.filter((item) => item && item.file) };
+    const data = JSON.parse((await fs.readFile(file, 'utf8')).replace(/^\uFEFF/, ''));
+    const seen = new Set();
+    if (!Array.isArray(data?.pdfs) || (data.version !== undefined && data.version !== 1)) {
+      throw new SyntaxError('清单格式或版本无效');
     }
-  } catch { /* 不存在或损坏都当空清单，扫描结果会补齐 */ }
-  return { version: 1, pdfs: [] };
+    for (const item of data.pdfs) {
+      if (!validFile(item?.file) || seen.has(item.file)) throw new SyntaxError('文件路径无效或重复');
+      seen.add(item.file);
+    }
+    return { version: 1, ...data };
+  } catch (error) {
+    if (error.code === 'ENOENT') return { version: 1, pdfs: [] };
+    // 清单损坏或无法读取时不能当作新书架覆盖，否则分类和自定义标题都会丢失。
+    if (error instanceof SyntaxError) throw new Error('请先修复 pdf/manifest.json：' + error.message);
+    throw error;
+  }
+}
+
+function comparePdfs(a, b) {
+  const ta = String(a.added || ''), tb = String(b.added || '');
+  if (ta !== tb) return ta < tb ? 1 : -1;
+  return String(a.title || a.file).localeCompare(String(b.title || b.file), 'zh-Hans-CN');
 }
 
 async function writeManifest(root, manifest) {
-  manifest.pdfs.sort((a, b) => {
-    const ta = String(a.added || ''), tb = String(b.added || '');
-    if (ta !== tb) return ta < tb ? 1 : -1;
-    return String(a.title || a.file).localeCompare(String(b.title || b.file), 'zh-Hans-CN');
-  });
-  await writeTextFile(root, path.join(root, ...MANIFEST_REL.split('/')),
-    `${JSON.stringify(manifest, null, 2)}\n`);
+  manifest.pdfs.sort(comparePdfs);
+  await writeTextFile(root, path.join(root, 'pdf', 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
 }
 
-/** 同名文件自动加序号：笔记.pdf → 笔记 (2).pdf → … */
-async function dedupeName(root, name) {
-  let candidate = name;
-  const stem = name.replace(/\.pdf$/i, '');
-  for (let i = 2; i < 1000; i += 1) {
-    try {
-      await fs.access(path.join(root, PDF_DIRNAME, PDF_FILES_SUBDIR, candidate));
-    } catch {
-      return candidate;
-    }
-    candidate = `${stem} (${i}).pdf`;
+// 与 pdf/reader.html 的文件名规则兼容。只转换路径，显示标题保留原字符。
+async function uploadName(root, name, manifest) {
+  if (!validName(name) || name.length > MAX_NAME_LENGTH) {
+    throw new Error('请选择文件名合法、长度不超过 150 个字符的 .pdf 文件');
   }
-  const error = new Error('文件名重复太多，请换一个名字');
-  throw error;
-}
-
-async function listPdfFiles(root) {
-  const dir = path.join(root, PDF_DIRNAME, PDF_FILES_SUBDIR);
-  let entries;
-  try {
-    entries = await fs.readdir(dir);
-  } catch {
-    return [];
+  const title = name.slice(0, -4).trim();
+  let stem = title.replace(/\s+/g, ' ').replace(/[^\w.\-\u4e00-\u9fff\u3000-\u303f（）()【】\[\] ]+/g, '_');
+  if (/^[._]/.test(stem)) stem = 'PDF-' + stem; // 避免 Jekyll 跳过隐藏文件
+  const [files, thumbs] = await Promise.all([entries(root, 'files'), entries(root, 'thumbs')]);
+  const used = new Set([
+    ...files.map(entry => entry.name.toLowerCase()),
+    ...manifest.pdfs.map(item => item.file.slice(6).toLowerCase()),
+    ...thumbs.map(entry => entry.name.toLowerCase().replace(/\.(png|webp)$/, '.pdf')),
+  ]);
+  for (let i = 1; i <= 1000; i++) {
+    const suffix = i === 1 ? '' : ' (' + i + ')';
+    const file = stem.slice(0, MAX_NAME_LENGTH - 4 - suffix.length) + suffix + '.pdf';
+    if (!used.has(file.toLowerCase())) return { file: 'files/' + file, title: title + suffix };
   }
-  const files = [];
-  for (const name of entries) {
-    if (!/\.pdf$/i.test(name)) continue;
-    try {
-      const stat = await fs.stat(path.join(dir, name));
-      if (!stat.isFile()) continue;
-      files.push({ name, size: stat.size, mtimeMs: stat.mtimeMs });
-    } catch { /* 读取瞬间被删掉就跳过 */ }
-  }
-  return files;
+  throw new Error('文件名重复太多，请换一个名字');
 }
 
-function thumbAbsFor(root, pdfName) {
-  const stem = pdfName.replace(/\.pdf$/i, '');
-  return path.join(root, PDF_DIRNAME, PDF_THUMBS_SUBDIR, `${stem}.png`);
+function thumbNames(name) {
+  const stem = name.slice(0, -4);
+  return [stem + '.webp', stem + '.png']; // 正式书架优先用 WebP
 }
 
-export async function savePdfThumb(root, { file, dataUrl }) {
-  const resolved = resolvePdfFile(root, file);
-  const m = /^data:image\/(png|jpeg);base64,([A-Za-z0-9+/=\s]+)$/.exec(String(dataUrl || ''));
-  if (!m) throw new Error('缩略图数据格式不正确');
-  const buffer = Buffer.from(m[2].replace(/\s+/g, ''), 'base64');
-  if (buffer.length < 64) throw new Error('缩略图内容为空');
-  if (buffer.length > MAX_THUMB_BYTES) throw new Error('缩略图超过 2MB');
-
-  const abs = thumbAbsFor(root, resolved.name);
-  await writeBinaryFile(root, abs, buffer);
-  return { file: resolved.rel, thumb: `thumbs/${resolved.name.replace(/\.pdf$/i, '')}.png` };
+export async function savePdfThumb(root, { file, mtimeMs, dataUrl }) {
+  const { name } = await requirePdf(root, file, mtimeMs);
+  const { buffer } = decodeImageDataUrl(dataUrl, { maxBytes: MAX_THUMB_BYTES, formats: ['png'] });
+  const thumb = 'thumbs/' + name.slice(0, -4) + '.png';
+  await writeBinaryFile(root, path.join(root, 'pdf', thumb), buffer);
+  return { file, thumb };
 }
 
-async function listExistingThumbs(root) {
-  const dir = path.join(root, PDF_DIRNAME, PDF_THUMBS_SUBDIR);
-  try {
-    const entries = await fs.readdir(dir);
-    return new Set(entries.filter((name) => /\.png$/i.test(name)));
-  } catch {
-    return new Set();
-  }
-}
-
-/** 站点页面用的列表：磁盘扫描为准，manifest 只补标题/分类/上传日期。 */
+/** 以实际文件为准，显示手动放入的 PDF。 */
 export async function listPdfs(root) {
   const [files, manifest, thumbs] = await Promise.all([
-    listPdfFiles(root),
-    readManifest(root),
-    listExistingThumbs(root),
+    entries(root, 'files'), readManifest(root), entries(root, 'thumbs'),
   ]);
-  const metaByFile = new Map(manifest.pdfs.map((item) => [item.file, item]));
-  const pdfs = files.map(({ name, size, mtimeMs }) => {
-    const rel = `files/${name}`;
-    const meta = metaByFile.get(rel) || {};
-    return {
-      file: rel,
-      title: String(meta.title || '').trim() || name.replace(/\.pdf$/i, ''),
+  const metaByFile = new Map(manifest.pdfs.map(item => [item.file, item]));
+  const covers = new Set(thumbs.filter(entry => entry.isFile()).map(entry => entry.name));
+  const pdfs = [];
+  for (const { name } of files.filter(entry => entry.isFile() && validName(entry.name))) {
+    const file = 'files/' + name;
+    const meta = metaByFile.get(file) || {};
+    const { size, mtimeMs } = await fs.stat(path.join(root, 'pdf', file));
+    const cover = thumbNames(name).find(key => covers.has(key));
+    pdfs.push({
+      file,
+      title: String(meta.title || '').trim() || name.slice(0, -4),
       category: String(meta.category || '').trim(),
       size,
       added: String(meta.added || '').trim() || todayIso(new Date(mtimeMs)),
-      thumb: thumbs.has(`${name.replace(/\.pdf$/i, '')}.png`),
+      thumb: Boolean(cover),
+      thumbPath: cover ? 'thumbs/' + cover : '',
       mtimeMs,
-    };
-  });
-  pdfs.sort((a, b) => {
-    const ta = String(a.added || ''), tb = String(b.added || '');
-    if (ta !== tb) return ta < tb ? 1 : -1;
-    return a.title.localeCompare(b.title, 'zh-Hans-CN');
-  });
-  return { pdfs };
-}
-
-export async function savePdf(root, { name, category, data }) {
-  const cleanName = sanitizePdfName(name);
-  if (!cleanName) throw new Error('文件名不合法（不能包含 \\ / : * ? " < > | 等字符）');
-  if (!Buffer.isBuffer(data) || data.length === 0) throw new Error('文件内容为空');
-  if (data.length > MAX_PDF_BYTES) throw new Error('PDF 超过 100MB（GitHub Pages 上限），无法上传');
-  if (!data.subarray(0, 1024).includes('%PDF-')) throw new Error('这不是有效的 PDF 文件');
-
-  const finalName = await dedupeName(root, cleanName);
-  const abs = path.join(root, PDF_DIRNAME, PDF_FILES_SUBDIR, finalName);
-  const rel = `files/${finalName}`;
-
-  const manifest = await readManifest(root);
-  const existing = manifest.pdfs.find((item) => item.file === rel);
-  if (existing) await backupFile(root, abs); // 覆盖同名文件前留一份备份
-  await writeBinaryFile(root, abs, data);
-
-  const entry = {
-    file: rel,
-    title: String(existing?.title || '').trim() || finalName.replace(/\.pdf$/i, ''),
-    category: String(category ?? existing?.category ?? '').trim(),
-    size: data.length,
-    added: String(existing?.added || '').trim() || todayIso(),
-  };
-  if (existing) Object.assign(existing, entry);
-  else manifest.pdfs.push(entry);
-  await writeManifest(root, manifest);
-  return entry;
-}
-
-export async function updatePdfMeta(root, { file, title, category }) {
-  const resolved = resolvePdfFile(root, file);
-  await fs.access(resolved.abs).catch(() => {
-    throw new Error('PDF 文件不存在，请先刷新列表');
-  });
-
-  const manifest = await readManifest(root);
-  const entry = manifest.pdfs.find((item) => item.file === resolved.rel);
-  if (!entry) {
-    // 文件在而清单没有（比如手动拷进来的），补一条
-    const stat = await fs.stat(resolved.abs);
-    manifest.pdfs.push({
-      file: resolved.rel,
-      title: resolved.name.replace(/\.pdf$/i, ''),
-      category: '',
-      size: stat.size,
-      added: todayIso(new Date(stat.mtimeMs)),
     });
   }
-  const target = entry || manifest.pdfs[manifest.pdfs.length - 1];
-  if (title !== undefined) {
-    target.title = String(title).trim() || resolved.name.replace(/\.pdf$/i, '');
-  }
-  if (category !== undefined) {
-    target.category = String(category).trim();
-  }
-  await writeManifest(root, manifest);
-  return target;
+  return { pdfs: pdfs.sort(comparePdfs) };
 }
 
-export async function deletePdf(root, { file }) {
-  const resolved = resolvePdfFile(root, file);
-  // 删除前挪一份到 editor/.backups（这里已被 Jekyll 排除，不会发布）；
-  // 发布过的文件在 git 历史里也能找回，双保险。
-  try {
-    await fs.access(resolved.abs);
-  } catch {
-    throw new Error('PDF 文件不存在，请先刷新列表');
+export async function savePdf(root, { name, category = '', data }) {
+  if (!Buffer.isBuffer(data) || data.length === 0) throw new Error('文件内容为空');
+  if (data.length > MAX_PDF_BYTES) throw Object.assign(new Error('PDF 超过 100MB 上限'), { status: 413 });
+  if (!/^%PDF-\d\.\d[\r\n]/.test(data.subarray(0, 9).toString('latin1')) ||
+      !/%%EOF[\s\0]*$/.test(data.subarray(-1024).toString('latin1'))) {
+    throw new Error('PDF 文件头或结束标记无效，请检查文件是否完整');
   }
-  const backupDir = path.join(root, 'editor', '.backups', 'pdf-deleted');
-  await fs.mkdir(backupDir, { recursive: true });
-  const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-  const backupTarget = path.join(backupDir, `${stamp}__${resolved.name}`);
-  await fs.rename(resolved.abs, backupTarget).catch(async () => {
-    await fs.copyFile(resolved.abs, backupTarget);
-    await fs.rm(resolved.abs, { force: true });
-  });
-  // 缩略图跟着一起删（删不掉就算了，孤立 PNG 无害）
-  await fs.rm(thumbAbsFor(root, resolved.name), { force: true }).catch(() => {});
 
   const manifest = await readManifest(root);
-  const next = manifest.pdfs.filter((item) => item.file !== resolved.rel);
-  if (next.length !== manifest.pdfs.length) {
-    manifest.pdfs = next;
+  const { file, title } = await uploadName(root, name, manifest);
+  const abs = path.join(root, 'pdf', file);
+  const entry = { file, title, category: metadataText(category), size: data.length, added: todayIso() };
+  const { mtime } = await writeBinaryFile(root, abs, data, { exclusive: true });
+  manifest.pdfs.push(entry);
+  try {
     await writeManifest(root, manifest);
+  } catch (error) {
+    // 用户可能在保存清单期间从外部替换了同名文件，回滚前再确认版本。
+    try {
+      await requirePdf(root, file, mtime);
+      await fs.unlink(abs);
+    } catch (rollback) {
+      throw new Error(error.message + '。无法撤销上传，请检查 pdf/' + file + '：' + rollback.message);
+    }
+    throw error;
   }
-  return { file: resolved.rel, backup: path.basename(backupTarget) };
+  return { ...entry, mtimeMs: mtime };
+}
+
+export async function updatePdfMeta(root, { file, mtimeMs, title, category }) {
+  const { name, stat } = await requirePdf(root, file, mtimeMs);
+  const manifest = await readManifest(root);
+  let entry = manifest.pdfs.find(item => item.file === file);
+  if (!entry) {
+    // 手动拷入的文件第一次编辑时补进清单。
+    entry = { file, title: name.slice(0, -4), category: '', added: todayIso(stat.mtime) };
+    manifest.pdfs.push(entry);
+  }
+  entry.size = stat.size;
+  if (title !== undefined) entry.title = metadataText(title) || name.slice(0, -4);
+  if (category !== undefined) entry.category = metadataText(category);
+  await writeManifest(root, manifest);
+  return { ...entry, mtimeMs: stat.mtimeMs };
+}
+
+export async function deletePdf(root, { file, mtimeMs }) {
+  const manifest = await readManifest(root);
+  const { name, abs } = await requirePdf(root, file, mtimeMs);
+  const backupDir = path.join(root, 'editor', '.backups', 'pdf-deleted');
+  await assertSafePath(root, backupDir);
+  await fs.mkdir(backupDir, { recursive: true });
+  const prefix = new Date().toISOString().replace(/[:.]/g, '-') + '-' + randomUUID().slice(0, 8) + '__';
+  const moved = [];
+  try {
+    // 先把文件与衍生封面移到同一批备份，再更新清单。任何一步失败都恢复已移动的文件。
+    const thumbs = await entries(root, 'thumbs');
+    const sources = [abs];
+    for (const cover of thumbNames(name)) {
+      if (thumbs.some(item => item.name === cover && item.isFile())) {
+        sources.push(path.join(root, 'pdf', 'thumbs', cover));
+      }
+    }
+    for (const source of sources) {
+      const backup = path.join(backupDir, prefix + path.basename(source));
+      await fs.rename(source, backup);
+      moved.push({ source, backup });
+    }
+    const next = manifest.pdfs.filter(item => item.file !== file);
+    if (next.length !== manifest.pdfs.length) await writeManifest(root, { ...manifest, pdfs: next });
+  } catch (error) {
+    const failed = [];
+    for (const { source, backup } of moved.reverse()) {
+      try {
+        // 不要覆盖外部程序刚刚在原位置创建的同名文件。
+        await assertSafePath(root, source);
+        try {
+          await fs.link(backup, source);
+        } catch (linkError) {
+          if (!['ENOTSUP', 'EPERM', 'ENOSYS'].includes(linkError.code)) throw linkError;
+          await fs.copyFile(backup, source, fs.constants.COPYFILE_EXCL);
+        }
+        await fs.unlink(backup);
+      } catch {
+        failed.push(path.basename(backup));
+      }
+    }
+    if (failed.length) {
+      throw new Error(error.message + '。请从 editor/.backups/pdf-deleted/ 恢复 ' + failed.join('、'));
+    }
+    throw error;
+  }
+  return { file, backup: prefix + name };
 }

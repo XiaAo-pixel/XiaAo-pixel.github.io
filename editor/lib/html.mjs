@@ -469,12 +469,13 @@ export function insertInsideEnd(source, registry, container, snippet) {
     return insertAfterElement(source, children[children.length - 1], snippet);
   }
   if (!container.endTag) throw new Error('目标容器没有结束标签');
-  const closeLineStart = lineStartAt(source, container.endTag.startOffset);
-  const closeIndent = source.slice(closeLineStart, container.endTag.startOffset);
-  const parentIndent = ownLinePrefix(source, container.startOffset).prefix;
-  const indent = /^[ \t]*$/.test(closeIndent) ? closeIndent + '  ' : parentIndent + '  ';
-  return source.slice(0, closeLineStart) + indent + indentSnippet(snippet, indent) +
-    '\n' + source.slice(closeLineStart);
+  // 空容器可能在同一行内闭合。只能在结束标签前插入，不能把整行前缀当作缩进。
+  const close = container.endTag.startOffset;
+  const { ownLine, prefix } = ownLinePrefix(source, close);
+  const parentIndent = ownLine ? prefix : indentationAt(source, container.startOffset);
+  const lead = ownLine ? '' : '\n' + parentIndent;
+  return source.slice(0, close) + lead + '  ' + indentSnippet(snippet, parentIndent + '  ') +
+    '\n' + parentIndent + source.slice(close);
 }
 
 /** 连同整行缩进和行尾换行一起删除；行内元素则只删自身。 */

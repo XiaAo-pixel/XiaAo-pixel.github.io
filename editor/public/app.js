@@ -1,6 +1,8 @@
 /* 主页助手 · 前端主程序 */
 'use strict';
 
+import { openPdfLibrary } from './pdf-library.js';
+
 const NS = 'homepage-editor';
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
@@ -9,6 +11,18 @@ const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selec
 /* 图标                                                                */
 /* ------------------------------------------------------------------ */
 const ICONS = {
+  menu: '<path d="M3 6h18M3 12h18M3 18h18"/>',
+  fold: '<path d="m7 9 5-5 5 5M7 15l5 5 5-5"/>',
+  unfold: '<path d="m7 4 5 5 5-5M7 20l5-5 5 5"/>',
+  minus: '<path d="M5 12h14"/>',
+  search: '<circle cx="10.5" cy="10.5" r="6.9"/><path d="m16 16 5 5"/>',
+  palette: '<path d="M12 3a9 9 0 1 0 0 18 2 2 0 0 0 1.7-3c-1-1.5 0-3 1.5-3h2.5C20 15 21 13.5 21 11.5 21 7 17 3 12 3Z"/><circle cx="7.5" cy="13" r=".7"/><circle cx="9" cy="8.5" r=".7"/><circle cx="14.5" cy="8" r=".7"/>',
+  library: '<rect x="3" y="4" width="4" height="16" rx="1"/><path d="M11 4v16M15 5l4-1 3 15-4 1zM3 9h4"/>',
+  expand: '<path d="M9 4H4v5M15 4h5v5M4 15v5h5M20 15v5h-5"/>',
+  shrink: '<path d="M4 9h5V4M15 4v5h5M9 20v-5H4M20 15h-5v5"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18"/>',
+  game: '<path d="M7 5h10c3 0 4 6 5 12 0 4-4 3-6-1H8c-2 4-6 5-6 1 1-6 2-12 5-12Z"/><path d="M6 10h4M8 8v4M15 11h.1M18 9h.1"/>',
   home: '<path d="M4 10.8 12 4l8 6.8"/><path d="M6.5 9.5V20h11V9.5"/><path d="M10 20v-5.5h4V20"/>',
   book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 18.2A2.5 2.5 0 0 1 6.5 16H20"/>',
   note: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 15.5h6M9 8.5h2"/>',
@@ -102,18 +116,6 @@ function parseDateFromFooter(text) {
   return m ? m[1] : '';
 }
 
-function debounce(fn, wait = 300) {
-  let timer = 0;
-  return (...args) => {
-    clearTimeout(timer);
-    timer = setTimeout(() => fn(...args), wait);
-  };
-}
-
-function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
 function isNarrow() {
   return window.matchMedia('(max-width: 1040px)').matches;
 }
@@ -174,8 +176,8 @@ async function api(path, { method = 'GET', body } = {}) {
   return data;
 }
 
-function fetchState() {
-  return api('/__api/state');
+function fetchState(fresh = false) {
+  return api(fresh ? '/__api/state?fresh=1' : '/__api/state');
 }
 
 function fetchPage(id) {
@@ -217,7 +219,6 @@ const state = {
   page: null,
   selection: null,
   appearance: false,
-  mode: 'edit',
   device: readStored('hped.device', 'desktop'),
   dark: readStored('hped.dark', matchMedia('(prefers-color-scheme: dark)').matches ? '1' : '0') === '1',
   mode: readStored('hped.mode', 'edit') === 'preview' ? 'preview' : 'edit',
@@ -229,10 +230,11 @@ const state = {
   inlineWaiters: [],
   saveCount: 0,
   pendingSchedules: new Map(),
+  failedSchedules: new Map(),
   saveErrorAt: 0,
   history: new Map(),
   lastSavedAt: '',
-  tempPhoto: null,
+  wallpaperVersion: '',
   avatarCrop: null,
   sourceDirty: false,
 };
@@ -250,8 +252,10 @@ function cacheEls() {
   els.railSettingsBtn = $('#appearance-btn');
   els.onlineLink = $('#online-link');
   els.rootLabel = $('#root-label');
-  els.appVersion = $('#app-version');
-  els.crumbPage = $('#crumb-page');
+  els.search = $('#page-search');
+  els.foldAll = $('#fold-all');
+  els.railToggle = $('#rail-toggle');
+  els.focusToggle = $('#focus-toggle');
   els.saveState = $('#save-state');
   els.saveLabel = $('#save-label');
   els.undo = $('#undo-btn');
@@ -259,7 +263,6 @@ function cacheEls() {
   els.source = $('#source-btn');
   els.stageTitle = $('#stage-title');
   els.stageSub = $('#stage-sub');
-  els.stageIcon = $('#stage-icon');
   els.deviceSwitch = $('#device-switch');
   els.modeSwitch = $('#mode-switch');
   els.themeToggle = $('#theme-toggle');
@@ -290,7 +293,7 @@ function updateSaveUI(forced = '') {
   if (!mode) {
     if (state.saveCount > 0) mode = 'saving';
     else if (state.pendingSchedules.size > 0) mode = 'dirty';
-    else if (state.saveErrorAt && Date.now() - state.saveErrorAt < 4000) mode = 'error';
+    else if (state.failedSchedules.size || Date.now() - state.saveErrorAt < 4000) mode = 'error';
     else mode = 'saved';
   }
   const labels = {
@@ -353,32 +356,42 @@ function enqueueTask(task) {
   return promise;
 }
 
+// 保留失败的自动保存任务，修正同一字段后替换，Ctrl+S 或离开页面时重试。
+function saveDraft(key, task) {
+  return enqueueTask(async () => {
+    try {
+      await task();
+      state.failedSchedules.delete(key);
+      state.saveErrorAt = 0;
+    } catch (error) {
+      state.failedSchedules.set(key, task);
+      throw error;
+    }
+  });
+}
+
 function scheduleSave(key, task, delay = 620) {
   const existing = state.pendingSchedules.get(key);
   if (existing) clearTimeout(existing.timer);
   const timer = setTimeout(() => {
     state.pendingSchedules.delete(key);
-    enqueueTask(task).catch(() => {});
-    updateSaveUI();
+    saveDraft(key, task).catch(() => {});
   }, delay);
   state.pendingSchedules.set(key, { timer, task });
   updateSaveUI('dirty');
 }
 
 async function flushSchedules() {
-  const entries = Array.from(state.pendingSchedules.entries());
+  const tasks = new Map(state.failedSchedules);
+  for (const [key, { timer, task }] of state.pendingSchedules) {
+    clearTimeout(timer);
+    tasks.set(key, task);
+  }
   state.pendingSchedules.clear();
-  const promises = [];
-  for (const [, entry] of entries) {
-    clearTimeout(entry.timer);
-    promises.push(enqueueTask(entry.task));
-  }
-  if (!promises.length) {
-    await saveChain.catch(() => {});
-    return state.saveErrorAt === 0 || Date.now() - state.saveErrorAt > 4000;
-  }
+  const promises = Array.from(tasks, ([key, task]) => saveDraft(key, task));
   const results = await Promise.allSettled(promises);
-  return results.every((r) => r.status === 'fulfilled');
+  await saveChain;
+  return !state.failedSchedules.size && results.every(result => result.status === 'fulfilled');
 }
 
 function pushHistory(pageId, source) {
@@ -409,11 +422,12 @@ function updateUndoButtons() {
 }
 
 function handleApiError(error) {
+  error.reported = true;
   state.saveErrorAt = Date.now();
   const message = error?.message || '保存失败';
   if (error?.conflict) {
-    toast('文件已被其它程序修改，请刷新页面后再编辑', 'error', 5200);
-    showConflictDialog();
+    toast(message, 'error', 5200);
+    if (!activeModal) showConflictDialog();
   } else {
     toast(message, 'error', 4600);
   }
@@ -435,6 +449,7 @@ async function executeOperation(op, options = {}) {
         id: pageId,
         baseHash: state.page.hash,
         op,
+        photo: options.photo,
       },
     });
     if (state.currentId !== pageId) return res;
@@ -462,7 +477,8 @@ async function executeOperation(op, options = {}) {
 }
 
 function requestOperation(op, options = {}) {
-  return enqueueTask(() => executeOperation(op, options));
+  const pageId = state.currentId;
+  return enqueueTask(() => executeOperation(op, { pageId, ...options }));
 }
 
 function updateAfterPageChange() {
@@ -475,6 +491,8 @@ function updateAfterPageChange() {
   }
   updateStageHeader();
   updateUndoButtons();
+  const date = $('#page-date-field');
+  if (date) date.textContent = state.page.meta.coverDate || parseDateFromFooter(state.page.meta.footerText);
 }
 
 /* ------------------------------------------------------------------ */
@@ -498,7 +516,7 @@ function previewUrl() {
   return `/__preview/${encoded}?dark=${state.dark ? '1' : '0'}&v=${state.page?.hash?.slice(0, 8) || Date.now()}`;
 }
 
-function showLoading(label = '正在装订页面…') {
+function showLoading(label = '正在载入页面…') {
   clearTimeout(loadingTimer);
   els.loading.hidden = false;
   els.loading.classList.remove('done');
@@ -545,6 +563,7 @@ async function loadPage(id, { replaceHash = true } = {}) {
   if (state.currentId === id && state.page) {
     if (state.appearance) {
       state.appearance = false;
+      updateStageHeader();
       renderRail();
       renderInspector();
     }
@@ -561,6 +580,7 @@ async function loadPage(id, { replaceHash = true } = {}) {
   }
 
   state.currentId = id;
+  collapsedGroups.delete(pageInfo(id).group);
   state.page = null;
   state.selection = null;
   state.iframeReady = false;
@@ -619,33 +639,16 @@ async function reloadPreview({ keepScroll = false, soft = false } = {}) {
   updateStageHeader();
 }
 
-async function reloadCurrentPageData() {
-  if (!state.currentId) return;
-  try {
-    const res = await fetchPage(state.currentId);
-    state.page = res.page;
-    updateStageHeader();
-    updateUndoButtons();
-  } catch (error) {
-    toast(error.message, 'error');
-  }
-}
-
 function updateStageHeader() {
   const info = pageInfo(state.currentId);
   if (!info) return;
   els.stageTitle.textContent = info.label;
-  els.stageIcon.innerHTML = icon(info.icon);
-  els.crumbPage.textContent = state.appearance
-    ? `${info.label} · 外观与设置`
-    : `${info.label}${state.page ? ' · 可视化编辑' : ''}`;
   els.stageSub.textContent = state.appearance
     ? '调整头像、壁纸与全站配色'
     : state.mode === 'preview'
       ? '预览模式 · 链接、照片墙可以正常交互'
       : '单击选中 · 双击文字直接编辑';
   els.deviceAddress.textContent = `${siteHost()}${publicPath(state.currentId)}`;
-  els.deviceBadge.textContent = DIMENSIONS[state.device].label;
   els.onlineLink.hidden = !state.site.url;
   els.onlineLink.href = state.site.url || '#';
 }
@@ -663,7 +666,7 @@ function siteHost() {
 /* ------------------------------------------------------------------ */
 function sendBridge(message) {
   try {
-    els.preview.contentWindow?.postMessage({ source: NS, ...message }, '*');
+    els.preview.contentWindow?.postMessage({ source: NS, ...message }, location.origin);
   } catch { /* ignore */ }
 }
 
@@ -691,7 +694,8 @@ function liveThemePayload() {
   if (lw) light['--accent-weak'] = lw;
   if (dw) dark['--accent-weak'] = dw;
   if (state.theme.wallpaper?.url) {
-    light['--wallpaper'] = `url("/${state.theme.wallpaper.url.replace(/^\.?\//, '')}")`;
+    const version = state.theme.wallpaper.url === 'assets/wallpaper.jpg' ? state.wallpaperVersion : '';
+    light['--wallpaper'] = `url("/${state.theme.wallpaper.url.replace(/^\.?\//, '')}${version}")`;
   } else {
     light['--wallpaper'] = 'none';
   }
@@ -699,7 +703,7 @@ function liveThemePayload() {
 }
 
 function onBridgeMessage(event) {
-  if (event.source !== els.preview.contentWindow) return;
+  if (event.source !== els.preview.contentWindow || event.origin !== location.origin) return;
   const data = event.data || {};
   if (data.source !== 'homepage-editor-bridge') return;
 
@@ -762,7 +766,9 @@ function onBridgeMessage(event) {
       const draft = { eid: data.eid, html: data.html };
       state.inlineDraft = null;
       if (state.page) {
-        requestOperation({ type: 'setContent', eid: draft.eid, html: draft.html }, {})
+        const pageId = state.currentId;
+        saveDraft(`text:${pageId}:${draft.eid}`, () =>
+          executeOperation({ type: 'setContent', eid: draft.eid, html: draft.html }, { pageId }))
           .catch(() => {})
           .finally(() => resolveInlineWaiters());
       } else {
@@ -782,7 +788,7 @@ function onBridgeMessage(event) {
       if (data.action === 'undo') undo();
       else if (data.action === 'redo') redo();
       else if (data.action === 'save') {
-        flushSchedules().then(() => toast('已保存到源文件', 'success', 1600));
+        flushSchedules().then(ok => { if (ok) toast('已保存到源文件', 'success', 1600); });
       }
       break;
     }
@@ -821,15 +827,22 @@ function activeDimension() {
 function fitStage() {
   if (!els.deviceStage) return;
   const dim = activeDimension();
-  const availableW = Math.max(200, els.stageViewport.clientWidth - 54);
-  const availableH = Math.max(160, els.stageViewport.clientHeight - 46);
-  const fitScale = Math.min(availableW / dim.width, availableH / dim.height, 1);
-  const scale = state.zoom || Math.max(0.22, fitScale);
+  const padding = parseFloat(getComputedStyle(els.stageViewport).paddingLeft) * 2 + 2;
+  const availableW = Math.max(200, els.stageViewport.clientWidth - padding);
+  const availableH = Math.max(160, els.stageViewport.clientHeight - padding);
+  // 桌面预览保持网页排版宽度，窗口较高时利用剩余高度显示更多正文。
+  const fitScale = state.device === 'desktop'
+    ? Math.min(1, availableW / dim.width, availableH / 660)
+    : Math.min(1, availableW / dim.width, availableH / dim.height);
+  const scale = state.zoom || Math.max(0.2, fitScale);
+  const height = state.device === 'desktop'
+    ? Math.max(660, Math.floor(availableH / Math.max(0.2, fitScale))) : dim.height;
   state.scale = scale;
   els.deviceStage.style.width = `${Math.round(dim.width * scale)}px`;
-  els.deviceStage.style.height = `${Math.round(dim.height * scale)}px`;
+  els.deviceStage.style.height = `${Math.round(height * scale)}px`;
   els.deviceFrame.style.width = `${dim.width}px`;
-  els.deviceFrame.style.height = `${dim.height}px`;
+  els.deviceFrame.style.height = `${height}px`;
+  els.deviceBadge.textContent = `${dim.width} × ${height}`;
   els.deviceFrame.style.transform = `scale(${scale})`;
   els.zoomLabel.textContent = `${Math.round(scale * 100)}%`;
   els.zoomLabel.title = state.zoom ? '点击恢复适应窗口' : '当前为适应窗口';
@@ -841,8 +854,9 @@ function setDevice(device) {
   store('hped.device', device);
   $$('#device-switch button').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.device === device);
+    btn.setAttribute('aria-pressed', btn.dataset.device === device);
   });
-  els.deviceBadge.textContent = DIMENSIONS[device].label;
+  state.zoom = null;
   requestAnimationFrame(fitStage);
 }
 
@@ -862,6 +876,7 @@ function setMode(mode) {
   store('hped.mode', state.mode);
   $$('#mode-switch button').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.mode === state.mode);
+    btn.setAttribute('aria-pressed', btn.dataset.mode === state.mode);
   });
   els.stageSub.textContent = state.appearance
     ? '调整头像、壁纸与全站配色'
@@ -888,57 +903,78 @@ function toggleTheme() {
 /* ------------------------------------------------------------------ */
 /* 侧栏与检查器开关                                                     */
 /* ------------------------------------------------------------------ */
+const collapsedGroups = new Set(['其它页面']);
+const groupLabels = { 页面: '主要页面', 书籍封面: '课程封面', 其它页面: '其他页面' };
+
 function renderRail() {
   if (!state.pages.length) return;
   const groups = new Map();
+  const query = els.search.value.toLowerCase().trim();
   for (const page of state.pages) {
     if (!groups.has(page.group)) groups.set(page.group, []);
     groups.get(page.group).push(page);
   }
+  if (state.notes.sources?.length) {
+    groups.set('笔记源', state.notes.sources.map(course => ({
+      course: course.course, label: course.title, icon: 'note', badge: course.chapters.length + ' 章',
+    })));
+  }
   const html = [];
   for (const [group, pages] of groups) {
-    html.push('<div class="rail-group">');
-    html.push(`<div class="rail-heading">${esc(group)}</div>`);
-    html.push('<div class="rail-links">');
-    for (const page of pages) {
+    const label = groupLabels[group] || group;
+    const matches = pages.filter(p => [label, p.label, p.id, p.course].join(' ').toLowerCase().includes(query));
+    if (!matches.length) continue;
+    const open = Boolean(query) || !collapsedGroups.has(group);
+    const links = matches.map(page => {
       const active = !state.appearance && page.id === state.currentId;
-      const badge = page.badge ? `<span class="page-badge">${esc(page.badge)}</span>` : '';
-      html.push(`<button type="button" class="page-link${active ? ' active' : ''}" data-page-id="${escAttr(page.id)}" title="${escAttr(page.label)}">
-        ${icon(page.icon)}<span class="page-label">${esc(page.label)}</span>${badge}
-      </button>`);
-    }
-    html.push('</div></div>');
+      const attr = page.course ? `data-notes-course="${escAttr(page.course)}"` : `data-page-id="${escAttr(page.id)}"`;
+      return `<button class="page-link${active ? ' active' : ''}" ${attr} ${active ? 'aria-current="page"' : ''} title="${escAttr(page.label)}">
+        ${icon(page.icon)}<span class="page-label">${esc(page.label)}</span>
+        ${page.badge ? `<span class="page-badge">${esc(page.badge)}</span>` : ''}
+      </button>`;
+    }).join('');
+    html.push(`<div class="rail-group">
+      <button class="rail-heading" aria-expanded="${open}" data-group="${escAttr(group)}" ${query ? 'disabled' : ''}>
+        ${icon('chevron-right')}${esc(label)}<span>${matches.length}</span>
+      </button>
+      <div class="rail-links" ${open ? '' : 'hidden'}>${links}</div>
+    </div>`);
   }
-  const sources = state.notes?.sources || [];
-  if (sources.length) {
-    html.push('<div class="rail-group rail-notes-group">');
-    html.push('<div class="rail-heading">笔记源</div>');
-    html.push('<div class="rail-links">');
-    for (const course of sources) {
-      html.push(`<button type="button" class="page-link notes-link" data-notes-course="${escAttr(course.course)}" title="${escAttr(course.title)} · Markdown 章节">
-        ${icon('note')}<span class="page-label">${esc(course.title)}</span><span class="page-badge">${course.chapters.length} 章</span>
-      </button>`);
-    }
-    html.push('</div></div>');
-  }
-  els.rail.innerHTML = html.join('');
+  els.rail.innerHTML = html.join('') || '<p class="nav-empty">未找到页面或笔记</p>';
+  const fold = [...groups.keys()].some(group => !collapsedGroups.has(group));
+  els.foldAll.innerHTML = icon(fold ? 'fold' : 'unfold');
+  els.foldAll.title = fold ? '折叠全部分组' : '展开全部分组';
+  els.foldAll.setAttribute('aria-label', els.foldAll.title);
+  els.foldAll.disabled = Boolean(query);
   els.railSettingsBtn.classList.toggle('active', state.appearance);
   updateUndoButtons();
 }
 
-function openInspectorOnNarrow() {
-  if (isNarrow()) {
-    els.app.classList.add('inspector-open');
-  }
+function setDrawer(name = '') {
+  els.app.classList.toggle('rail-open', name === 'rail');
+  els.app.classList.toggle('inspector-open', name === 'inspector');
+  els.railToggle.setAttribute('aria-expanded', name === 'rail');
+  els.inspectorToggle.setAttribute('aria-expanded', name === 'inspector');
 }
 
-function closeInspector() {
-  els.app.classList.remove('inspector-open');
+function setFocusMode(on) {
+  els.app.classList.toggle('focus-mode', on);
+  els.focusToggle.innerHTML = icon(on ? 'shrink' : 'expand');
+  els.focusToggle.title = on ? '恢复侧栏' : '展开画布';
+  els.focusToggle.setAttribute('aria-label', els.focusToggle.title);
+  els.focusToggle.setAttribute('aria-pressed', on);
+  setDrawer();
 }
+
+function openInspectorOnNarrow() {
+  if (els.app.classList.contains('focus-mode')) setFocusMode(false);
+  if (isNarrow()) setDrawer('inspector');
+}
+
+function closeInspector() { setDrawer(); }
 
 function toggleInspector() {
-  if (els.app.classList.contains('inspector-open')) closeInspector();
-  else els.app.classList.add('inspector-open');
+  setDrawer(els.app.classList.contains('inspector-open') ? '' : 'inspector');
 }
 
 /* ------------------------------------------------------------------ */
@@ -963,7 +999,8 @@ async function boot() {
     state.booted = true;
 
     els.rootLabel.textContent = state.app.rootLabel || '个人主页';
-    els.appVersion.textContent = `v${state.app.version || '1.0'}`;
+    $('#site-name').textContent = state.site.name || state.app.rootLabel;
+    $('#project-avatar').src = state.avatarUrl;
     els.onlineLink.hidden = !state.site.url;
     els.onlineLink.href = state.site.url || '#';
 
@@ -984,16 +1021,61 @@ async function boot() {
 }
 
 function bindGlobalEvents() {
+  new ResizeObserver(fitStage).observe(els.stageViewport);
+  window.matchMedia('(max-width: 760px)').addEventListener('change', () => setFocusMode(false));
+  window.matchMedia('(max-width: 1040px)').addEventListener('change', () => setDrawer());
+  // 防止文件落在上传区外时浏览器直接打开文件，丢失当前草稿。
+  for (const type of ['drop', 'dragover']) {
+    window.addEventListener(type, event => {
+      if (event.dataTransfer?.types.includes('Files')) event.preventDefault();
+    });
+  }
+  els.search.oninput = () => {
+    renderRail();
+    els.rail.parentElement.scrollTop = 0;
+  };
+  els.search.onkeydown = event => {
+    if (event.key === 'Enter' && !event.isComposing) els.rail.querySelector('.page-link')?.click();
+    if (event.key === 'Escape') {
+      event.stopPropagation();
+      els.search.value = '';
+      els.search.blur();
+      renderRail();
+    }
+  };
+  els.foldAll.onclick = () => {
+    const groups = $$('.rail-heading', els.rail);
+    const fold = groups.some(b => !collapsedGroups.has(b.dataset.group));
+    for (const button of groups) {
+      if (fold) collapsedGroups.add(button.dataset.group);
+      else collapsedGroups.delete(button.dataset.group);
+    }
+    renderRail();
+  };
+  els.rail.onclick = event => {
+    const heading = event.target.closest('[data-group]');
+    if (!heading) return;
+    const group = heading.dataset.group;
+    if (collapsedGroups.has(group)) collapsedGroups.delete(group);
+    else collapsedGroups.add(group);
+    renderRail();
+    $$('.rail-heading', els.rail).find(btn => btn.dataset.group === group)?.focus({ preventScroll: true });
+  };
+  els.focusToggle.onclick = () => setFocusMode(!els.app.classList.contains('focus-mode'));
+  els.railToggle.onclick = () => setDrawer(els.app.classList.contains('rail-open') ? '' : 'rail');
+  $('#drawer-shade').onclick = () => setDrawer();
   document.addEventListener('click', (event) => {
     const notesBtn = event.target.closest('[data-notes-course]');
     if (notesBtn) {
       event.preventDefault();
+      setDrawer();
       openNotesManager(notesBtn.dataset.notesCourse);
       return;
     }
     const pageBtn = event.target.closest('[data-page-id]');
     if (pageBtn) {
       event.preventDefault();
+      setDrawer();
       loadPage(pageBtn.dataset.pageId);
       return;
     }
@@ -1003,10 +1085,17 @@ function bindGlobalEvents() {
     switch (action) {
       case 'pdf-library':
         event.preventDefault();
-        openPdfLibrary();
+        setDrawer();
+        openPdfLibrary({
+          api, openModal, icon, escAttr, bindFileDrop, toast, enqueueTask,
+          onChange() {
+            if (['index.html', 'pdfs.html'].includes(state.currentId)) reloadPreview({ keepScroll: true, soft: true });
+          },
+        });
         break;
       case 'appearance':
         event.preventDefault();
+        setDrawer();
         toggleAppearance();
         break;
       case 'undo':
@@ -1133,40 +1222,39 @@ function bindGlobalEvents() {
   els.inspectorToggle.addEventListener('click', toggleInspector);
   els.errorRetry.addEventListener('click', () => {
     if (state.currentId) loadPage(state.currentId, { replaceHash: false });
+    else location.reload();
   });
 
   els.preview.addEventListener('load', () => {
     setTimeout(() => {
-      if (!state.iframeReady && !els.stageError.hidden) return;
+      if (!state.iframeReady && !els.error.hidden) return;
       if (!state.iframeReady) hideLoading();
     }, 700);
   });
 
   window.addEventListener('message', onBridgeMessage);
 
-  let resizeFrame = 0;
-  window.addEventListener('resize', () => {
-    if (resizeFrame) return;
-    resizeFrame = requestAnimationFrame(() => {
-      resizeFrame = 0;
-      fitStage();
-    });
-  });
-
   document.addEventListener('keydown', (event) => {
     const key = event.key.toLowerCase();
     const mod = event.metaKey || event.ctrlKey;
+    if (event.defaultPrevented || event.isComposing) return;
+    if (activeModal || state.avatarCrop) {
+      if (mod && key === 's') {
+        event.preventDefault();
+        $('#source-save')?.click();
+      }
+      if (event.key === 'Escape' && state.avatarCrop) closeCrop();
+      return;
+    }
     if (mod && key === 's') {
       event.preventDefault();
-      flushSchedules().then(() => toast('已保存到源文件', 'success', 1600));
+      if (event.target.id === 'page-title-field') event.target.blur();
+      flushSchedules().then(ok => { if (ok) toast('已保存到源文件', 'success', 1600); });
       return;
     }
     if (event.key === 'Escape') {
-      if ($('#modal-host').hidden === false) return;
-      if ($('#crop-host').hidden === false) {
-        closeCrop();
-        return;
-      }
+      if (els.app.matches('.rail-open, .inspector-open')) return setDrawer();
+      if (els.app.classList.contains('focus-mode')) return setFocusMode(false);
       if (state.inlineActive) {
         sendBridge({ type: 'commitInline' });
       } else if (state.selection) {
@@ -1179,6 +1267,13 @@ function bindGlobalEvents() {
     const target = event.target;
     const editing = target && (target.matches?.('input, textarea, [contenteditable="true"]'));
     if (editing) return;
+    if (key === '/' && !mod) {
+      event.preventDefault();
+      setFocusMode(false);
+      if (matchMedia('(max-width: 760px)').matches) setDrawer('rail');
+      els.search.focus();
+      return;
+    }
     if (mod && key === 'z') {
       event.preventDefault();
       if (event.shiftKey) redo();
@@ -1190,7 +1285,8 @@ function bindGlobalEvents() {
   });
 
   window.addEventListener('beforeunload', (event) => {
-    if (state.inlineActive || state.pendingSchedules.size || state.saveCount) {
+    if (state.inlineActive || state.pendingSchedules.size || state.failedSchedules.size || state.saveCount ||
+        state.sourceDirty || notesUI.dirty || notesUI.formDirty) {
       event.preventDefault();
       event.returnValue = '';
     }
@@ -1296,12 +1392,8 @@ function photoWallTitle(eid) {
 
 function syncCardHtml() {
   return `<div class="sync-card">
-    <div class="sync-card-head">
-      <span class="sync-card-icon">${icon('layers')}</span>
-      <strong>全站导航同步</strong>
-    </div>
-    <p>卡片版每个页面都有一份侧边栏。改好当前页的导航后，可以一键覆盖其它页面的侧边栏，并保留各页自己的高亮状态。</p>
-    <button class="btn soft small" data-action="sync-sidebar">${icon('refresh')}用当前页同步全站</button>
+    <p>将当前侧栏同步到其他页面，保留各页的导航高亮。</p>
+    <button class="btn block" data-action="sync-sidebar">${icon('refresh')}同步导航</button>
   </div>`;
 }
 
@@ -1355,104 +1447,78 @@ function overviewHtml() {
   const can = meta.can || {};
   const courseName = cover ? (state.page.id.split('/')[0] || '') : '';
   const course = cover ? state.notes.courses?.find((c) => c.course === courseName) : null;
-  const stats = cover
-    ? [
-      [`${course?.count ?? 0}`, '生成小节'],
-      [`${course?.chapters ?? 0}`, '章'],
-    ]
-    : [
-      [meta.entries || 0, bookPage ? '本小说' : '入口卡片'],
-      [meta.photos || 0, '照片'],
-    ];
-
+  const entries = meta.entryCards || [];
+  const groups = meta.photoLocations || [];
+  const courseSource = cover && state.notes.sources?.find(c => c.course === courseName);
   const tiles = [];
-  if (can.addEntry) {
-    tiles.push(bookPage
-      ? { action: 'add-book', icon: 'novel', title: '添加小说', hint: '书名 / 作者 / 链接' }
-      : { action: 'add-entry', icon: 'plus', title: '添加入口卡片', hint: '网格里的快捷入口' });
-  }
-  if (can.addPhoto) {
-    tiles.push({ action: 'add-photo', icon: 'image', title: '添加照片', hint: '自动写入照片墙' });
-  }
-  if (can.addLocation) {
-    tiles.push({ action: 'add-location', icon: 'folder', title: '新建照片分组', hint: '新地点 / 新主题' });
-  }
-  if (can.addBlock) {
-    tiles.push({ action: 'add-block', icon: 'type', title: '添加标题 / 段落', hint: '在页脚前插入内容' });
-  }
+  if (can.addEntry) tiles.push(bookPage ? ['add-book', 'novel', '添加小说'] : ['add-entry', 'grid', '入口卡片']);
+  if (can.addPhoto) tiles.push(['add-photo', 'image', '添加照片']);
+  if (can.addLocation) tiles.push(['add-location', 'folder', '新建分组']);
+  if (can.addBlock) tiles.push(['add-block', 'type', '标题 / 段落']);
 
-  return `<div class="ins-wrap">
-    <div class="ins-head">
-      <div class="ins-head-top">
-        <div class="ins-eyebrow">${icon(info?.icon || 'file')} ${cover ? '书封面' : '页面设置'}</div>
-        <button class="deselect-btn" data-action="deselect" title="收起选择（Esc）">${icon('close')}</button>
-      </div>
-      <h2 class="ins-title">${esc(info?.label || state.page.id)}</h2>
-      <p class="ins-sub">${cover ? '章节目录由笔记自动生成，这里可以改书名与简介。' : '点击预览里的文字、卡片或照片，就能在右侧修改。'}</p>
-      <div class="ins-breadcrumb">${esc(state.page.id)}</div>
-    </div>
+  const rows = entries.slice(0, 5).map(entry => {
+    const target = pageInfo(entry.href.replace(/^\.?\//, ''));
+    const label = entry.title.replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u, '');
+    return `<button class="outline-row" data-select-eid="${escAttr(entry.eid)}" title="${escAttr(entry.title)}">
+      <span class="outline-icon">${icon(target?.icon || (bookPage ? 'novel' : 'link'))}</span>
+      <span>${esc(label || entry.title || '未命名卡片')}</span>${icon('chevron-right')}
+    </button>`;
+  }).join('');
+  const photos = groups.slice(0, 5).map(group => `<button class="outline-row" data-select-eid="${escAttr(group.wallEid)}">
+    <span class="outline-icon">${icon('imageStack')}</span>
+    <span>${esc(group.title)}</span><small>${group.photos.length} 张</small>${icon('chevron-right')}
+  </button>`).join('');
 
-    <div class="ins-section">
-      <div class="overview-card">
-        <span class="overview-icon">${icon(info?.icon || 'file')}</span>
-        <div class="overview-copy">
-          <h2>${esc(info?.label || '')}</h2>
-          <p>${cover ? '整页阅读版式 · 点击任意段落可编辑' : '磨砂玻璃卡片版式'}</p>
-        </div>
-      </div>
-      <div class="stat-row">
-        ${stats.map(([value, label]) => `<div class="stat"><strong>${esc(value)}</strong><span>${esc(label)}</span></div>`).join('')}
-      </div>
-    </div>
-
-    <div class="ins-section">
-      <div class="section-title">页面属性 <span>修改即保存</span></div>
+  return `<div class="ins-wrap overview">
+    <section class="ins-section props">
+      <h2 class="ins-title">${icon('sliders')}${cover ? '封面设置' : '页面设置'}</h2>
       <div class="field">
         <label class="field-label" for="page-title-field">${cover ? '书名' : '浏览器标题'}</label>
         <input class="field-input" id="page-title-field" value="${escAttr(titleValue)}" spellcheck="false">
-        <div class="field-inline-hint">${cover ? '书名同时也是这个页面的 H1 与标签页标题。' : '这是浏览器标签上显示的文字。'}</div>
       </div>
-      <div class="field">
-        <label class="field-label" for="page-date-field">${cover ? '封面日期' : '最后更新日期'} <small>自动</small></label>
-        <input class="field-input" id="page-date-field" value="${escAttr(dateValue)}" readonly>
-        <div class="field-inline-hint">${cover ? '保存封面或修改本书笔记时自动记为当天；小节页日期也会同步更新。' : '保存页面的任意内容时自动记为当天。'}</div>
+      <div class="prop-meta">${icon('file')}源文件<code>${esc(state.page.id)}</code></div>
+      ${dateValue ? `<div class="prop-meta" title="保存时自动更新">${icon('calendar')}最后更新<time id="page-date-field">${esc(dateValue)}</time></div>` : ''}
+    </section>
+    ${entries.length ? `<section class="ins-section">
+      <div class="section-title">${bookPage ? '小说书单' : '入口卡片'} <span>${entries.length}</span>
+        <button class="text-btn" data-action="manage-entries">管理${icon('chevron-right')}</button>
       </div>
-    </div>
-
-    <div class="ins-section">
+      <div class="outline-list">${rows}</div>
+      ${entries.length > 5 ? `<button class="text-btn" data-action="manage-entries">查看全部 ${entries.length} 项</button>` : ''}
+    </section>` : ''}
+    ${groups.length ? `<section class="ins-section">
+      <div class="section-title">照片墙 <span>${meta.photos} 张</span>
+        <button class="text-btn" data-action="manage-photos">管理${icon('chevron-right')}</button>
+      </div>
+      <div class="outline-list">${photos}</div>
+    </section>` : ''}
+    ${cover ? `<section class="ins-section">
+      <div class="section-title">课程笔记 <span>${course?.count || 0} 节</span></div>
+      ${courseSource ? `<button class="btn block" data-notes-course="${escAttr(courseName)}">${icon('note')}管理笔记源文件</button>` : '<span class="section-hint">目录由课程脚本生成</span>'}
+    </section>` : ''}
+    ${state.currentId === 'pdfs.html' ? `<section class="ins-section">
+      <div class="section-title">书架内容</div>
+      <button class="btn block" data-action="pdf-library">${icon('library')}管理 PDF 文件</button>
+    </section>` : ''}
+    <section class="ins-section">
       <div class="section-title">添加内容</div>
       <div class="action-grid">
-        ${tiles.map((tile) => `<button type="button" class="action-tile" data-action="${tile.action}">
-          <span class="tile-icon">${icon(tile.icon)}</span>
-          <span class="tile-copy"><strong>${esc(tile.title)}</strong><small>${esc(tile.hint)}</small></span>
+        ${tiles.map(([action, symbol, title]) => `<button class="action-tile" data-action="${action}">
+          ${icon(symbol)}${title}
         </button>`).join('')}
       </div>
-    </div>
-
-    ${(meta.entryCards?.length || meta.photoLocations?.length) ? `<div class="ins-section">
-      <div class="section-title">页面内容 <span>增删 / 排序</span></div>
-      <div class="action-grid">
-        ${meta.entryCards?.length ? `<button type="button" class="action-tile" data-action="manage-entries">
-          <span class="tile-icon">${icon(bookPage ? 'novel' : 'grid')}</span>
-          <span class="tile-copy"><strong>${bookPage ? '管理小说书单' : '管理入口卡片'}</strong><small>${meta.entryCards.length} ${bookPage ? '本 · 编辑 / 删除' : '张 · 排序 / 删除'}</small></span>
-        </button>` : ''}
-        ${meta.photoLocations?.length ? `<button type="button" class="action-tile" data-action="manage-photos">
-          <span class="tile-icon">${icon('image')}</span>
-          <span class="tile-copy"><strong>管理照片墙</strong><small>${meta.photoLocations.length} 组 · ${meta.photoLocations.reduce((n, g) => n + (g.photos?.length || 0), 0)} 张</small></span>
-        </button>` : ''}
-      </div>
-    </div>` : ''}
-
-    ${can.syncSidebar ? `<div class="ins-section"><div class="section-title">全站导航</div>${syncCardHtml()}</div>` : ''}
-
-    <div class="ins-section">
-      <div class="tip">${icon('cursor')} 在预览中单击选中元素，<strong>双击</strong>文字可以直接编辑；拖动选择文字后会出现格式工具条。</div>
-      ${cover ? `<div class="tip" style="margin-top:7px">${icon('info')} 章节页面由 Markdown 生成，编辑器只处理封面上的介绍文字；讲义内容请继续用原来的 Markdown 流程维护。</div>` : ''}
-    </div>
+    </section>
+    ${can.syncSidebar ? `<section class="ins-section">
+      <div class="section-title">全站导航</div>
+      ${syncCardHtml()}
+    </section>` : ''}
   </div>`;
 }
 
 function bindOverview() {
+  for (const button of $$('[data-select-eid]', els.inspectorBody)) {
+    button.onclick = () => selectInPreview(button.dataset.selectEid);
+  }
   const titleField = $('#page-title-field');
   if (titleField) {
     const commit = () => {
@@ -1464,7 +1530,7 @@ function bindOverview() {
       });
     };
     titleField.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter') {
+      if (event.key === 'Enter' && !event.isComposing) {
         event.preventDefault();
         titleField.blur();
       }
@@ -1495,17 +1561,6 @@ async function commitPageTitle(value) {
     sendBridge({ type: 'setDocTitle', title: value });
     await requestOperation({ type: 'setDocTitle', title: value }, {});
   }
-}
-
-async function commitPageDate(value) {
-  if (!state.page) return;
-  if (!value) {
-    toast('请选择日期', 'error');
-    throw new Error('请选择日期');
-  }
-  sendBridge({ type: 'setFooterText', text: `最后更新：${value}` });
-  if (state.page.type === 'cover') sendBridge({ type: 'setCoverDate', date: value });
-  await requestOperation({ type: 'setFooterDate', date: value }, {});
 }
 
 /* ---------------------------- 选中元素 ---------------------------- */
@@ -1775,7 +1830,7 @@ function bindSelection(d) {
         review: draft.review,
         href: draft.href,
         newTab: draft.newTab,
-      }, {}), 680);
+      }, { pageId }), 680);
     };
     href?.addEventListener('input', () => { draft.href = href.value; sync(); schedule(); });
     title?.addEventListener('input', () => { draft.title = title.value; sync(); schedule(); });
@@ -1810,7 +1865,7 @@ function bindSelection(d) {
         desc: draft.desc,
         counts: draft.counts,
         newTab: draft.newTab,
-      }, {}), 680);
+      }, { pageId }), 680);
     };
     href?.addEventListener('input', () => { draft.href = href.value; sync(); schedule(); });
     title?.addEventListener('input', () => { draft.title = title.value; sync(); schedule(); });
@@ -1844,15 +1899,12 @@ function bindSelection(d) {
         height: draft.height,
         alt: draft.alt,
         caption: draft.caption,
-      }, {}), 680);
+      }, { pageId }), 680);
     };
     caption?.addEventListener('input', () => { draft.caption = caption.value; sync(); schedule(); });
     alt?.addEventListener('input', () => { draft.alt = alt.value; sync(); schedule(); });
     width?.addEventListener('input', () => { draft.width = width.value; sync(); schedule(); });
     height?.addEventListener('input', () => { draft.height = height.value; sync(); schedule(); });
-    window.__hpFigureDraft = draft;
-  } else {
-    window.__hpFigureDraft = null;
   }
 
   if (isLink) {
@@ -1876,7 +1928,7 @@ function bindSelection(d) {
           href: draft.href || '#',
           target: draft.newTab ? '_blank' : null,
         },
-      }, {}), 620);
+      }, { pageId }), 620);
     };
     href?.addEventListener('input', () => { draft.href = href.value; sync(); schedule(); });
     newTab?.addEventListener('change', () => { draft.newTab = newTab.checked; sync(); schedule(); });
@@ -1891,7 +1943,7 @@ function bindSelection(d) {
         type: 'setContent',
         eid: d.eid,
         html: draft.html,
-      }, {}), 680);
+      }, { pageId }), 680);
     });
   }
 }
@@ -2096,7 +2148,7 @@ async function performThemeSave() {
   }
 }
 
-async function executeThemeSave() {
+async function executeThemeSave(wallpaperImage) {
   if (!state.theme) return;
   const res = await api('/__api/theme', {
     method: 'POST',
@@ -2111,10 +2163,11 @@ async function executeThemeSave() {
         dark: state.theme.accent.dark,
       },
       wallpaper: currentWallpaperValue(),
+      wallpaperImage,
     },
   });
   state.styleHash = res.style.hash;
-  state.theme = {
+  if (!state.pendingSchedules.has('theme')) state.theme = {
     ...state.theme,
     ...res.theme,
     backgrounds: state.theme.backgrounds,
@@ -2142,44 +2195,39 @@ function setWallpaper(value) {
 }
 
 /* ---------------------------- 头像 / 图片 ---------------------------- */
-function pickFile(accept = 'image/*') {
+function pickFile() {
   return new Promise((resolve) => {
     const input = document.createElement('input');
     input.type = 'file';
-    input.accept = accept;
-    input.style.position = 'fixed';
-    input.style.left = '-9999px';
-    input.addEventListener('change', () => {
-      const file = input.files?.[0] || null;
+    input.accept = 'image/*';
+    input.hidden = true;
+    const finish = () => {
       input.remove();
-      resolve(file);
-    });
+      resolve(input.files?.[0] || null);
+    };
+    input.onchange = input.oncancel = finish;
     document.body.appendChild(input);
     input.click();
   });
 }
 
-/** 多选版 pickFile，PDF 上传等一次要挑多个文件的场景用。 */
-function pickFiles(accept = '.pdf') {
-  return new Promise((resolve) => {
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = accept;
-    input.multiple = true;
-    input.style.position = 'fixed';
-    input.style.left = '-9999px';
-    input.addEventListener('change', () => {
-      const files = Array.from(input.files || []);
-      input.remove();
-      resolve(files);
-    });
-    document.body.appendChild(input);
-    input.click();
+function bindFileDrop(target, onFiles) {
+  target.addEventListener('dragover', event => {
+    event.preventDefault();
+    target.classList.add('is-dragging');
+  });
+  target.addEventListener('dragleave', event => {
+    if (!target.contains(event.relatedTarget)) target.classList.remove('is-dragging');
+  });
+  target.addEventListener('drop', event => {
+    event.preventDefault();
+    target.classList.remove('is-dragging');
+    if (event.dataTransfer.files.length) onFiles([...event.dataTransfer.files]);
   });
 }
 
 async function loadImageSource(file) {
-  if (!file || !/^image\//.test(file.type)) {
+  if (!file?.size || !/^image\//.test(file.type)) {
     throw new Error('请选择图片文件');
   }
   try {
@@ -2252,7 +2300,7 @@ async function uploadImage(kind, dataUrl, width, height) {
 }
 
 async function avatarUploadFlow() {
-  const file = await pickFile('image/*');
+  const file = await pickFile();
   if (!file) return;
   try {
     const source = await loadImageSource(file);
@@ -2264,11 +2312,12 @@ async function avatarUploadFlow() {
 
 function closeCrop() {
   const host = $('#crop-host');
-  if (!host) return;
+  if (!host || state.avatarCrop?.saving) return;
   host.hidden = true;
   host.innerHTML = '';
   const crop = state.avatarCrop;
   if (crop?.source?.close) crop.source.close();
+  els.app.inert = false;
   state.avatarCrop = null;
 }
 
@@ -2278,6 +2327,7 @@ function openAvatarCropper(source) {
     source.close?.();
     return;
   }
+  els.app.inert = true;
   const minSide = Math.min(source.width, source.height);
   state.avatarCrop = {
     source,
@@ -2403,6 +2453,7 @@ function bindCropControls() {
   apply?.addEventListener('click', async () => {
     const crop = state.avatarCrop;
     if (!crop) return;
+    crop.saving = true;
     apply.disabled = true;
     apply.textContent = '保存中…';
     try {
@@ -2418,6 +2469,7 @@ function bindCropControls() {
       await enqueueTask(async () => {
         const res = await uploadImage('avatar', dataUrl, 512, 512);
         state.avatarUrl = `${res.url}?v=${Date.now()}`;
+        $('#project-avatar').src = state.avatarUrl;
         setSavedFlash();
         updateSaveUI();
         return res;
@@ -2425,10 +2477,12 @@ function bindCropControls() {
       sendBridge({ type: 'setAvatars', url: state.avatarUrl });
       const preview = $('#appearance-avatar');
       if (preview) preview.src = assetUrl(state.avatarUrl);
+      crop.saving = false;
       closeCrop();
       toast('头像已更新，所有页面都会使用它', 'success');
     } catch (error) {
       handleApiError(error);
+      crop.saving = false;
       apply.disabled = false;
       apply.textContent = '使用这张';
     }
@@ -2436,34 +2490,19 @@ function bindCropControls() {
 }
 
 async function wallpaperUploadFlow() {
-  const file = await pickFile('image/*');
+  const file = await pickFile();
   if (!file) return;
   try {
     const compressed = await compressImageFile(file, 2400, 0.9);
-    updateSaveUI('saving');
-    const res = await enqueueTask(async () => {
-      const uploaded = await uploadImage('wallpaper', compressed.dataUrl, compressed.width, compressed.height);
-      setSavedFlash();
-      return uploaded;
-    });
-    state.theme.wallpaper = {
-      raw: `url("${res.src}")`,
-      url: res.src,
-      none: false,
-    };
-    const existing = state.theme.backgrounds.find((b) => b.value === res.src);
-    if (existing) {
-      existing.preview = `${res.url}?v=${Date.now()}`;
-    } else {
-      state.theme.backgrounds.push({
-        id: 'uploaded',
-        label: '我的壁纸',
-        value: res.src,
-        preview: `${res.url}?v=${Date.now()}`,
-      });
-    }
+    await ensureStructuralReady();
+    await enqueueTask(() => executeThemeSave(compressed));
+    state.wallpaperVersion = '?v=' + Date.now();
+    const value = 'assets/wallpaper.jpg';
+    const preview = '/' + value + state.wallpaperVersion;
+    const existing = state.theme.backgrounds.find(item => item.value === value);
+    if (existing) existing.preview = preview;
+    else state.theme.backgrounds.push({ id: 'uploaded', label: '我的壁纸', value, preview });
     applyLiveTheme();
-    await enqueueTask(performThemeSave);
     renderInspector({ keepScroll: true });
     toast('壁纸已更换并保存', 'success');
   } catch (error) {
@@ -2477,7 +2516,12 @@ let activeModal = null;
 function openModal({ title, subtitle = '', body = '', footer = '', wide = false, cardClass = '', onMount, onClose }) {
   const host = $('#modal-host');
   if (!host) return null;
-  if (activeModal) activeModal.close(true);
+  if (activeModal) {
+    activeModal.close();
+    if (activeModal) return null;
+  }
+  const previousFocus = document.activeElement;
+  els.app.inert = true;
   host.innerHTML = `<div class="modal-card ${wide ? 'wide' : ''} ${cardClass}" role="dialog" aria-modal="true" aria-label="${escAttr(title || '对话框')}">
     <div class="modal-head">
       <div class="modal-head-copy">
@@ -2495,12 +2539,15 @@ function openModal({ title, subtitle = '', body = '', footer = '', wide = false,
   const controller = {
     root: host.firstElementChild,
     close(force = false) {
+      if (activeModal !== controller) return;
       if (!force && controller.beforeClose && controller.beforeClose() === false) return;
       if (activeModal === controller) activeModal = null;
       host.hidden = true;
       host.innerHTML = '';
       host.onclick = null;
       document.removeEventListener('keydown', onKey, true);
+      els.app.inert = false;
+      previousFocus?.focus({ preventScroll: true });
       controller.onClose?.();
     },
     onClose: null,
@@ -2509,7 +2556,7 @@ function openModal({ title, subtitle = '', body = '', footer = '', wide = false,
   activeModal = controller;
 
   const onKey = (event) => {
-    if (event.key === 'Escape') {
+    if (event.key === 'Escape' && !event.isComposing) {
       event.preventDefault();
       event.stopPropagation();
       controller.close();
@@ -2518,10 +2565,8 @@ function openModal({ title, subtitle = '', body = '', footer = '', wide = false,
 
   host.onclick = (event) => {
     if (event.target === host || event.target.closest('[data-close]')) {
-      if (event.target.closest('[data-close]') || event.target === host) {
-        event.preventDefault();
-        controller.close();
-      }
+      event.preventDefault();
+      controller.close();
     }
   };
   document.addEventListener('keydown', onKey, true);
@@ -2529,7 +2574,8 @@ function openModal({ title, subtitle = '', body = '', footer = '', wide = false,
   if (onMount) onMount(controller.root, controller);
   controller.onClose = onClose || null;
   setTimeout(() => {
-    const focusable = controller.root.querySelector('[autofocus], input:not([type="hidden"]), textarea, select');
+    if (activeModal !== controller || controller.root.contains(document.activeElement)) return;
+    const focusable = controller.root.querySelector('[autofocus], input:not([type="hidden"], [type="file"]), textarea, select') || controller.root.querySelector('button');
     focusable?.focus();
   }, 30);
   return controller;
@@ -2774,9 +2820,9 @@ function openPhotoDialog(presetWallEid = '') {
         <select class="field-select" id="photo-location">${options}</select>
       </div>
       <div class="field">
-        <label class="field-label">照片文件</label>
+        <label class="field-label" for="photo-file">照片文件</label>
         <label class="upload-drop" for="photo-file">
-          <strong>${icon('upload')}选择一张照片</strong>
+          <strong>${icon('upload')}选择照片或拖放到这里</strong>
           <span id="photo-file-name">JPG / PNG / WebP，建议不超过 15MB</span>
         </label>
         <input class="file-hidden" type="file" id="photo-file" accept="image/*">
@@ -2793,51 +2839,65 @@ function openPhotoDialog(presetWallEid = '') {
     footer: `<span class="modal-foot-hint">会写入 assets/photos/</span>
       <button type="button" class="btn ghost" data-close>取消</button>
       <button type="button" class="btn primary" id="photo-dialog-submit" disabled>添加照片</button>`,
-    onMount(root) {
+    onMount(root, controller) {
       const fileInput = $('#photo-file', root);
       const preview = $('#photo-preview', root);
       const fileNameEl = $('#photo-file-name', root);
       const submit = $('#photo-dialog-submit', root);
-      fileInput.addEventListener('change', async () => {
-        const file = fileInput.files?.[0];
-        if (!file) return;
+      let revision = 0;
+      let saving = false;
+      controller.beforeClose = () => !saving;
+      const selectFile = async files => {
+        if (saving || !files.length) return;
+        if (files.length !== 1) return toast('每次请选择一张照片', 'info');
+        const file = files[0];
+        const current = ++revision;
+        compressed = null;
+        preview.hidden = true;
         submit.disabled = true;
         fileNameEl.textContent = '正在压缩…';
         try {
-          compressed = await compressImageFile(file, 2200, 0.88);
+          const result = await compressImageFile(file);
+          if (current !== revision || !root.isConnected) return;
+          compressed = result;
           fileName = file.name;
-          preview.src = compressed.dataUrl;
+          preview.src = result.dataUrl;
           preview.hidden = false;
-          fileNameEl.textContent = `${file.name} · ${compressed.width} × ${compressed.height}`;
+          fileNameEl.textContent = file.name + ' · ' + result.width + ' × ' + result.height;
           submit.disabled = false;
         } catch (error) {
-          compressed = null;
+          if (current !== revision || !root.isConnected) return;
           fileNameEl.textContent = '读取失败，请换一张试试';
           toast(error.message, 'error');
         }
-      });
+      };
+      fileInput.onchange = () => {
+        selectFile([...fileInput.files]);
+        fileInput.value = '';
+      };
+      bindFileDrop($('.upload-drop', root), selectFile);
       submit.addEventListener('click', async () => {
-        if (!compressed) return;
+        if (!compressed || saving) return;
+        saving = true;
+        fileInput.disabled = true;
         submit.disabled = true;
         submit.textContent = '上传中…';
         try {
           await ensureStructuralReady();
-          const uploaded = await uploadImage('photo', compressed.dataUrl, compressed.width, compressed.height);
           await requestOperation({
             type: 'addPhoto',
             wallEid: $('#photo-location', root).value,
             data: {
-              src: uploaded.src,
-              width: uploaded.width,
-              height: uploaded.height,
               alt: $('#photo-alt', root).value.trim() || $('#photo-caption', root).value.trim(),
               caption: $('#photo-caption', root).value.trim(),
             },
-          }, { reload: true });
-          modal?.close();
+          }, { reload: true, photo: compressed });
+          modal?.close(true);
           toast(`照片已加入${fileName ? `：${fileName}` : ''}`, 'success');
         } catch (error) {
-          if (!/保存|写入|文件/.test(error.message || '')) toast(error.message, 'error');
+          saving = false;
+          fileInput.disabled = false;
+          if (!error.reported) toast(error.message, 'error');
           submit.disabled = false;
           submit.textContent = '添加照片';
         }
@@ -2943,40 +3003,23 @@ function openBlockDialog() {
 async function replacePhotoFlow() {
   const d = state.selection;
   if (!d?.figure) return;
-  const file = await pickFile('image/*');
+  const pageId = state.currentId;
+  const file = await pickFile();
   if (!file) return;
+  const button = $('[data-action="replace-photo"]');
+  if (button) button.disabled = true;
   try {
-    const compressed = await compressImageFile(file, 2200, 0.88);
+    const photo = await compressImageFile(file);
     await ensureStructuralReady();
-    const uploaded = await uploadImage('photo', compressed.dataUrl, compressed.width, compressed.height);
-    const draft = window.__hpFigureDraft || { ...d.figure };
-    const payload = {
-      eid: d.eid,
-      src: uploaded.src,
-      width: uploaded.width,
-      height: uploaded.height,
-      alt: draft.alt || draft.caption || '',
-      caption: draft.caption || '',
-    };
-    sendBridge({ type: 'updateFigure', payload });
-    await requestOperation({
-      type: 'setFigure',
-      ...payload,
-    }, {});
-    const thumb = $('#figure-thumb');
-    if (thumb) thumb.style.backgroundImage = `url('${assetUrl(uploaded.src)}')`;
-    const widthField = $('#figure-width');
-    const heightField = $('#figure-height');
-    if (widthField) widthField.value = uploaded.width;
-    if (heightField) heightField.value = uploaded.height;
-    if (window.__hpFigureDraft) {
-      window.__hpFigureDraft.src = uploaded.src;
-      window.__hpFigureDraft.width = uploaded.width;
-      window.__hpFigureDraft.height = uploaded.height;
+    if (state.currentId !== pageId || state.selection !== d) {
+      return toast('已切换选中的照片，请重新选择文件', 'info');
     }
-    toast('照片已替换', 'success');
+    await requestOperation({ type: 'setFigure', eid: d.eid }, { pageId, photo, reload: true });
+    toast('照片已替换，原图仍保留在项目中', 'success');
   } catch (error) {
-    handleApiError(error);
+    if (!error.reported) toast(error.message, 'error');
+  } finally {
+    if (button) button.disabled = false;
   }
 }
 
@@ -3001,7 +3044,7 @@ async function deleteSelection() {
   }
   const confirmed = await confirmDialog({
     title: '删除这个元素？',
-    message: `将从源文件中删除选中的 <strong>${esc(displayTag(d))}</strong>。这个操作可以用顶部的撤销恢复。`,
+    message: d.figure ? '将从页面移除这张照片，原图仍保留在 assets/photos/。' : `将从源文件中删除选中的 <strong>${esc(displayTag(d))}</strong>。这个操作可以用顶部的撤销恢复。`,
     confirmText: '删除',
     danger: true,
   });
@@ -3097,11 +3140,16 @@ async function openSourceModal() {
     footer: `<span class="modal-foot-hint">直接改写会跳过结构保护</span>
       <button type="button" class="btn ghost" data-close>取消</button>
       <button type="button" class="btn primary" id="source-save">保存源码</button>`,
-    onMount(root) {
+    onClose() { state.sourceDirty = false; },
+    onMount(root, controller) {
+      controller.beforeClose = () => !$('#source-save', root).disabled &&
+        (!state.sourceDirty || window.confirm('源码尚未保存，确定放弃修改吗？'));
       textarea = $('#source-text', root);
       counter = $('#source-count', root);
       textarea.value = source;
+      const initial = textarea.value;
       const updateCount = () => {
+        state.sourceDirty = textarea.value !== initial;
         if (counter) counter.textContent = `${textarea.value.length.toLocaleString('zh-CN')} 字符 · ${textarea.value.split('\n').length} 行`;
       };
       updateCount();
@@ -3116,11 +3164,13 @@ async function openSourceModal() {
         }
       });
       $('#source-save', root).addEventListener('click', async () => {
-        const next = textarea.value;
+        const next = source.includes('\r\n') ? textarea.value.replace(/\n/g, '\r\n') : textarea.value;
+        if (!state.sourceDirty) return modal?.close();
         if (!next.trim()) { toast('源文件不能为空', 'error'); return; }
         const button = $('#source-save', root);
         button.disabled = true;
         button.textContent = '保存中…';
+        textarea.readOnly = true;
         try {
           await enqueueTask(async () => {
             const before = state.page.source;
@@ -3134,13 +3184,14 @@ async function openSourceModal() {
             updateAfterPageChange();
             updateUndoButtons();
           });
-          modal?.close();
+          modal?.close(true);
           await reloadPreview({ keepScroll: false, soft: true });
           renderInspector();
           toast('源码已保存', 'success');
         } catch (error) {
           handleApiError(error);
           button.disabled = false;
+          textarea.readOnly = false;
           button.textContent = '保存源码';
         }
       });
@@ -3171,10 +3222,11 @@ async function historyStep(kind) {
   if (!stack) return;
   const from = kind === 'undo' ? stack.undo : stack.redo;
   const to = kind === 'undo' ? stack.redo : stack.undo;
-  const target = from[from.length - 1];
-  if (!target) return;
+  if (!from.length) return;
   try {
     await enqueueTask(async () => {
+      const target = from[from.length - 1];
+      if (!target || state.currentId !== pageId) return;
       const current = state.page.source;
       const res = await api('/__api/source', {
         method: 'POST',
@@ -3204,10 +3256,28 @@ function showConflictDialog() {
       <button type="button" class="btn primary" id="conflict-reload">重新载入页面</button>`,
     onMount(root) {
       $('#conflict-reload', root).addEventListener('click', async () => {
-        modal?.close();
-        await reloadCurrentPageData();
-        renderInspector();
-        await reloadPreview({ keepScroll: false, soft: true });
+        $('#conflict-reload', root).disabled = true;
+        try {
+          const [fresh, data] = await Promise.all([fetchState(true), fetchPage(state.currentId)]);
+          if (activeModal !== modal) return;
+          for (const { timer } of state.pendingSchedules.values()) clearTimeout(timer);
+          state.pendingSchedules.clear();
+          state.failedSchedules.clear();
+          state.saveErrorAt = 0;
+          modal?.close();
+          state.history.delete(data.page.id);
+          state.page = data.page;
+          state.styleHash = fresh.style.hash;
+          state.theme = fresh.theme;
+          state.avatarUrl = fresh.avatar.url;
+          $('#project-avatar').src = state.avatarUrl;
+          updateAfterPageChange();
+          updateSaveUI();
+          await reloadPreview({ keepScroll: false, soft: true });
+        } catch (error) {
+          $('#conflict-reload', root).disabled = false;
+          toast(error.message, 'error');
+        }
       });
     },
   });
@@ -3215,6 +3285,10 @@ function showConflictDialog() {
 
 function toggleAppearance() {
   if (!state.page) return;
+  if (state.appearance && isNarrow() && !els.app.classList.contains('inspector-open')) {
+    openInspectorOnNarrow();
+    return;
+  }
   if (state.inlineActive) sendBridge({ type: 'commitInline' });
   state.appearance = !state.appearance;
   if (state.appearance) {
@@ -3257,6 +3331,7 @@ const notesUI = {
   error: '',
   split: null,
   dirty: false,
+  formDirty: false,
   changed: false,
   draftSource: null,
   sectionForm: false,
@@ -3278,6 +3353,7 @@ function resetNotesUI() {
     error: '',
     split: null,
     dirty: false,
+    formDirty: false,
     changed: false,
     draftSource: null,
     sectionForm: false,
@@ -3298,7 +3374,7 @@ async function openNotesManager(course) {
     toast('这个课程还没有可管理的 Markdown 源文件', 'error');
     return;
   }
-  if (state.inlineActive) sendBridge({ type: 'commitInline' });
+  try { await ensureStructuralReady(); } catch (error) { toast(error.message, 'error'); return; }
   resetNotesUI();
   notesUI.open = true;
   notesUI.course = course;
@@ -3327,7 +3403,7 @@ async function openNotesManager(course) {
       toast('正在生成小节页，请稍等一下再关闭', 'info', 2200);
       return false;
     }
-    if (notesUI.dirty) {
+    if (notesUI.dirty || notesUI.formDirty) {
       return window.confirm('当前章节还有未保存的修改，确定关闭吗？');
     }
     return true;
@@ -3345,6 +3421,8 @@ async function loadNotesCourse(course, preferredFile = '') {
   if (!notesUI.open) return;
   const token = ++notesUI.loadToken;
   notesUI.course = course;
+  notesUI.courseData = null;
+  notesUI.formDirty = false;
   notesUI.error = '';
   notesUI.split = null;
   notesUI.chapter = null;
@@ -3392,6 +3470,7 @@ async function fetchNotesChapter(file, token = notesUI.loadToken) {
     const res = await api(`/__api/notes/chapter?course=${encodeURIComponent(course)}&file=${encodeURIComponent(file)}`);
     if (!notesUI.open || token !== notesUI.loadToken) return;
     notesUI.chapter = res.chapter;
+    notesUI.formDirty = false;
     notesUI.file = file;
     notesUI.view = 'chapter';
     notesUI.dirty = false;
@@ -3579,6 +3658,7 @@ function renderNotesManager() {
   });
   const textarea = $('#notes-source', body);
   if (textarea) {
+    textarea.readOnly = notesUI.sectionForm;
     textarea.value = notesUI.draftSource ?? chapter?.source ?? '';
     updateNotesSourceMeta(textarea);
     if (notesUI.busy) textarea.disabled = true;
@@ -3607,7 +3687,7 @@ function setNotesBusy(busy, label = '正在写入并重新生成小节页…') {
   }
   const textarea = $('#notes-source', notesUI.root);
   if (textarea) textarea.disabled = busy;
-  $$('.notes-main button, .notes-main input, .notes-main select, .notes-main textarea', notesUI.root).forEach((el) => {
+  $$('.notes-shell button, .notes-shell input, .notes-shell select, .notes-shell textarea', notesUI.root).forEach((el) => {
     if (busy) el.setAttribute('disabled', 'disabled');
     else el.removeAttribute('disabled');
   });
@@ -3618,7 +3698,7 @@ function captureNotesDraft() {
   const textarea = $('#notes-source', notesUI.root);
   if (textarea) {
     notesUI.draftSource = textarea.value;
-    notesUI.dirty = textarea.value !== (notesUI.chapter?.source || '');
+    notesUI.dirty = textarea.value !== (notesUI.chapter?.source || '').replace(/\r\n?/g, '\n');
   }
 }
 
@@ -3635,8 +3715,8 @@ function bindNotesManager(root) {
       event.preventDefault();
       if (notesUI.busy) return;
       const file = chapterBtn.dataset.noteChapter;
-      if (file === notesUI.file) return;
-      if (notesUI.dirty && !window.confirm('当前章节还有未保存的修改，切换后会丢失。继续吗？')) return;
+      if (file === notesUI.file && notesUI.view === 'chapter') return;
+      if ((notesUI.dirty || notesUI.formDirty) && !window.confirm('当前章节还有未保存的修改，切换后会丢失。继续吗？')) return;
       notesUI.draftSource = null;
       notesUI.dirty = false;
       fetchNotesChapter(file);
@@ -3667,10 +3747,6 @@ function bindNotesManager(root) {
       event.preventDefault();
       if (notesUI.busy) return;
       const index = Number(deleteSectionBtn.dataset.noteSectionDelete);
-      const section = notesUI.chapter?.sections?.[index];
-      if (!section) return;
-      const only = (notesUI.chapter.sections || []).length <= 1;
-      if (!window.confirm(`确定删除小节「${section.title}」？${only ? '\n\n这是最后一节，删除后整章会生成一个整章页面。' : ''}`)) return;
       deleteNotesSection(index);
       return;
     }
@@ -3681,7 +3757,9 @@ function bindNotesManager(root) {
     const action = actionEl.dataset.noteAction;
     switch (action) {
       case 'new-chapter':
-        if (notesUI.dirty && !window.confirm('当前章节还有未保存的修改，新建章节会离开当前编辑区。继续吗？')) return;
+        if (notesUI.view === 'new') return;
+        if ((notesUI.dirty || notesUI.formDirty) && !window.confirm('当前章节还有未保存的修改，新建章节会离开当前编辑区。继续吗？')) return;
+        notesUI.formDirty = false;
         captureNotesDraft();
         notesUI.view = 'new';
         notesUI.error = '';
@@ -3689,6 +3767,8 @@ function bindNotesManager(root) {
         renderNotesManager();
         break;
       case 'cancel-new':
+        if (notesUI.formDirty && !window.confirm('确定放弃新章节草稿吗？')) return;
+        notesUI.formDirty = false;
         notesUI.view = 'chapter';
         notesUI.error = '';
         renderNotesManager();
@@ -3697,6 +3777,7 @@ function bindNotesManager(root) {
         loadNotesCourse(notesUI.course);
         break;
       case 'retry-chapter':
+        if ((notesUI.dirty || notesUI.formDirty) && !window.confirm('重新载入会放弃草稿，继续吗？')) return;
         fetchNotesChapter(notesUI.file);
         break;
       case 'save-chapter':
@@ -3711,15 +3792,21 @@ function bindNotesManager(root) {
           toast('先保存当前源文件，再添加小节', 'info', 3000);
           return;
         }
+        if (notesUI.formDirty && !window.confirm('确定放弃新小节草稿吗？')) return;
+        notesUI.formDirty = false;
         notesUI.sectionForm = !notesUI.sectionForm;
         if (notesUI.sectionForm) {
           const order = notesUI.chapter?.data?.order || '';
-          notesUI.sectionTitle = `${order ? `${order}.` : ''}${(notesUI.chapter?.sections?.length || 0) + 1} 新小节`;
+          const numbers = notesUI.chapter.sections.map(section =>
+            Number(/^\s*§?\s*\d+\.(\d+)/.exec(section.title)?.[1]) || 0);
+          notesUI.sectionTitle = `${order ? `${order}.` : ''}${Math.max(numbers.length, ...numbers) + 1} 新小节`;
           notesUI.sectionContent = '';
         }
         renderNotesManager();
         break;
       case 'cancel-section':
+        if (notesUI.formDirty && !window.confirm('确定放弃新小节草稿吗？')) return;
+        notesUI.formDirty = false;
         notesUI.sectionForm = false;
         notesUI.sectionTitle = '';
         notesUI.sectionContent = '';
@@ -3733,7 +3820,7 @@ function bindNotesManager(root) {
   root.addEventListener('change', (event) => {
     if (event.target.id === 'notes-course-select') {
       if (notesUI.busy) return;
-      if (notesUI.dirty && !window.confirm('当前章节还有未保存的修改，切换课程后会丢失。继续吗？')) {
+      if ((notesUI.dirty || notesUI.formDirty) && !window.confirm('当前章节还有未保存的修改，切换课程后会丢失。继续吗？')) {
         event.target.value = notesUI.course;
         return;
       }
@@ -3743,9 +3830,10 @@ function bindNotesManager(root) {
   });
 
   root.addEventListener('input', (event) => {
+    if (event.target.closest('#notes-new-form, #notes-section-form')) notesUI.formDirty = true;
     if (event.target.id === 'notes-source') {
       notesUI.draftSource = event.target.value;
-      notesUI.dirty = event.target.value !== (notesUI.chapter?.source || '');
+      notesUI.dirty = event.target.value !== (notesUI.chapter?.source || '').replace(/\r\n?/g, '\n');
       updateNotesDirtyBadge();
       updateNotesSourceMeta(event.target);
     }
@@ -3780,6 +3868,7 @@ async function notesCall(path, body) {
 
 function applyNotesMutationResult(res) {
   notesUI.changed = true;
+  notesUI.formDirty = false;
   notesUI.split = res.split || null;
   if (res.course) notesUI.courseData = res.course;
   if (res.chapter) {
@@ -3795,10 +3884,11 @@ function applyNotesMutationResult(res) {
 
 async function saveNotesChapter() {
   if (notesUI.busy || !notesUI.chapter || !notesUI.open) return;
+  if (notesUI.formDirty) return toast('请先插入或取消新小节', 'info');
   const textarea = $('#notes-source', notesUI.root);
   const source = textarea ? textarea.value : notesUI.draftSource;
   if (source === null || source === undefined) return;
-  if (source === notesUI.chapter.source && !notesUI.dirty) {
+  if (source === notesUI.chapter.source.replace(/\r\n?/g, '\n') && !notesUI.dirty) {
     toast('没有新的改动', 'info', 1600);
     return;
   }
@@ -3808,14 +3898,14 @@ async function saveNotesChapter() {
     const res = await notesCall('/__api/notes/save', {
       course: notesUI.course,
       file: notesUI.file,
-      source,
+      source: notesUI.chapter.source.includes('\r\n') ? source.replace(/\r?\n/g, '\r\n') : source,
       baseHash: notesUI.chapter.hash,
     });
     applyNotesMutationResult(res);
     notesUI.busy = false;
     renderNotesManager();
     if (res.split?.ok) toast('已保存并重新生成小节页', 'success', 1900);
-    else toast('源文件已保存，但切分小节失败，请查看输出', 'error', 5600);
+    else toast('小节生成失败，请查看输出', 'error', 5600);
   } catch (error) {
     notesUI.busy = false;
     notesUI.dirty = true;
@@ -3894,13 +3984,11 @@ async function addNotesSection(form) {
 
 async function deleteNotesSection(index) {
   if (notesUI.busy || !notesUI.chapter) return;
+  if (notesUI.dirty || notesUI.formDirty) return toast('请先保存草稿，再删除小节', 'info');
   const section = notesUI.chapter.sections?.[index];
   if (!section) return;
   const confirmed = window.confirm(`确定删除小节「${section.title}」？\n\n会修改源文件并删除对应的小节页；源文件备份保存在 editor/.backups。`);
   if (!confirmed) return;
-  if (notesUI.dirty) {
-    toast('当前还有未保存修改，将按上次保存的源文件删除小节', 'info', 3600);
-  }
   setNotesBusy(true, '正在删除小节并更新页面…');
   try {
     const res = await notesCall('/__api/notes/section/delete', {
@@ -3925,6 +4013,7 @@ async function deleteNotesSection(index) {
 
 async function deleteNotesChapter() {
   if (notesUI.busy || !notesUI.chapter) return;
+  if (notesUI.dirty || notesUI.formDirty) return toast('请先保存草稿，再删除章节', 'info');
   const title = notesUI.chapter.data.title || notesUI.chapter.file;
   const confirmed = window.confirm(`确定删除章节「${title}」？\n\n会删除源文件并清理生成的小节页。备份保存在 editor/.backups，且可以用 Git 恢复。`);
   if (!confirmed) return;
@@ -3973,10 +4062,12 @@ async function refreshAfterNotesChanges() {
     updateStageHeader();
     updateUndoButtons();
     if (state.currentId && state.page &&
-        (state.currentId === 'index.html' || state.page.type === 'cover')) {
+        (['index.html', 'courses.html'].includes(state.currentId) || state.page.type === 'cover')) {
       // 笔记改动会同时修改首页页脚和课程封面日期；必须刷新当前页的 hash，
       // 否则紧接着编辑首页/封面会因旧 baseHash 被误报为冲突。
-      const res = await fetchPage(state.currentId);
+      const id = state.currentId;
+      const res = await fetchPage(id);
+      if (id !== state.currentId) return;
       state.page = res.page;
       state.selection = null;
       updateAfterPageChange();
@@ -4212,313 +4303,6 @@ function selectInPreview(eid) {
   closeModal();
   if (state.mode !== 'edit') setMode('edit');
   setTimeout(() => sendBridge({ type: 'selectEid', eid }), 120);
-}
-
-
-/* ------------------------------------------------------------------ */
-/* PDF 书架管理                                                        */
-/* ------------------------------------------------------------------ */
-const pdfUI = {
-  root: null, items: [], loaded: false, loading: false,
-  uploading: false, thumbBusy: false, status: '', lastCategory: '',
-};
-
-function openPdfLibrary() {
-  const modal = openModal({
-    title: 'PDF 书架',
-    subtitle: '上传后点「发布」，PDF 就会出现在主页的书架上。你可以随时修改标题和分类，阅读器会在本机记住阅读进度。',
-    cardClass: 'content-modal pdf-modal',
-    wide: true,
-    body: '<div class="content-manager-shell" id="pdf-manager-root"></div>',
-    footer: `<span class="modal-foot-hint">单个文件不超过 100MB（GitHub Pages 上限）</span>
-      <button type="button" class="btn ghost" data-close>关闭</button>`,
-    onMount(root) {
-      pdfUI.root = root;
-      bindPdfManager(root);
-      refreshPdfs().then(() => backfillPdfThumbs());
-    },
-  });
-  if (modal) {
-    modal.onClose = () => {
-      pdfUI.root = null;
-    };
-  }
-}
-
-async function refreshPdfs() {
-  if (!pdfUI.root || pdfUI.loading) return;
-  pdfUI.loading = true;
-  renderPdfManager();
-  try {
-    const data = await api('/__api/pdfs');
-    pdfUI.items = data.pdfs || [];
-    pdfUI.loaded = true;
-  } catch (error) {
-    toast(error.message, 'error');
-  }
-  pdfUI.loading = false;
-  renderPdfManager();
-}
-
-/* ---- 缩略图：用站点自带的 PDF.js 把第一页渲染成 JPEG 存到 pdf/thumbs/ ---- */
-let pdfjsModulePromise = null;
-
-function loadPdfjs() {
-  // 复用站点自托管的 PDF.js（编辑器服务和站点根同源，直接 import）；
-  // v6 把 canvas 渲染放进了独立的 renderer worker，rendererSrc 必须一并设置
-  if (!pdfjsModulePromise) {
-    pdfjsModulePromise = import('/pdf/viewer/build/pdf.mjs').then((lib) => {
-      lib.GlobalWorkerOptions.workerSrc = '/pdf/viewer/build/pdf.worker.mjs';
-      lib.GlobalWorkerOptions.rendererSrc = '/pdf/viewer/build/pdf.renderer.mjs';
-      return lib;
-    });
-  }
-  return pdfjsModulePromise;
-}
-
-async function generatePdfThumb(item) {
-  const lib = await loadPdfjs();
-  const url = '/pdf/' + item.file.split('/').map(encodeURIComponent).join('/');
-  // 60s 兜底：万一渲染管道在异常环境里挂死，别把整个面板卡住
-  const withTimeout = (promise, tag) => Promise.race([
-    promise,
-    new Promise((_, reject) => setTimeout(() => reject(new Error(`${tag}超时`)), 60000)),
-  ]);
-  const doc = await withTimeout(
-    lib.getDocument({
-      url,
-      cMapUrl: '/pdf/viewer/web/cmaps/',
-      cMapPacked: true,
-      standardFontDataUrl: '/pdf/viewer/web/standard_fonts/',
-    }).promise,
-    '加载 PDF ',
-  );
-  try {
-    const page = await doc.getPage(1);
-    const base = page.getViewport({ scale: 1 });
-    // 书架上显示约 120px 宽，480px 渲染保证 retina 下依然清晰
-    const scale = Math.min(2.5, 480 / base.width);
-    const viewport = page.getViewport({ scale });
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.ceil(viewport.width);
-    canvas.height = Math.ceil(viewport.height);
-    // v6 规范写法是传 canvas（不是 canvasContext），渲染走 renderer worker；
-    // 传 canvasContext 会落入 legacy 路径，实测会挂死不返回
-    await withTimeout(page.render({ canvas, viewport, background: '#ffffff' }).promise, '渲染首页 ');
-    const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
-    canvas.width = 0;
-    canvas.height = 0;
-    const data = await api('/__api/pdf/thumb', { method: 'POST', body: { file: item.file, dataUrl } });
-    if (data.thumb) item.thumb = data.thumb;
-  } finally {
-    doc.destroy();
-  }
-}
-
-async function backfillPdfThumbs() {
-  if (pdfUI.thumbBusy || pdfUI.uploading) return;
-  const missing = pdfUI.items.filter((item) => !item.thumb);
-  if (!missing.length) return;
-  pdfUI.thumbBusy = true;
-  renderPdfManager();
-  let failed = 0;
-  for (let i = 0; i < missing.length; i += 1) {
-    pdfUI.status = `正在生成缩略图 ${i + 1}/${missing.length} · ${missing[i].title}`;
-    renderPdfManager();
-    try {
-      await generatePdfThumb(missing[i]);
-    } catch (error) {
-      failed += 1;
-      console.warn('缩略图生成失败：', error);
-    }
-  }
-  pdfUI.thumbBusy = false;
-  renderPdfManager();
-  if (failed) toast(`${failed} 个 PDF 缩略图生成失败，可重新打开面板再试`, 'error', 5000);
-}
-
-function fmtPdfSize(bytes) {
-  if (!Number.isFinite(bytes) || bytes <= 0) return '';
-  if (bytes >= 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
-  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-}
-
-function renderPdfManager() {
-  if (!pdfUI.root) return;
-  const body = $('.modal-body', pdfUI.root);
-  if (!body) return;
-
-  const categories = [...new Set(pdfUI.items.map((item) => item.category).filter(Boolean))];
-  const catOptions = categories.map((c) => `<option value="${escAttr(c)}"></option>`).join('');
-  const groups = new Map();
-  for (const item of pdfUI.items) {
-    const key = item.category || '未分类';
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push(item);
-  }
-
-  let list = '';
-  for (const [category, items] of groups) {
-    list += `<div class="pdf-group"><h3>${esc(category)}<span>${items.length}</span></h3>`;
-    list += items.map((item) => `<div class="content-row" data-file="${escAttr(item.file)}">
-      <div class="content-row-main">
-        <input type="text" class="pdf-title-input" value="${escAttr(item.title)}" placeholder="标题" data-field="title">
-        <small title="${escAttr(item.file)}">${escAttr(item.file)} · ${fmtPdfSize(item.size)} · ${escAttr(item.added)}</small>
-        <input type="text" class="pdf-cat-input" list="pdf-cat-options" value="${escAttr(item.category)}" placeholder="分类（留空 = 未分类）" data-field="category">
-      </div>
-      <div class="content-row-actions">
-        <button type="button" class="btn ghost small" data-pdf-action="open" title="用内置阅读器打开">${icon('external')}打开</button>
-        <button type="button" class="icon-btn danger" data-pdf-action="delete" title="删除这个 PDF">${icon('trash')}</button>
-      </div>
-    </div>`).join('');
-    list += '</div>';
-  }
-
-  body.innerHTML = `<div class="content-manager pdf-manager">
-    <datalist id="pdf-cat-options">${catOptions}</datalist>
-    <div class="content-panel">
-      <div class="content-panel-head">
-        <div>
-          <h3>已上传的 PDF</h3>
-          <p>改标题 / 分类后失焦或回车即自动保存；「打开」用内置阅读器预览（进度只记在本机）。</p>
-        </div>
-        <div class="btn-row">
-          <input type="text" id="pdf-upload-category" list="pdf-cat-options" placeholder="上传到分类（可选）"
-            value="${escAttr(pdfUI.lastCategory)}" ${pdfUI.uploading ? 'disabled' : ''}>
-          <button type="button" class="btn primary small" data-pdf-action="upload" ${pdfUI.uploading ? 'disabled' : ''}>${icon('cloud-upload')}上传 PDF</button>
-        </div>
-      </div>
-      ${pdfUI.uploading || pdfUI.thumbBusy ? `<div class="pdf-upload-status">${esc(pdfUI.status || '正在上传…')}</div>` : ''}
-      ${pdfUI.loading && !pdfUI.loaded
-        ? '<div class="pdf-loading"><div class="spinner"></div><span>正在读取列表…</span></div>'
-        : (list || `<div class="content-empty">
-            <span>${icon('file')}</span>
-            <p>书架上还没有 PDF。上传后点右上角的「发布」，访客就能看到。</p>
-          </div>`)}
-    </div>
-  </div>`;
-  hydrateIcons(body);
-}
-
-function bindPdfManager(root) {
-  root.addEventListener('click', async (event) => {
-    const actionEl = event.target.closest('[data-pdf-action]');
-    if (!actionEl) return;
-    event.preventDefault();
-    const action = actionEl.dataset.pdfAction;
-    if (action === 'upload') {
-      pdfUploadFlow();
-      return;
-    }
-    const item = pdfUI.items.find((i) => i.file === actionEl.closest('[data-file]')?.dataset.file);
-    if (!item) return;
-    if (action === 'open') {
-      window.open(`/pdf/reader.html?file=${encodeURIComponent(item.file)}&title=${encodeURIComponent(item.title)}`, '_blank');
-      return;
-    }
-    if (action === 'delete') {
-      // 注意：这里用 window.confirm 而不是 confirmDialog —— 后者会和本面板
-      // 共用同一个 #modal-host，一弹出就会把 PDF 管理面板整个关掉。
-      const ok = window.confirm(`删除《${item.title}》？发布后线上也会一起移除；本地备份和 git 历史里仍可找回。`);
-      if (!ok) return;
-      try {
-        await api('/__api/pdf/delete', { method: 'POST', body: { file: item.file } });
-        toast('已删除，点「发布」后线上同步移除', 'success');
-        await refreshPdfs();
-      } catch (error) {
-        handleApiError(error);
-      }
-    }
-  });
-
-  // 标题 / 分类输入：失焦（change）或回车即保存
-  root.addEventListener('change', (event) => {
-    const input = event.target.closest('input[data-field]');
-    if (!input) return;
-    const file = input.closest('[data-file]')?.dataset.file;
-    if (file) savePdfMeta(file, input.dataset.field, input.value);
-  });
-  root.addEventListener('keydown', (event) => {
-    if (event.key !== 'Enter') return;
-    const input = event.target.closest('input[data-field]');
-    if (input) input.blur(); // 回车直接失焦，让 change 立刻触发
-  });
-}
-
-async function savePdfMeta(file, field, value) {
-  const item = pdfUI.items.find((i) => i.file === file);
-  if (!item || String(item[field] ?? '') === String(value ?? '').trim()) return;
-  const body = { file };
-  body[field] = value;
-  try {
-    const data = await api('/__api/pdf/update', { method: 'POST', body });
-    if (data.pdf) Object.assign(item, data.pdf);
-    toast('已保存', 'success', 1600);
-  } catch (error) {
-    handleApiError(error);
-  }
-}
-
-function postPdfBinary(file, category, onProgress) {
-  return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    // 文件名/分类放查询参数，正文直接发原始字节，几十 MB 也不用转 base64
-    xhr.open('POST', `/__api/pdf/upload?name=${encodeURIComponent(file.name)}&category=${encodeURIComponent(category)}`);
-    xhr.setRequestHeader('X-Editor-Request', '1');
-    xhr.responseType = 'json';
-    xhr.upload.addEventListener('progress', (event) => {
-      if (event.lengthComputable && onProgress) {
-        onProgress(Math.round((event.loaded / event.total) * 100));
-      }
-    });
-    xhr.addEventListener('load', () => {
-      const data = xhr.response;
-      if (xhr.status >= 200 && xhr.status < 300) resolve(data.pdf);
-      else reject(new Error(data?.error || `上传失败（${xhr.status}）`));
-    });
-    xhr.addEventListener('error', () => reject(new Error('连不上本地服务，请确认启动窗口还开着')));
-    xhr.send(file);
-  });
-}
-
-async function pdfUploadFlow() {
-  if (pdfUI.uploading) return;
-  const categoryInput = $('#pdf-upload-category', pdfUI.root);
-  if (categoryInput) pdfUI.lastCategory = categoryInput.value.trim();
-  const files = await pickFiles();
-  if (!files.length) return;
-  pdfUI.uploading = true;
-  renderPdfManager();
-  try {
-    for (const file of files) {
-      if (file.size > 100 * 1024 * 1024) {
-        toast(`${file.name} 超过 100MB（GitHub Pages 上限），已跳过`, 'error', 5000);
-        continue;
-      }
-      const saved = await postPdfBinary(file, pdfUI.lastCategory, (pct) => {
-        pdfUI.status = `正在上传 ${pct}% · ${file.name}`;
-        const line = $('.pdf-upload-status', pdfUI.root);
-        if (line) line.textContent = pdfUI.status;
-      });
-      pdfUI.status = `已上传 · ${file.name}`;
-      toast(`已上传《${saved.title}》`, 'success', 2400);
-      // 立刻给这一本生成书架缩略图；失败不打断上传流程
-      try {
-        pdfUI.status = `正在生成缩略图 · ${file.name}`;
-        renderPdfManager();
-        await generatePdfThumb(saved);
-      } catch (error) {
-        console.warn('缩略图生成失败：', error);
-      }
-    }
-    await refreshPdfs();
-  } catch (error) {
-    handleApiError(error);
-    await refreshPdfs();
-  }
-  pdfUI.uploading = false;
-  renderPdfManager();
-  backfillPdfThumbs();
 }
 
 

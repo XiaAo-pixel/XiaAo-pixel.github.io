@@ -2,9 +2,22 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { splitFrontmatter } from './html.mjs';
+import { assertSafePath } from './store.mjs';
 
 let cache = null;
 let cacheAt = 0;
+let cacheRoot = null;
+
+// ConvertTo-Json 在只有一项时可能输出单个对象，旧版也会套一层 value。
+export function sectionEntries(raw) {
+  const data = JSON.parse(raw.replace(/^\ufeff/, ''));
+  const items = data?.value ?? data;
+  return Array.isArray(items) ? items : [items];
+}
+
+export function isSectionFile(file) {
+  return typeof file === 'string' && /^ch\d{2,}-\d{2,}\.md$/i.test(file);
+}
 
 async function exists(file) {
   try {
@@ -18,6 +31,7 @@ async function exists(file) {
 async function readCoverMeta(root, course) {
   const file = path.join(root, course, 'index.html');
   try {
+    await assertSafePath(root, file);
     const raw = await fs.readFile(file, 'utf8');
     const { data } = splitFrontmatter(raw);
     return {
@@ -31,69 +45,50 @@ async function readCoverMeta(root, course) {
 
 async function readSections(root, course) {
   const dir = path.join(root, 'notes', course);
-  const sectionsFile = path.join(dir, '.sections.json');
-  let sections = [];
+  let entries;
   try {
-    const raw = await fs.readFile(sectionsFile, 'utf8');
-    const data = JSON.parse(raw.replace(/^\ufeff/, ''));
-    if (Array.isArray(data)) {
-      sections = data
-        .filter((item) => item && item.file && item.title)
-        .map((item) => ({
-          file: String(item.file),
-          src: String(item.src || ''),
-          order: String(item.order || '').trim(),
-          title: String(item.title),
-          permalink: String(item.permalink || ''),
-        }));
-    }
+    entries = (await fs.readdir(dir, { withFileTypes: true })).filter(entry => entry.isFile());
   } catch {
-    // 没有 .sections.json 时回退到扫描生成的 ch*.md，方便新克隆的仓库直接用编辑器。
-    let files = [];
-    try {
-      files = (await fs.readdir(dir)).filter((f) => /^ch\d+-\d+\.md$/i.test(f)).sort();
-    } catch {
-      files = [];
-    }
-    for (const file of files) {
-      try {
-        const raw = await fs.readFile(path.join(dir, file), 'utf8');
-        const { data } = splitFrontmatter(raw);
-        if (!data.title) continue;
-        sections.push({
-          file,
-          src: '',
-          order: String(data.order || '').trim(),
-          title: String(data.title),
-          permalink: String(data.permalink || ''),
-        });
-      } catch {
-        // 忽略单个坏文件
-      }
-    }
+    return [];
   }
 
-  // 清单记录章节顺序，搜索和笔记更新使用与 Jekyll 一致的最新元数据。
-  await Promise.all(sections.map(async (section) => {
+  // .sections.json 不提交到 Git，可能缺失或滞后。只索引磁盘上的生成页，
+  // 清单仅用于补充源文件名等信息，不能决定要读的路径。
+  const byFile = new Map();
+  if (entries.some(entry => entry.name === '.sections.json')) {
     try {
-      const raw = await fs.readFile(path.join(dir, section.file), 'utf8');
+      const raw = await fs.readFile(path.join(dir, '.sections.json'), 'utf8');
+      for (const item of sectionEntries(raw)) {
+        if (isSectionFile(item?.file)) byFile.set(item.file, item);
+      }
+    } catch { /* 损坏时从生成页恢复索引 */ }
+  }
+
+  const sections = [];
+  await Promise.all(entries.filter(entry => isSectionFile(entry.name)).map(async ({ name: file }) => {
+    try {
+      const raw = await fs.readFile(path.join(dir, file), 'utf8');
       const { data } = splitFrontmatter(raw);
-      section.title = String(data.title || section.title);
-      section.permalink = String(data.permalink || section.permalink);
-      section.date = String(data.date || '').trim().slice(0, 10);
-    } catch {
-      section.date = '';
-    }
+      const item = byFile.get(file);
+      const title = data.title || item?.title;
+      if (!title) return;
+      sections.push({
+        file,
+        src: String(item?.src || ''),
+        order: String(data.order ?? item?.order ?? '').trim(),
+        title: String(title),
+        permalink: String(data.permalink || item?.permalink || ''),
+        date: String(data.date || '').trim().slice(0, 10),
+      });
+    } catch { /* 刚被移除或读取失败的页面不显示在列表里 */ }
   }));
 
-  sections = sections.sort((a, b) => {
+  return sections.sort((a, b) => {
     const oa = Number.parseInt(a.order, 10);
     const ob = Number.parseInt(b.order, 10);
     if (Number.isFinite(oa) && Number.isFinite(ob) && oa !== ob) return oa - ob;
     return a.file.localeCompare(b.file, 'en');
   });
-
-  return sections;
 }
 
 function chapterTitle(section) {
@@ -133,10 +128,11 @@ export function invalidateNotesCache() {
 
 export async function getNotesIndex(root, { fresh = false } = {}) {
   const now = Date.now();
-  if (!fresh && cache && now - cacheAt < 2000) return cache;
+  if (!fresh && cache && cacheRoot === root && now - cacheAt < 2000) return cache;
 
   let dirs = [];
   try {
+    await assertSafePath(root, path.join(root, 'notes'));
     const entries = await fs.readdir(path.join(root, 'notes'), { withFileTypes: true });
     dirs = entries.filter((e) => e.isDirectory()).map((e) => e.name)
       .filter((name) => !name.startsWith('.') && name !== '_source');
@@ -169,6 +165,7 @@ export async function getNotesIndex(root, { fresh = false } = {}) {
   const totalSections = courses.reduce((sum, c) => sum + c.count, 0);
   cache = { courses, byCourse, totalSections, loadedAt: Date.now() };
   cacheAt = now;
+  cacheRoot = root;
   return cache;
 }
 

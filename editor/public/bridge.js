@@ -18,7 +18,7 @@
 
   function post(type, payload) {
     try {
-      parent.postMessage(Object.assign({ source: NS, type: type }, payload || {}), '*');
+      parent.postMessage(Object.assign({ source: NS, type: type }, payload || {}), location.origin);
     } catch (err) {
       /* ignore */
     }
@@ -336,6 +336,11 @@
       return;
     }
     if (targetUrl.origin === location.origin) {
+      if (targetUrl.pathname === '/pdf/reader.html' || /^\/works\/[a-z0-9-]+\/index\.html$/.test(targetUrl.pathname)) {
+        anchor.target = '_blank';
+        anchor.rel = 'noopener';
+        return;
+      }
       event.preventDefault();
       event.stopPropagation();
       post('navigate', { path: targetUrl.pathname, search: targetUrl.search });
@@ -654,6 +659,7 @@
         /* 只有真的换图才丢掉旧的 srcset/data-full；改标题时保留 */
         if (!sameSrc) {
           img.removeAttribute('srcset');
+          img.removeAttribute('sizes');
           img.removeAttribute('data-full');
         }
       }
@@ -670,7 +676,7 @@
   }
 
   function onMessage(event) {
-    if (event.source !== parent) return;
+    if (event.source !== parent || event.origin !== location.origin) return;
     var data = event.data || {};
     if (data.source !== 'homepage-editor') return;
     switch (data.type) {
