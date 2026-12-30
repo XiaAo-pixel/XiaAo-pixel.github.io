@@ -139,7 +139,11 @@
         <button type="button" class="note-action focus-toggle" data-focus-toggle aria-pressed="false">专注阅读</button>
       </div>
     </div>
+    {% if page.course == "complexanalysis" and page.kind == "note" %}
+    <h1>{{ page.title | split: "·" | last | strip }}</h1>
+    {% else %}
     <h1>{{ page.title }}</h1>
+    {% endif %}
     <p class="muted note-date">{{ page.date | date: "%Y-%m-%d" }}</p>
 
     {{ content }}

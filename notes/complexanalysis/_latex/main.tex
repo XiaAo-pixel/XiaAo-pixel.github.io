@@ -10,7 +10,12 @@
 \hypersetup{pdftitle={复变函数笔记},pdfsubject={复分析课程笔记},linkcolor=ink,urlcolor=sea}
 \setcounter{tocdepth}{1}
 \setcounter{secnumdepth}{1}
-\setlength{\parskip}{.25em plus .07em}
+\setlength{\parskip}{.2em plus .07em}
+\AtBeginDocument{%
+ \setlength{\abovedisplayskip}{8pt plus 2pt minus 3pt}%
+ \setlength{\belowdisplayskip}{8pt plus 2pt minus 3pt}%
+ \setlength{\abovedisplayshortskip}{3pt plus 2pt}%
+ \setlength{\belowdisplayshortskip}{5pt plus 2pt minus 2pt}}
 \setlength{\emergencystretch}{2em}
 \raggedbottom
 \allowdisplaybreaks[2]
@@ -20,7 +25,7 @@
  chapter={name={第,章},number=\arabic{chapter},format=\raggedright\bfseries\sffamily\color{ink}\LARGE,
   beforeskip=0pt,afterskip=15pt,aftername=\quad,aftertitle={\par\vskip 6pt{\color{sea}\hrule height 1pt}}},
  section={format=\raggedright\Large\sffamily\bfseries\color{sea},beforeskip=15pt,afterskip=7pt},
- subsection={format=\raggedright\large\sffamily\bfseries\color{ink},beforeskip=12pt,afterskip=4pt}
+ subsection={format=\raggedright\large\sffamily\bfseries\color{ink},beforeskip=10pt,afterskip=4pt}
 }
 \pagestyle{fancy}
 \fancyhf{}

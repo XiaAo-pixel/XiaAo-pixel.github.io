@@ -1,18 +1,18 @@
 % 手稿第 34--41 页
 \chapter{留数定理与辐角原理}
-\section{留数的计算}
+\section{留数定理与留数的计算}
 
-\subsection{积分只留下哪一项}
+\subsection{留数及其积分表示}
 \begin{definition}{留数}
-设 $a$ 是 $f$ 的孤立奇点。$f$ 在 $a$ 的 Laurent 展开中 $(z-a)^{-1}$ 的系数称为留数，记作
+设 $a$ 为 $f$ 的孤立奇点。$f$ 在 $a$ 处的 Laurent 展开中 $(z-a)^{-1}$ 的系数称为 $f$ 在 $a$ 处的\textbf{留数}，记为
 \[
  \operatorname{Res}(f,a)=c_{-1}
  \allowbreak =\frac1{2\pi i}\int_{|z-a|=\rho} f(z)\,dz.
 \]
-圆周取逆时针方向，$\rho$ 足够小，使围住的去心圆盘内没有其他奇点。
+其中 $\rho>0$ 充分小，使 $f$ 在 $0<|z-a|\le\rho$ 上全纯，积分圆周取逆时针方向。
 \end{definition}
 
-从几何级数得来的 Laurent 展开只在相应圆环内有效。要算一条较远的边界上的积分，不能把局部展开直接代到边界上去。应先把积分移到小圆周上。
+留数的积分表示由 Laurent 系数公式得到。对于包含若干孤立奇点的区域，边界积分可表示为各奇点邻域内的圆周积分之和。
 
 \begin{theorem}{留数定理}
 设 $\Omega$ 是有界区域，边界由有限条分段光滑简单闭曲线组成，取正向。若 $f$ 在 $\overline\Omega$ 的邻域内除 $\Omega$ 中有限个孤立奇点 $a_1,\ldots,a_m$ 外全纯，则
@@ -23,7 +23,12 @@
 \end{theorem}
 
 \begin{proof}
-在各 $a_j$ 周围挖去互不相交、闭包包含在 $\Omega$ 内的小圆盘。剩下的区域上应用 Cauchy 积分定理，边界积分为零。各小圆在新边界中按顺时针走，移到等号右边后恰为各自的逆时针积分。
+取两两不交的闭圆盘 $\overline{B(a_j,\rho_j)}\subset\Omega$，令 $\Gamma_j$ 为各圆盘的正向边界。从 $\Omega$ 中除去这些闭圆盘，所得区域的内边界为 $-\Gamma_j$。由 Cauchy 积分定理得
+\[
+ \int_{\partial\Omega} f(z)\,dz
+ \allowbreak=\sum_{j=1}^m\int_{\Gamma_j} f(z)\,dz.
+\]
+代入留数的积分表示即得结论。
 \end{proof}
 
 一般地，设 $D$ 单连通，$f$ 在 $D$ 中除有限个孤立奇点 $a_j$ 外全纯。若 $\gamma$ 是 $D$ 内避开各 $a_j$ 的任意闭路，则
@@ -31,10 +36,12 @@
  \frac1{2\pi i}\int_\gamma f(z)\,dz
  =\sum_j\operatorname{Ind}(\gamma,a_j)\operatorname{Res}(f,a_j).
 \]
-事实上，减去各点的全部主部后，余项在 $D$ 内全纯。每个主部在去掉相应奇点的整个平面上内闭一致收敛，逐项积分，除一次负幂外都有单值原函数。因此只减去一次负幂项后，所得函数在挖掉奇点的区域上也有原函数，却未必能延拓过奇点。例如 $1/z^2$ 的留数为零，原函数是 $-1/z$。
+事实上，$f$ 减去各奇点的主部后可全纯延拓至 $D$，其沿 $\gamma$ 的积分为零。每个主部在除去相应奇点的平面上内闭一致收敛，故可逐项积分。其中 $(z-a_j)^{-m}$（$m\ge2$）有单值原函数，而 $(z-a_j)^{-1}$ 的积分为 $2\pi i\operatorname{Ind}(\gamma,a_j)$。因此上式成立。
 
-\subsection{极点与本性奇点}
-若 $a$ 是 $m$ 阶极点，令 $g(z)=(z-a)^mf(z)$ 并在 $a$ 处补值。把 $g$ 展开，$f$ 的一次负幂项来自 $g$ 的第 $m-1$ 次项，故
+特别地，若各奇点的留数均为零，则 $f$ 在 $D\setminus\{a_1,\ldots,a_m\}$ 上有单值原函数。此条件并不蕴含各奇点可去。例如 $1/z^2$ 在原点有二阶极点，其留数为零，在去心平面上的原函数为 $-1/z$。
+
+\subsection{极点处的留数公式}
+设 $a$ 为 $m$ 阶极点，将 $g(z)=(z-a)^mf(z)$ 全纯延拓至 $a$。由 $g$ 在 $a$ 处的 Taylor 展开知，$f$ 的留数等于 $g$ 的展开式中 $(z-a)^{m-1}$ 的系数，即
 \[
  \operatorname{Res}(f,a)=\frac{g^{(m-1)}(a)}{(m-1)!}.
 \]
@@ -44,36 +51,36 @@
  \lim_{z\to a}\frac{p(z)}{(q(z)-q(a))/(z-a)}\allowbreak =\frac{p(a)}{q'(a)}.
 \]
 
-\begin{example}{三种算法}
-$1/(1+z^2)$ 在 $i,-i$ 的留数分别为 $1/(2i),-1/(2i)$。对二阶极点，$e^z/(z-1)^2$ 在 $1$ 的留数是 $(e^z)'|_{z=1}=e$。
+\begin{example}{极点与本性奇点处的留数}
+函数 $1/(1+z^2)$ 在单极点 $i,-i$ 处的留数分别为 $1/(2i),-1/(2i)$。函数 $e^z/(z-1)^2$ 在二阶极点 $1$ 处的留数为 $(e^z)'|_{z=1}=e$。
 
-对 $e^{z+1/z}$，原点是本性奇点。乘开两个指数级数，$z^n$ 必须配 $z^{-n-1}$，所以
+函数 $e^{z+1/z}$ 在原点有本性奇点。在 $e^z$ 与 $e^{1/z}$ 的级数乘积中，$z^{-1}$ 的系数由 $z^n$ 项与 $z^{-n-1}$ 项相乘后求和得到，故
 \[
  \operatorname{Res}(e^{z+1/z},0)=\sum_{n=0}^\infty\frac1{n!(n+1)!}.
 \]
-两级数在任一固定小圆周上都绝对一致收敛，故可这样收集同次项。
+两级数在任意固定的圆周 $|z|=\rho>0$ 上均绝对且一致收敛，故上述乘法与求和合法。
 \end{example}
 
 \subsection{无穷远点的留数}
-设 $f$ 在某个圆外全纯。围绕 $\infty$ 的正向在 $z$ 平面中是顺时针，故取足够大的 $R$，
+设 $f$ 在某圆盘外全纯。在 $z$ 平面内，无穷远点的正向围道取顺时针方向。取充分大的 $R$，以逆时针为圆周积分的正向，定义
 \[
  \operatorname{Res}(f,\infty)
  =-\frac1{2\pi i}\int_{|z|=R}f(z)\,dz
  \allowbreak =-\operatorname{Res}\left(\frac{f(1/\zeta)}{\zeta^2},0\right).
 \]
-第二式中的 $\zeta^{-2}$ 来自 $dz=-d\zeta/\zeta^2$。若全平面上只有有限个孤立奇点，有限点留数之和与无穷远点的留数互为相反数。第 8.1 节的例子中，大圆外 $z^{-1}$ 的系数为 $-1$，故无穷远处的留数是 $1$。
+最后一个等式由换元 $z=1/\zeta$，$dz=-d\zeta/\zeta^2$ 得到。若 $f$ 在有限平面上除有限个孤立奇点外全纯，则各有限点的留数之和与无穷远点的留数互为相反数。例如，第 8.1 节中有理函数在 $|z|>2$ 上的 Laurent 展开中 $z^{-1}$ 的系数为 $-1$，故无穷远点的留数为 $1$。
 
 \section{对数导数与辐角原理}
 
-\subsection{为什么要取对数导数}
-设 $f$ 在 $a$ 附近亚纯且不恒为零，写 $f(z)=(z-a)^k g(z)$，其中 $k\in\mathbb Z$，$g$ 在 $a$ 全纯且非零。无须事先选定 $\log f$ 的分支，直接求导便有
+\subsection{对数导数的留数}
+设 $f$ 在 $a$ 的邻域内亚纯且不恒为零。令 $f(z)=(z-a)^k g(z)$，其中 $k\in\mathbb Z$，$g$ 在 $a$ 处全纯且非零。称 $f'/f$ 为 $f$ 的\textbf{对数导数}。由乘积求导公式得
 \[
  \frac{f'}{f}=\frac{k}{z-a}+\frac{g'}g.
 \]
-若 $a$ 为零点，留数就是零点的阶。若 $a$ 为极点，留数恰是极点阶数的相反数。
+因此 $\operatorname{Res}(f'/f,a)=k$。当 $a$ 为零点时，$k$ 为零点的阶数。当 $a$ 为极点时，$k$ 为极点阶数的相反数。
 
 \begin{theorem}{辐角原理}
-设 $f$ 在有界区域 $\Omega$ 的闭包附近亚纯，在分段光滑正向边界上无零点也无极点。记内部零点与极点的数目为 $N,P$，均按重数计。则
+设 $\Omega$ 为有界区域，其边界由有限条分段光滑简单闭曲线组成，取正向。设 $f$ 在 $\overline\Omega$ 的邻域内亚纯，且在边界上无零点和极点。记内部零点与极点的数目分别为 $N,P$，均按重数计。则
 \[
  N-P=\frac1{2\pi i}\int_{\partial\Omega}\frac{f'(z)}{f(z)}\,dz
      \allowbreak =\frac1{2\pi}\Delta_{\partial\Omega}\arg f.
@@ -81,66 +88,68 @@ $1/(1+z^2)$ 在 $i,-i$ 的留数分别为 $1/(2i),-1/(2i)$。对二阶极点，$
 \end{theorem}
 
 \begin{proof}
-第一个等式由留数定理及上面的局部分解得到。在每段路径上令 $w=f(z)$，则 $f'(z)\,dz/f(z)=dw/w$。沿像曲线连续选取辐角，每个闭分支走完后 $\log|w|$ 的增量为零，剩下 $i$ 倍的辐角增量。对所有边界分支相加即可。
+第一式由留数定理及对数导数的局部分解得到。沿每一边界分支作代换 $w=f(z)$，则 $f'(z)\,dz/f(z)=dw/w$。沿像曲线连续选取辐角，由于闭路上 $\log|w|$ 的增量为零，故 $dw/w$ 的积分等于 $i$ 倍的辐角增量。对所有边界分支求和即得第二式。
 \end{proof}
 
-\begin{example}{极点使绕数减少}
-取 $f(z)=(z-1)^3/(z+1)^2$。沿 $|z|=2$ 逆时针一周，分子辐角增加 $6\pi$，分母增加 $4\pi$，故 $f$ 的辐角只增加 $2\pi$。若把原来的圆走两遍，所得积分也加倍，不能再只数一遍内部的零点和极点。
+\begin{example}{有理函数的辐角增量}
+取 $f(z)=(z-1)^3/(z+1)^2$。在正向圆周 $|z|=2$ 上，分子与分母的辐角增量分别为 $6\pi$ 和 $4\pi$，故 $f$ 的辐角增量为 $2\pi$，相应的 $N-P=3-2=1$。若积分路径为该圆周的二重遍历，则两点处的绕数均为 $2$，辐角增量为 $4\pi$。
 \end{example}
 
-\subsection{原像个数怎样计数}
+\subsection{原像的重数}
 设 $f$ 在 $\overline D$ 附近全纯且非常值，$D$ 有界，边界分段光滑。对 $w\notin f(\partial D)$，方程 $f(z)=w$ 在 $D$ 中的解数（计重数）为
 \[
  N(w)=\frac1{2\pi i}\int_{\partial D}\frac{f'(z)}{f(z)-w}\,dz.
 \]
-它在 $\mathbb C\setminus f(\partial D)$ 上连续又只取整数值，故在各连通分支上为常数。若 $f(\partial D)\subset\partial f(D)$，则 $N(w)$ 在 $f(D)$ 中恒定。若 $f$ 只连续到边界，可在内部将所有原像圈在有限个互不相交的小圆盘中，余下的紧集上 $|f-w|$ 有正下界，故在 $w$ 附近仍可用这些小圆盘计数。
+函数 $N$ 在 $\mathbb C\setminus f(\partial D)$ 上连续且仅取整数值，故在各连通分支上为常数。若 $f(\partial D)\subset\partial f(D)$，则 $N(w)$ 在 $f(D)$ 中为常数。
 
-球面上也有相同的结论。设非常值有理函数 $T=P/Q$ 已约分，$d=\max(\deg P,\deg Q)$。对有限的 $w$，有限原像由 $P-wQ$ 的根给出。若该多项式次数为 $k<d$，把 $z=1/\zeta$ 代入可知 $\infty$ 是一个重数为 $d-k$ 的原像。对 $w=\infty$ 则数 $Q$ 的根，并补上 $\infty$ 处可能的极点。故每个值都有 $d$ 个原像，按重数计。例如 $z^2$ 对 $0$ 只有一个不同的原像，但应计两次。
+若仅设 $f\in H(D)\cap C(\overline D)$，上述局部常值性仍成立。事实上，对固定的 $w\notin f(\partial D)$，$f-w$ 的零点集为 $D$ 的紧子集，故只有有限个零点。取 $D$ 内互不相交的闭圆盘，使每个零点分别位于一个圆盘的内部。除去这些圆盘的内部后，$|f-w|$ 在余下的紧集上有正下界。因此当 $w'$ 充分接近 $w$ 时，$w'$ 的原像均在这些圆盘内，对各圆周应用上式即得结论。
+
+设 $T=P/Q$ 为既约的非常值有理函数，$d=\max(\deg P,\deg Q)$。对有限的 $w$，有限原像为 $P-wQ$ 的根。若此多项式的次数 $k<d$，以 $\zeta=1/z$ 为局部坐标，可知 $\infty$ 为重数 $d-k$ 的原像。当 $w=\infty$ 时，有限原像为 $Q$ 的根，无穷远处的极点阶数为 $d-\deg Q$（差为零时无极点）。故在 Riemann 球面上，每个值均有 $d$ 个原像，按重数计。例如，$z\mapsto z^2$ 的值 $0$ 只有一个原像 $0$，其重数为二。
 
 \section{Rouché 定理与 Hurwitz 定理}
 
-\subsection{用边界上的估计数零点}
+\subsection{零点数的比较}
 \begin{theorem}{Rouché 比较定理}
 设 $D$ 有界，边界由有限条分段光滑简单闭曲线组成，$f,g\in H(D)\cap C(\overline D)$。若边界上处处 $|g|<|f|$，则 $f$ 与 $f+g$ 在 $D$ 内的零点数相同，均计重数。
 \end{theorem}
 
 \begin{proof}
-当两个函数在闭区域附近全纯时，边界上
+设 $f,g$ 在 $\overline D$ 的邻域内全纯。在 $\partial D$ 上有
 \[
  \psi=\frac{f+g}{f}=1+\frac gf\in B(1,1).
 \]
-这条像曲线关于原点的绕数为零，所以 $\Delta\arg\psi=0$。又 $\psi'/\psi=(f+g)'/(f+g)-f'/f$，用辐角原理便得结论。
+因此各边界分支的像关于原点的绕数均为零，故 $\Delta\arg\psi=0$。由 $\psi'/\psi=(f+g)'/(f+g)-f'/f$ 及辐角原理得结论。
 
-若只连续到边界，令 $F_t=f+tg$，$0\le t\le1$。每个 $F_t$ 在边界上都无零点。固定 $t_0$，用互不相交的小闭圆盘把 $F_{t_0}$ 的零点逐个圈在内部，圆盘都取在 $D$ 中。从 $\overline D$ 挖去这些圆盘的内部，余下的紧集上 $|F_{t_0}|$ 有正下界。只要 $t$ 充分靠近 $t_0$，就有 $|F_t-F_{t_0}|<|F_{t_0}|$ 在该紧集上成立。于是圆盘外没有新零点，各圆盘内由已证情形知零点数不变。总数关于 $t$ 局部常值，在区间 $[0,1]$ 上便是常数。
+对一般情形，令 $F_t=f+tg$，$0\le t\le1$。由假设，$F_t$ 在边界上无零点。固定 $t_0\in[0,1]$，在 $D$ 内取两两不交的闭圆盘，使 $F_{t_0}$ 的各个零点分别位于相应的圆盘内部。由紧性，$|F_{t_0}|$ 在 $\overline D$ 除去这些圆盘内部后的集合 $K$ 上有正下界。当 $t$ 充分接近 $t_0$ 时，在 $K$ 上有 $|F_t-F_{t_0}|<|F_{t_0}|$。因此 $F_t$ 在 $K$ 上无零点，各圆盘内的零点数由已证情形知亦保持不变。故 $F_t$ 的零点总数关于 $t$ 局部常值，由 $[0,1]$ 的连通性知其为常数。
 \end{proof}
 
-\begin{example}{数一数圆环里的根}
-求 $P(z)=z^5+3z+1$ 在 $1<|z|<2$ 内的零点数。小圆上 $|z^5+1|\le2<3=|3z|$，故小圆内有一个根。大圆上 $|3z+1|\le7<32=|z^5|$，故大圆内有五个根。两条圆周上均无零点，相减得四个。
+\begin{example}{多项式在圆环内的零点数}
+求 $P(z)=z^5+3z+1$ 在 $1<|z|<2$ 内的零点数。在 $|z|=1$ 上有 $|z^5+1|\le2<3=|3z|$，故 $|z|<1$ 内有一个零点。在 $|z|=2$ 上有 $|3z+1|\le7<32=|z^5|$，故 $|z|<2$ 内有五个零点。两圆周上均无零点，故所给圆环内有四个零点。
 \end{example}
 
-同理，对 $P(z)=a_nz^n+\cdots+a_0$，在充分大的圆上低次项之和的模严格小于 $|a_nz^n|$，所以 $P$ 和 $a_nz^n$ 一样有 $n$ 个零点。这又给出代数基本定理的一种证明。
+同理，对 $P(z)=a_nz^n+\cdots+a_0$，在充分大的圆周上低次项之和的模严格小于 $|a_nz^n|$。故 $P$ 与 $a_nz^n$ 在该圆周内的零点数同为 $n$。由此亦得代数基本定理。
 
-\subsection{再证局部分支覆盖}
+\subsection{局部分支覆盖定理}
 若 $f-w_0$ 在 $a$ 有 $m$ 阶零点，取 $\delta>0$ 充分小，使 $f-w_0$ 和 $f'$ 在 $0<|z-a|\le\delta$ 上都不为零。令
 \[
  \varepsilon=\min_{|z-a|=\delta}|f(z)-w_0|>0.
 \]
-对 $0<|w-w_0|<\varepsilon$，把 $f-w=(f-w_0)+(w_0-w)$ 看成常数扰动，Rouché 定理给出盘内有 $m$ 个解。由于它们不同于 $a$，且 $f'$ 在这些点非零，故全是单根。于是 $B(w_0,\varepsilon)\subset f(B(a,\delta))$，也就再一次证明了开映射定理。
+当 $0<|w-w_0|<\varepsilon$ 时，在 $|z-a|=\delta$ 上有 $|w_0-w|<|f(z)-w_0|$。由 Rouché 定理，$f-w$ 与 $f-w_0$ 在圆盘内均有 $m$ 个零点。前者的零点均异于 $a$，且 $f'$ 在这些点非零，故均为单零点。因此 $B(w_0,\varepsilon)\subset f(B(a,\delta))$，由此亦得开映射定理。
 
 \subsection{全纯函数列的零点}
 \begin{theorem}{Hurwitz 定理}
-设 $f_n\in H(D)$ 内闭一致收敛到 $f\not\equiv0$。若简单闭曲线 $\gamma$ 连同内部包含在 $D$ 中，且 $f$ 在 $\gamma$ 上没有零点，则充分大的 $n$ 使 $f_n,f$ 在 $\gamma$ 内的零点数相同，均计重数。
+设 $f_n\in H(D)$ 内闭一致收敛到 $f\not\equiv0$。若简单闭曲线 $\gamma$ 连同内部包含在 $D$ 中，且 $f$ 在 $\gamma$ 上无零点，则对充分大的 $n$， $f_n,f$ 在 $\gamma$ 内的零点数相同，均计重数。
 \end{theorem}
 
 \begin{proof}
-$f$ 全纯且 $\min_\gamma|f|>0$。取 $n$ 充分大，使 $\max_\gamma|f_n-f|<\min_\gamma|f|$。比较 $f$ 和 $f+(f_n-f)$ 即可。上面的参数证明只用了闭包的紧性，故对一般 Jordan 曲线同样适用。
+由 Weierstrass 收敛定理，$f$ 全纯。由于 $\min_\gamma|f|>0$，对充分大的 $n$ 有 $\max_\gamma|f_n-f|<\min_\gamma|f|$。对 $f$ 和 $f_n-f$ 应用 Rouché 定理即得结论。对一般 Jordan 曲线，上述参数法仅用到闭包的紧性及内部小圆周上的辐角原理，故结论仍成立。
 \end{proof}
 
-若各 $f_n$ 均无零点，则极限或者无零点，或者恒为零。若各 $f_n$ 均单叶，则极限或者单叶，或者为常数。事实上，若非常值的 $f$ 在不同点 $a,b$ 都等于 $w$，取两个互不相交的小闭圆盘，分别只含 $f-w$ 的这一个零点。由 Hurwitz 定理，充分大的 $n$ 使 $f_n-w$ 在两盘内各有零点，与单叶性矛盾。例 $f_n(z)=z/n$ 说明常数的情形不能排除。
+若各 $f_n$ 均无零点，则极限或无零点，或恒为零。若各 $f_n$ 均单叶，则极限或单叶，或为常数。事实上，设非常值函数 $f$ 在不同点 $a,b$ 处取同一值 $w$。取两个互不相交且分别以 $a,b$ 为圆心的闭圆盘，使其各含 $f-w$ 的唯一零点。由 Hurwitz 定理，对充分大的 $n$，$f_n-w$ 在两圆盘内各有零点，与单叶性矛盾。函数列 $f_n(z)=z/n$ 在复平面上均单叶，且内闭一致收敛于常数零。
 
-\section{大圆弧、小圆弧与实积分}
+\section{留数定理在实积分计算中的应用}
 
-\subsection{闭合路径选哪一边}
+\subsection{大圆弧上的积分估计}
 \begin{lemma}{Jordan 大圆弧引理}
 设 $\alpha>0$，在上半圆弧 $\Gamma_R:z=Re^{it}$（$0\le t\le\pi$）上 $g$ 连续，且 $M_R=\max_{\Gamma_R}|g|\to0$。则
 \[
@@ -155,41 +164,41 @@ $f$ 全纯且 $\min_\gamma|f|>0$。取 $n$ 充分大，使 $\max_\gamma|f_n-f|<\
  \allowbreak \le 2RM_R\int_0^{\pi/2}e^{-2\alpha Rt/\pi}\,dt
  \allowbreak \le\frac{\pi M_R}{\alpha}.
 \]
-若 $\alpha<0$，则应取下半圆，同时注意闭路的方向。
+由 $M_R\to0$ 得结论。若 $\alpha<0$，相应估计在下半圆弧上成立。此时由实轴上从 $-R$ 至 $R$ 的线段和下半圆弧组成的闭路为顺时针方向。
 \end{proof}
 
 \begin{example}{有理函数的 Fourier 积分}
-当 $\alpha>0$，取 $g(z)=1/(1+z^2)$，闭合到上半平面，只有 $i$ 一个极点。由留数定理和大圆弧引理，
+设 $\alpha>0$，$g(z)=1/(1+z^2)$。函数 $e^{i\alpha z}g(z)$ 在上半平面内仅有单极点 $i$。在上半圆域的正向边界上应用留数定理，由 Jordan 大圆弧引理得
 \[
  \int_{-\infty}^{\infty}\frac{e^{i\alpha x}}{1+x^2}\,dx
  =2\pi i\frac{e^{-\alpha}}{2i}=\pi e^{-\alpha}.
 \]
-取实部，再用偶性与 $\alpha=0$ 时的直接积分，得对所有实数 $\alpha$ 都有
+取实部，利用余弦函数的偶性，并计入 $\alpha=0$ 时的积分值，得对任意 $\alpha\in\mathbb R$ 均有
 \[
  \int_0^\infty\frac{\cos(\alpha x)}{1+x^2}\,dx=\frac{\pi}{2}e^{-|\alpha|}.
 \]
 \end{example}
 
-\subsection{绕开实轴上的奇点}
-若 $(z-a)F(z)\to c$，沿 $z=a+\rho e^{it}$ 从 $t=\theta_1$ 走到 $\theta_2$，则
+\subsection{小圆弧上的积分极限}
+设 $\lim_{z\to a}(z-a)F(z)=c$。取有向圆弧 $\gamma_\rho:z=a+\rho e^{it}$，参数 $t$ 由 $\theta_1$ 变至 $\theta_2$，则当 $\rho\downarrow0$ 时，
 \[
  \int_{\gamma_\rho}F(z)\,dz
  =i\int_{\theta_1}^{\theta_2}(z-a)F(z)\,dt
  \allowbreak \longrightarrow i(\theta_2-\theta_1)c.
 \]
-因此沿上半圆从左向右绕开单极点，贡献为 $-i\pi c$。这个负号来自顺时针方向。
+特别地，若 $a$ 为实轴上的单极点，$c$ 为其留数，则沿上半圆弧由左至右积分时，$\theta_1=\pi$，$\theta_2=0$，积分的极限为 $-i\pi c$。
 
-\illustration{jordan}{上半平面的积分路径。小弧从左到右绕开原点，大弧从右到左闭合。}
+\illustration{jordan}{Dirichlet 积分的围道及其定向}
 
 \begin{example}{Dirichlet 积分}
-取 $F(z)=e^{iz}/z$。图中的闭路内没有奇点，故
+取 $F(z)=e^{iz}/z$。图中围道内部无奇点，故
 \[
  \int_{-R}^{-\rho}F(x)\,dx+\int_{\gamma_\rho}F(z)\,dz
  \allowbreak +\int_\rho^R F(x)\,dx+\int_{\Gamma_R}F(z)\,dz=0.
 \]
-大弧积分趋于零，小弧积分趋于 $-i\pi$。实轴上两段合起来恰是 $2i\int_\rho^R(\sin x)/x\,dx$，于是
+当 $R\to\infty$、$\rho\downarrow0$ 时，大圆弧积分趋于零，小圆弧积分趋于 $-i\pi$。实轴上两段积分之和为 $2i\int_\rho^R(\sin x)/x\,dx$，故
 \[
  \int_0^\infty\frac{\sin x}{x}\,dx=\frac\pi2.
 \]
-这里把两段合并后实部正好抵消。原来的 $e^{ix}/x$ 在零点要按对称主值理解，而 $\sin x/x$ 在零点可去，在无穷远处由 Dirichlet 判别法收敛。
+函数 $e^{ix}/x$ 在原点处的积分按 Cauchy 主值理解。函数 $\sin x/x$ 在原点处的奇点可去，其在无穷远处的反常积分由 Dirichlet 判别法收敛。
 \end{example}

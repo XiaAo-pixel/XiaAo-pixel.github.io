@@ -9,15 +9,15 @@ date: 2026-12-30
 
 ## 11.1 Gamma 函数的延拓与反射公式
 
-### 积分何时给出全纯函数
+### Gamma 函数的定义与递推公式
 
-对实数 $$t>0$$，约定 $$t^s=e^{s\ln t}$$，其中 $$\ln t$$ 为实对数。记 $$s=\sigma+i\tau$$，于是 $$\vert t^s\vert=t^\sigma$$。定义
+设 $$s=\sigma+i\tau$$。对 $$t>0$$，约定 $$t^s=e^{s\ln t}$$，则 $$\vert t^s\vert=t^\sigma$$。定义 Gamma 函数为
 
 $$
 \Gamma(s)=\int_0^\infty e^{-t}t^{s-1}\,dt,\qquad \operatorname{Re} s>0.
 $$
 
-在闭带 $$0<\delta\le\sigma\le M$$ 上，截断积分 $$F_\varepsilon(s)=\int_\varepsilon^{1/\varepsilon}e^{-t}t^{s-1}\,dt$$ 是整函数，且当 $$0<\varepsilon<1$$ 时
+对 $$0<\varepsilon<1$$，截断积分 $$F_\varepsilon(s)=\int_\varepsilon^{1/\varepsilon}e^{-t}t^{s-1}\,dt$$ 定义了 $$s$$ 的整函数。在闭带 $$0<\delta\le\sigma\le M$$ 上有
 
 $$
 \begin{aligned}
@@ -27,13 +27,13 @@ $$
 \end{aligned}
 $$
 
-由内闭一致收敛，$$\Gamma$$ 在右半平面全纯。再作一次分部积分，零点和无穷远处的边界项都消失，得到
+因此 $$F_\varepsilon$$ 在右半平面上内闭一致收敛于 $$\Gamma$$，故 $$\Gamma$$ 在此半平面上全纯。对 $$\Gamma(s+1)$$ 的积分作分部积分，由 $$e^{-t}t^s$$ 在 $$0$$ 与 $$+\infty$$ 处的极限均为零，得
 
 $$
 \Gamma(s+1)=s\Gamma(s),\qquad \Gamma(1)=1.
 $$
 
-所以 $$\Gamma(n+1)=n!$$，参数差了一个单位。
+特别地，对任意非负整数 $$n$$，有 $$\Gamma(n+1)=n!$$。
 
 <div class="theorem">
 
@@ -52,17 +52,17 @@ $$
 
 <blockquote markdown="1">
 
-**证明**　在 $$\operatorname{Re} s>-m$$ 上用
+**证明**　对正整数 $$m$$，在半平面 $$\operatorname{Re} s>-m$$ 上以商式
 
 $$
 \frac{\Gamma(s+m)}{s(s+1)\cdots(s+m-1)}
 $$
 
-作定义。递推式保证不同 $$m$$ 给出的函数在重叠处相合。考察 $$s=-n$$ 时取 $$m=n+1$$，分子为 $$\Gamma(1)=1$$，分母除去 $$s+n$$ 后的值为 $$(-1)^nn!$$，故极点都是一阶的，留数如上。 $$\square$$
+定义 $$\Gamma$$ 的亚纯延拓。由递推公式，不同 $$m$$ 所给的延拓在公共定义域上一致。取 $$m=n+1$$，在 $$s=-n$$ 处，分子等于 $$\Gamma(1)=1$$，分母中除 $$s+n$$ 以外的因子之积为 $$(-1)^nn!$$。因此 $$-n$$ 为一阶极点，相应留数为 $$(-1)^n/n!$$。 $$\square$$
 
 </blockquote>
 
-### 割线两岸相差的因子
+### Euler 积分与反射公式
 
 <div class="theorem">
 
@@ -80,7 +80,7 @@ $$
 
 <blockquote markdown="1">
 
-**证明**　先取 $$0<\sigma<1$$。将两个积分相乘，在第二个变量中令 $$u=tv$$，利用绝对收敛交换积分，得
+**证明**　设 $$0<\sigma<1$$。在 $$\Gamma(s)$$ 与 $$\Gamma(1-s)$$ 的乘积积分中分别以 $$t,u$$ 为积分变量。令 $$u=tv$$，由绝对收敛性可交换积分次序，得
 
 $$
 \begin{aligned}
@@ -93,29 +93,29 @@ $$
 \end{aligned}
 $$
 
-最后一步用 $$v=1/x$$。取 $$0<\arg z<2\pi$$，在沿正实轴割开的圆环上对 $$z^{s-1}/(1+z)$$ 作钥匙孔积分。上岸从小到大，下岸从大到小，下岸多出因子 $$e^{2\pi i(s-1)}$$。两圆弧积分分别为 $$O(\varepsilon^\sigma)$$ 与 $$O(R^{\sigma-1})$$，都趋于零。内部只有 $$-1$$ 一个极点，留数为 $$e^{i\pi(s-1)}$$，所以
+最后一式由换元 $$v=1/x$$ 得到。在割平面 $$\mathbb C\setminus[0,\infty)$$ 上取 $$0<\arg z<2\pi$$。对函数 $$z^{s-1}/(1+z)$$ 沿图中钥匙孔形围道积分。割线上岸的方向由 $$\varepsilon$$ 至 $$R$$，下岸的方向由 $$R$$ 至 $$\varepsilon$$，下岸与上岸的函数值之比为 $$e^{2\pi i(s-1)}$$。内、外圆弧积分分别为 $$O(\varepsilon^\sigma)$$ 与 $$O(R^{\sigma-1})$$，均趋于零。围道内唯一的极点为 $$-1$$，留数为 $$e^{i\pi(s-1)}$$。由留数定理得
 
 $$
 (1-e^{2\pi i s})I(s)=2\pi i e^{i\pi(s-1)}.
 $$
 
-用 $$1-e^{2\pi i s}=-2ie^{i\pi s}\sin\pi s$$ 化简，即得公式。再由恒等定理延拓。 $$\square$$
+代入恒等式 $$1-e^{2\pi i s}=-2ie^{i\pi s}\sin\pi s$$ 即得所求公式。由亚纯函数的恒等定理，公式在整个复平面上成立。 $$\square$$
 
 </blockquote>
 
 <div class="center">
 
-![沿正实轴割开的积分路径。上岸向外，下岸向内，负实轴上的极点在围道内。](fig/keyhole.png)
+![Euler 反射公式证明中的钥匙孔形围道](fig/keyhole.png)
 
-**图 11.1**　沿正实轴割开的积分路径。上岸向外，下岸向内，负实轴上的极点在围道内。
+**图 11.1**　Euler 反射公式证明中的钥匙孔形围道
 
 </div>
 
-取 $$s=1/2$$，因积分为正，得 $$\Gamma(1/2)=\sqrt\pi$$，从而 $$\Gamma(3/2)=\sqrt\pi/2$$。反射公式还表明 $$\Gamma$$ 在非整数点没有零点，正整数处的值是阶乘，故 $$1/\Gamma$$ 为整函数，零点恰为非正整数，且都是单零点。
+取 $$s=1/2$$，由 $$\Gamma(1/2)>0$$ 得 $$\Gamma(1/2)=\sqrt\pi$$，从而 $$\Gamma(3/2)=\sqrt\pi/2$$。由反射公式知 $$\Gamma$$ 在非整数点无零点。又 $$\Gamma(n+1)=n!$$（$$n\ge0$$），故 $$1/\Gamma$$ 为整函数，零点恰为全体非正整数，且均为单零点。
 
 ## 11.2 theta 变换与 zeta 函数的积分表示
 
-### 一个高斯函数的周期化
+### 高斯函数的周期化
 
 对 $$t>0$$，令
 
@@ -140,21 +140,27 @@ $$
 
 <blockquote markdown="1">
 
-**证明**　固定 $$t>0$$，把高斯函数平移后相加，得周期为 $$1$$ 的函数 $$P_t(x)=\sum_{n\in\mathbb Z}e^{-\pi t(x+n)^2}$$。在 $$[0,1]$$ 上级数和各阶导数级数都一致收敛，故可逐项求 Fourier 系数，
+**证明**　固定 $$t>0$$，定义周期为 $$1$$ 的函数 $$P_t(x)=\sum_{n\in\mathbb Z}e^{-\pi t(x+n)^2}$$。在 $$[0,1]$$ 上，此级数及其各阶导数级数均一致收敛。对 Fourier 系数逐项积分并作平移变换，得
 
 $$
 \widehat P_t(k)=\int_{\mathbb R}e^{-\pi t x^2}e^{-2\pi ikx}\,dx.
 $$
 
-把右边的 $$k$$ 改成实变量 $$y$$，所得积分记作 $$G(y)$$。对 $$y$$ 求导，再对 $$x$$ 分部积分，得 $$G'(y)=-2\pi yG(y)/t$$。由 $$\Gamma(1/2)=\sqrt\pi$$ 换元知 $$G(0)=t^{-1/2}$$，所以 $$G(y)=t^{-1/2}e^{-\pi y^2/t}$$。光滑周期函数的 Fourier 级数收敛到原函数，在 $$x=0$$ 处代入即得所求。 $$\square$$
+对任意 $$y\in\mathbb R$$，记高斯函数的 Fourier 变换为
+
+$$
+G(y)=\int_{\mathbb R} e^{-\pi t x^2}e^{-2\pi ixy}\,dx.
+$$
+
+对 $$y$$ 求导，并利用 $$(e^{-\pi tx^2})'=-2\pi txe^{-\pi tx^2}$$ 对 $$x$$ 分部积分，得 $$G'(y)=-2\pi yG(y)/t$$。由 $$\Gamma(1/2)=\sqrt\pi$$ 及换元 $$v=\pi tx^2$$ 得 $$G(0)=t^{-1/2}$$，故 $$G(y)=t^{-1/2}e^{-\pi y^2/t}$$。由于 $$P_t$$ 为光滑周期函数，其 Fourier 级数收敛于 $$P_t$$。在 $$x=0$$ 处有 $$P_t(0)=\sum_{k\in\mathbb Z}G(k)$$，即得变换公式。 $$\square$$
 
 </blockquote>
 
-当 $$t\ge1$$，用 $$n^2\ge n$$ 求几何和，有 $$\psi(t)\le e^{-\pi t}/(1-e^{-\pi t})$$。当 $$t\downarrow0$$，由变换公式知 $$\vartheta(t)=O(t^{-1/2})$$。这两端的估计决定了下面积分的初始收敛范围。
+当 $$t\ge1$$ 时，由 $$n^2\ge n$$（$$n\ge1$$）得 $$\psi(t)\le e^{-\pi t}/(1-e^{-\pi t})$$。当 $$t\downarrow0$$ 时，由变换公式得 $$\vartheta(t)=O(t^{-1/2})$$。
 
-### 把级数改写成积分
+### Riemann zeta 函数的 Mellin 积分表示
 
-在 $$\operatorname{Re} s>1$$ 定义
+在半平面 $$\operatorname{Re} s>1$$ 上定义 Riemann zeta 函数
 
 $$
 \zeta(s)=\sum_{n=1}^\infty n^{-s}.
@@ -167,7 +173,7 @@ $$
 =\pi^{-s/2}\Gamma(s/2)n^{-s}.
 $$
 
-取绝对值后的积分之和由将 $$s$$ 换成 $$\sigma$$ 的同一公式控制。因此可以对 $$n$$ 求和，得到
+以 $$\sigma$$ 代替 $$s$$，由 $$\sum n^{-\sigma}<\infty$$ 知各被积函数的绝对值的积分之和有限。故可交换求和与积分的次序，得
 
 $$
 \begin{aligned}
@@ -176,11 +182,11 @@ $$
 \end{aligned}
 $$
 
-这里把含有两个极点的函数记为 $$\Lambda$$，另记 $$\xi(s)=\tfrac12s(s-1)\Lambda(s)$$，以区别通常所用的整函数 $$\xi$$。
+定义 $$\xi(s)=\tfrac12 s(s-1)\Lambda(s)$$。
 
 ## 11.3 函数方程、Euler 乘积与零点
 
-### 把积分在一处分成两段
+### 亚纯延拓与函数方程
 
 由 $$\vartheta$$ 的变换公式，
 
@@ -188,7 +194,7 @@ $$
 \psi(t)=t^{-1/2}\psi(1/t)+\tfrac12(t^{-1/2}-1).
 $$
 
-把 $$\Lambda$$ 的积分在 $$t=1$$ 分开，在 $$(0,1)$$ 上代入此式。第一项令 $$u=1/t$$，其余两项直接积分，得
+将 $$\Lambda$$ 的积分分解为 $$(0,1)$$ 与 $$(1,\infty)$$ 上的积分。在前一积分中代入上式，对含 $$\psi(1/t)$$ 的项作换元 $$u=1/t$$，得
 
 $$
 \begin{aligned}
@@ -198,7 +204,7 @@ $$
 \end{aligned}
 $$
 
-由于 $$\psi(t)$$ 指数衰减，右边的积分对任意紧集上的 $$s$$ 都一致收敛，给出整函数。有理项在 $$s=0,1$$ 处分别有留数 $$-1,1$$。整个式子在 $$s$$ 与 $$1-s$$ 对换下不变，故
+由于 $$\psi(t)$$ 在无穷远处指数衰减，右端积分关于 $$s$$ 在任意紧集上一致收敛，故为整函数。有理项在 $$s=0,1$$ 处分别有留数 $$-1,1$$，因而 $$\Lambda$$ 为亚纯函数，$$\xi$$ 为整函数。上式右端在变换 $$s\mapsto1-s$$ 下保持不变，故
 
 $$
 \Lambda(s)=\Lambda(1-s),\qquad \xi(s)=\xi(1-s).
@@ -208,17 +214,17 @@ $$
 
 **命题 11.4（Riemann zeta 函数的延拓）**
 
-$$\zeta$$ 可亚纯延拓到整个复平面。唯一极点为 $$s=1$$，它是一阶极点，留数为 $$1$$。另有 $$\zeta(0)=-1/2$$。
+$$\zeta$$ 可亚纯延拓至整个复平面。其唯一极点为 $$s=1$$，阶数为一，留数为 $$1$$。并且 $$\zeta(0)=-1/2$$。
 
 </div>
 
 <blockquote markdown="1">
 
-**证明**　写 $$\zeta(s)=\pi^{s/2}\Lambda(s)/\Gamma(s/2)$$。在 $$1$$ 处，$$\pi^{1/2}/\Gamma(1/2)=1$$。在 $$0$$ 处，$$1/\Gamma(s/2)=s/2+O(s^2)$$，乘以 $$\Lambda(s)=-1/s+O(1)$$ 后，零点抵消极点，所得常数项正是 $$-1/2$$。其余各点无极点。 $$\square$$
+**证明**　由定义，$$\zeta(s)=\pi^{s/2}\Lambda(s)/\Gamma(s/2)$$。在 $$s=1$$ 处，$$\pi^{1/2}/\Gamma(1/2)=1$$，故留数为 $$1$$。当 $$s\to0$$ 时，$$1/\Gamma(s/2)=s/2+O(s^2)$$，$$\Lambda(s)=-1/s+O(1)$$，故 $$\zeta(s)=-1/2+O(s)$$。其余各点的全纯性由 $$1/\Gamma$$ 为整函数得到。 $$\square$$
 
 </blockquote>
 
-### 复数项的 Euler 乘积
+### Euler 乘积的收敛性
 
 <div class="theorem">
 
@@ -234,7 +240,7 @@ $$
 
 <blockquote markdown="1">
 
-**证明**　先只乘 $$p\le X$$ 的因子，分别展成绝对收敛的几何级数。由正整数的唯一分解，乘开后每个素因子都不超过 $$X$$ 的整数恰出现一次。漏掉的整数一定大于 $$X$$，所以
+**证明**　取所有素数 $$p\le X$$ 对应的有限乘积，将各因子展成绝对收敛的几何级数。由算术基本定理，所得级数的通项为 $$n^{-s}$$，其中 $$n$$ 遍历素因子均不超过 $$X$$ 的正整数，每个整数恰出现一次。不属于此集合的正整数均大于 $$X$$。由三角不等式得
 
 $$
 \begin{aligned}
@@ -243,9 +249,7 @@ $$
 \end{aligned}
 $$
 
-这里估计的是差的模。因各因子为复数，不能把两个部分和直接比较大小。
-
-还须排除无穷乘积趋于零。由
+又由估计
 
 $$
 \begin{aligned}
@@ -254,7 +258,7 @@ $$
 \end{aligned}
 $$
 
-知乘积等于 $$\exp(\sum_p\sum_{k\ge1}p^{-ks}/k)$$，因而非零。 $$\square$$
+知对数级数绝对收敛。故上述乘积等于 $$\exp(\sum_p\sum_{k\ge1}p^{-ks}/k)$$，从而非零。 $$\square$$
 
 </blockquote>
 
@@ -267,11 +271,11 @@ $$
 \frac{\Gamma((1-s)/2)}{\Gamma(s/2)}\,\zeta(1-s).
 $$
 
-当 $$\operatorname{Re} s<0$$，有 $$\operatorname{Re}(1-s)>1$$，右边除了 $$1/\Gamma(s/2)$$ 以外各因子均非零且有限。因此左半平面的零点恰为 $$-2,-4,-6,\ldots$$，均是单零点，称为平凡零点。
+当 $$\operatorname{Re} s<0$$ 时，$$\operatorname{Re}(1-s)>1$$。由 Euler 乘积公式，$$\zeta(1-s)\ne0$$，且 $$\Gamma((1-s)/2)$$ 有限且非零。因此此半平面内 $$\zeta$$ 的零点恰为 $$1/\Gamma(s/2)$$ 的零点 $$-2,-4,-6,\ldots$$，均为单零点，称为**平凡零点**。
 
 <div class="proposition">
 
-**命题 11.6（临界带两条边界上没有零点）**
+**命题 11.6（临界带边界上的非零性）**
 
 $$\zeta(s)$$ 在 $$\operatorname{Re} s=1$$ 及 $$\operatorname{Re} s=0$$ 上均无零点。
 
@@ -279,7 +283,7 @@ $$\zeta(s)$$ 在 $$\operatorname{Re} s=1$$ 及 $$\operatorname{Re} s=0$$ 上均�
 
 <blockquote markdown="1">
 
-**证明**　取 $$\sigma>1$$。从 Euler 乘积的对数取实部，有
+**证明**　取 $$\sigma>1$$。对 Euler 乘积的对数级数取实部，得
 
 $$
 \log\vert\zeta(\sigma+it)\vert=\sum_p\sum_{k\ge1}
@@ -295,14 +299,23 @@ $$
 \end{aligned}
 $$
 
-分别在上述级数中用 $$0,t,2t$$ 代替 $$t$$，按 $$3,4,1$$ 加权。取 $$x=kt\log p$$ 可知和式非负。两边取指数，得
+取 $$x=kt\log p$$，将上式分别乘以 $$1/(kp^{k\sigma})$$ 并对 $$p,k$$ 求和，得
+
+$$
+\begin{aligned}
+&3\log\zeta(\sigma)+4\log\vert\zeta(\sigma+it)\vert\\
+&+\log\vert\zeta(\sigma+2it)\vert\ge0.
+\end{aligned}
+$$
+
+两端取指数，得
 
 $$
 \zeta(\sigma)^3\vert\zeta(\sigma+it)\vert^4\vert\zeta(\sigma+2it)\vert\ge1.
 $$
 
-若 $$t\ne0$$ 且 $$\zeta(1+it)=0$$，当 $$\sigma\downarrow1$$，三项分别为 $$O((\sigma-1)^{-3})$$、$$O((\sigma-1)^4)$$、$$O(1)$$，乘积趋于零，矛盾。$$s=1$$ 是极点。再用函数方程可排除 $$\operatorname{Re} s=0$$ 上除原点以外的各点，而 $$\zeta(0)=-1/2$$。 $$\square$$
+若 $$t\ne0$$ 且 $$\zeta(1+it)=0$$，当 $$\sigma\downarrow1$$ 时，左端三因子分别为 $$O((\sigma-1)^{-3})$$、$$O((\sigma-1)^4)$$、$$O(1)$$，故乘积趋于零，矛盾。又 $$s=1$$ 为极点，故 $$\operatorname{Re} s=1$$ 上无零点。由函数方程及 $$\zeta(0)=-1/2$$ 知 $$\operatorname{Re} s=0$$ 上亦无零点。 $$\square$$
 
 </blockquote>
 
-因此非平凡零点都在 $$0<\operatorname{Re} s<1$$ 内。Riemann 猜想断言它们全在直线 $$\operatorname{Re} s=1/2$$ 上。函数方程给出的只是关于中线的对称性（还用到 $$\zeta(\bar s)=\overline{\zeta(s)}$$），对称的两点未必重合。
+因此 $$\zeta$$ 的非平凡零点均位于临界带 $$0<\operatorname{Re} s<1$$ 内。由函数方程及 $$\zeta(\bar s)=\overline{\zeta(s)}$$ 可知，非平凡零点集关于实轴及直线 $$\operatorname{Re} s=1/2$$ 对称。**Riemann 猜想**断言，所有非平凡零点均位于直线 $$\operatorname{Re} s=1/2$$ 上。

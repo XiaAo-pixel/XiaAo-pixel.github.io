@@ -2,25 +2,25 @@
 \chapter{分式线性变换}
 \section{扩充复平面与 Möbius 群}
 
-\subsection{无穷远点附近的坐标}
-记 $\widehat{\mathbb C}=\mathbb C\cup\{\infty\}$。有限点的邻域仍照旧定义，而 $\infty$ 的一组基本邻域是
+\subsection{扩充复平面与球极投影}
+称 $\widehat{\mathbb C}=\mathbb C\cup\{\infty\}$ 为\textbf{扩充复平面}。有限点处取通常的邻域系，无穷远点处取基本邻域系
 \[
  \{z:|z|>R\}\cup\{\infty\},\qquad R>0.
 \]
-这个空间是紧的。任给一个开覆盖，先取一个含 $\infty$ 的开集，余下部分是某个大闭圆盘内的闭集，故可再取有限个开集盖住。
+扩充复平面是紧空间。事实上，任取一个开覆盖，设其中包含 $\infty$ 的开集为 $U$。则 $U$ 的补集为复平面上的有界闭集，故可由该覆盖的有限个成员覆盖。再添上 $U$ 即得有限子覆盖。
 
-在单位球面 $X^2+Y^2+Z^2=1$ 上，连接北极 $N=(0,0,1)$ 与点 $P$，同赤道平面的交点记作 $z$。球极投影和逆投影为
+设 $P=(X,Y,Z)$ 为单位球面 $X^2+Y^2+Z^2=1$ 上异于北极 $N=(0,0,1)$ 的点，直线 $NP$ 与赤道平面的交点为 $z$。球极投影及其逆映射分别为
 \[
  z=\frac{X+iY}{1-Z},\allowbreak \qquad
  (X,Y,Z)=\frac{(2\Re z,2\Im z,|z|^2-1)}{1+|z|^2}.
 \]
-令 $N$ 对应 $\infty$，便得到球面与扩充复平面的同胚。把逆投影微分后，球面线元满足 $ds^2=4|dz|^2/(1+|z|^2)^2$，因子与方向无关，故投影保角。
+规定 $N$ 对应于 $\infty$，则球极投影给出单位球面与扩充复平面之间的同胚。由逆映射的微分得球面线元 $ds^2=4|dz|^2/(1+|z|^2)^2$。由于伸缩率与方向无关，球极投影保角。
 
-\illustration{stereographic}{球极投影的子午面截面。北极、球面上的点及其在赤道平面上的像共线。}
+\illustration{stereographic}{球极投影的子午面截面}
 
-在 $\infty$ 附近用 $\zeta=1/z$ 作局部坐标。如果值也为 $\infty$，值域同样改用倒数作坐标。例如检查 $T(\infty)=\infty$ 处的全纯性，应看 $1/T(1/\zeta)$ 在 $\zeta=0$ 处是否全纯并取零值。这是讨论到球面的全纯映射时的约定。到复平面的全纯函数不能取值 $\infty$。
+在 $\infty$ 的邻域内取局部坐标 $\zeta=1/z$。球面间映射的全纯性由其在局部坐标下的表示决定。例如，设 $T(\infty)=\infty$，则 $T$ 在无穷远点全纯的充要条件为 $1/T(1/\zeta)$ 在 $\zeta=0$ 处可全纯延拓且延拓值为零。
 
-\subsection{矩阵与复合}
+\subsection{分式线性变换的矩阵表示}
 \begin{definition}{分式线性变换}
 设 $a,b,c,d\in\mathbb C$，$\delta=ad-bc\ne0$。称
 \[
@@ -29,119 +29,119 @@
 为分式线性变换，又称 Möbius 变换。若 $c=0$，约定 $T(\infty)=\infty$。若 $c\ne0$，约定 $T(-d/c)=\infty$，$T(\infty)=a/c$。
 \end{definition}
 
-在分母不为零处 $T'(z)=\delta/(cz+d)^2$。在 $-d/c$ 附近看倒数，在 $\infty$ 附近把 $z$ 换成 $1/\zeta$，可见它是球面到自身的全纯映射。由
+在 $cz+d\ne0$ 处有 $T'(z)=\delta/(cz+d)^2$。当 $c\ne0$ 时，$1/T$ 在 $-d/c$ 附近全纯，且 $T(1/\zeta)$ 在 $\zeta=0$ 处可全纯延拓。当 $c=0$ 时，$1/T(1/\zeta)$ 在原点可全纯延拓。由此知 $T$ 为球面到自身的全纯映射。其逆映射为
 \[
  T^{-1}(w)=\frac{dw-b}{-cw+a}
 \]
-知它双全纯。
+亦为分式线性变换，故 $T$ 双全纯。
 
-令 $A=\left(\begin{smallmatrix}a&b\\c&d\end{smallmatrix}\right)$，相应的变换记为 $T_A$。直接相乘得到 $T_{AB}=T_A\circ T_B$。同乘任意非零常数不改变变换，故可把行列式归一化为 $1$。而 $T_A(z)=z$ 恒成立时，比较 $cz^2+(d-a)z-b=0$ 的系数知 $A$ 是数量矩阵。在 $\mathrm{SL}(2,\mathbb C)$ 中只剩 $\pm I$。所以 Möbius 群同构于
+记 $A=\left(\begin{smallmatrix}a&b\\c&d\end{smallmatrix}\right)$，相应的变换记为 $T_A$。直接计算得 $T_{AB}=T_A\circ T_B$。由于 $T_{\lambda A}=T_A$（$\lambda\ne0$），可取 $\lambda$ 使 $\det(\lambda A)=1$。若 $T_A$ 为恒等映射，则 $cz^2+(d-a)z-b\equiv0$，故 $A$ 为数量矩阵。由此可知，同态 $A\mapsto T_A$ 在 $\mathrm{SL}(2,\mathbb C)$ 上的核为 $\{\pm I\}$。因此 Möbius 群同构于
 \[
  \mathrm{PSL}(2,\mathbb C)=\mathrm{SL}(2,\mathbb C)/\{\pm I\}.
 \]
 
-当 $c=0$ 时 $T$ 只是旋转、伸缩和平移的复合。当 $c\ne0$ 时写成
+当 $c=0$ 时，$T$ 为旋转、伸缩与平移的复合。当 $c\ne0$ 时，有分解式
 \[
  T(z)=\frac ac+\frac{bc-ad}{c^2}\frac1{z+d/c}.
 \]
-因而在前三种变换之外，只需再加上 $z\mapsto1/z$。注意 $1/z=\bar z/|z|^2$，它是关于单位圆的反演再接一次关于实轴的反射。
+因此任意分式线性变换均可由平移、旋转、伸缩与取倒数复合而成。由 $1/z=\bar z/|z|^2$ 可知，取倒数是关于单位圆的反演与关于实轴的反射的复合。
 
 \section{广义圆、对称点与交比}
 
-\subsection{直线也算作圆}
-将直线补上 $\infty$，同通常的圆一起称为\textbf{广义圆}。在有限平面上，它们有统一的方程
+\subsection{广义圆及其对称点}
+扩充复平面上的圆以及包含无穷远点的直线统称为\textbf{广义圆}。广义圆的有限部分具有统一的方程
 \[
  K:\quad A z\bar z+\bar Bz+B\bar z+C=0,
  \allowbreak \qquad A,C\in\mathbb R,\quad |B|^2-AC>0.
 \]
-当 $A=0$ 时是直线。当 $A\ne0$ 时，配方得圆心 $-B/A$，半径 $\sqrt{|B|^2-AC}/|A|$。
+当 $A=0$ 时，方程表示一条直线。当 $A\ne0$ 时，方程表示以 $-B/A$ 为圆心、$\sqrt{|B|^2-AC}/|A$ 为半径的圆。
 
-\begin{proposition}{保圆与保对称}
+\begin{proposition}{保圆性与保对称性}
 分式线性变换将广义圆映为广义圆。若 $z_1,z_2$ 关于 $K$ 对称，则 $T(z_1),T(z_2)$ 关于 $T(K)$ 对称。
 \end{proposition}
 
 \begin{proof}
-对称的代数条件为
+有限点 $z_1,z_2$ 关于 $K$ 对称的充要条件为
 \[
  A z_1\bar z_2+\bar Bz_1+B\bar z_2+C=0.
 \]
-当 $A=0$ 时，取实部得中点在直线上，取虚部得两点连线沿法向。若 $K$ 是圆心为 $p$、半径为 $r$ 的圆，此条件化成 $(z_1-p)\overline{(z_2-p)}=r^2$，即两点在同一条半径射线上，到圆心的距离之积为 $r^2$。圆心与 $\infty$ 配对。
+当 $A=0$ 且 $z_1\ne z_2$ 时，取实部得线段中点在直线上，取虚部得两点连线垂直于该直线。若 $K$ 是以 $p$ 为圆心、$r$ 为半径的圆，则条件化为 $(z_1-p)\overline{(z_2-p)}=r^2$，即两点同在以 $p$ 为端点的一条射线上，且到 $p$ 的距离之积为 $r^2$。圆心与无穷远点互为对称点。
 
-平移、旋转、伸缩显然保持上述关系。对 $w_j=1/z_j$，乘以 $w_1\bar w_2$ 后得到
+平移、旋转、伸缩均保持此关系。令 $w_j=1/z_j$，代入上式并乘以 $w_1\bar w_2$，得
 \[
  Cw_1\bar w_2+B w_1+\bar B\bar w_2+A=0.
 \]
-令 $w_1=w_2$ 就是像圆的方程，取两个不同的点则是关于像圆对称的条件。涉及 $0,\infty$ 的情形取极限即可。
+令 $w_1=w_2$，即得广义圆在倒数变换下的像的方程。上式亦表明 $w_1,w_2$ 关于此像对称。涉及 $0,\infty$ 的情形由取极限得到。
 \end{proof}
 
-\subsection{三点决定一个变换}
-设 $p,q,r$ 互异。以下用同一个次序记交比
+\subsection{交比及其不变性}
+设 $p,q,r$ 为扩充复平面上三个互异的点，定义\textbf{交比}
 \[
  [z,p,q,r]=\frac{z-p}{z-r}\frac{q-r}{q-p}.
 \]
-有 $\infty$ 时按极限解释。例如 $[z,p,q,\infty]=(z-p)/(q-p)$。记 $L(z)=[z,p,q,r]$，则 $L$ 依次把 $p,q,r$ 送到 $0,1,\infty$。
+含有 $\infty$ 的情形以极限定义。例如 $[z,p,q,\infty]=(z-p)/(q-p)$。分式线性变换 $L(z)=[z,p,q,r]$ 将 $p,q,r$ 依次映为 $0,1,\infty$。
 
 \begin{theorem}{三点定理}
-给定两组各自互异的有序三点 $p,q,r$ 及 $P,Q,R$，恰有一个分式线性变换依次把前者送到后者。它满足
+给定两组有序三点 $p,q,r$ 及 $P,Q,R$，每组中三点互异。存在唯一的分式线性变换 $T$ 满足 $T(p)=P$，$T(q)=Q$，$T(r)=R$，且
 \[
  [T(z),P,Q,R]=[z,p,q,r].
 \]
 \end{theorem}
 
 \begin{proof}
-设 $M(w)=[w,P,Q,R]$，则 $T=M^{-1}\circ L$ 符合要求。若另有 $S$，则 $M\circ S\circ L^{-1}$ 固定 $0,1,\infty$。固定 $0,\infty$ 使它形如 $z\mapsto\lambda z$，再固定 $1$ 得 $\lambda=1$。这也证明了交比不变性。
+设 $M(w)=[w,P,Q,R]$，则 $T=M^{-1}\circ L$ 满足所给条件。若 $S$ 也满足这些条件，则 $M\circ S\circ L^{-1}$ 固定 $0,1,\infty$。固定 $0,\infty$ 的分式线性变换具有形式 $z\mapsto\lambda z$，由 $1$ 为不动点得 $\lambda=1$。故 $S=T$。交比不变性由 $M\circ T=L$ 得证。
 \end{proof}
 
-四个互异点共广义圆，当且仅当其交比为实数。因为过 $p,q,r$ 的广义圆经 $L$ 变成过 $0,1,\infty$ 的实轴。再把原圆按 $p\to q\to r$ 的次序定向，像的正向是沿实轴从 $0$ 到 $1$ 再到 $\infty$。保角且保定向，所以
+四个互异点位于同一广义圆上的充要条件是其交比为实数。事实上，过 $p,q,r$ 的广义圆经 $L$ 映为过 $0,1,\infty$ 的扩充实轴。赋予原广义圆以 $p,q,r$ 的循环次序所确定的定向，则像的定向为实轴的正向。由保角性及保定向性有
 \[
  z\ \text{在有向圆的左侧}\;\Longleftrightarrow\;
  \Im[z,p,q,r]>0.
 \]
-圆若顺时针走，左侧就是通常所说的圆外。取单位圆上三个点 $1,i,-1$，按这个次序走是逆时针。圆心的交比为 $[0,1,i,-1]=i$。若将次序颠倒，$[0,-1,i,1]=-i$。同一个圆心，虚部的符号却随定向改变。
+顺时针定向的圆的左侧为圆的外部。例如，单位圆上三点 $1,i,-1$ 确定逆时针方向，且 $[0,1,i,-1]=i$。反向定向时，$[0,-1,i,1]=-i$。
 
 \section{圆盘、半平面与带形区域}
 
-\subsection{从零点找极点}
-\begin{example}{单位圆盘到自身}
-设 $T$ 是将 $\mathbb D$ 映满 $\mathbb D$ 的分式线性变换，取 $T(a)=0$。单位圆映到自身，由保对称性，$T(1/\bar a)=\infty$，其中 $a=0$ 时按 $\infty$ 解释。零点和极点已定，只差一个常数。再用 $|z|=1$ 时 $|T(z)|=1$，得
+\subsection{圆盘与半平面间的分式线性变换}
+\begin{example}{单位圆盘的分式线性自同构}
+设 $T$ 为满足 $T(\mathbb D)=\mathbb D$ 的分式线性变换，$T(a)=0$。由保对称性及单位圆的不变性得 $T(1/\bar a)=\infty$，其中 $a=0$ 时约定 $1/\bar a=\infty$。零点与极点确定了 $T$ 的分子与分母的一次因子。由 $|z|=1$ 时 $|T(z)|=1$ 得
 \[
  T(z)=e^{i\theta}\varphi_a(z),\allowbreak \qquad
  \varphi_a(z)=\frac{z-a}{1-\bar a z},\quad |a|<1.
 \]
 \end{example}
 
-反过来，由恒等式
+反之，由恒等式
 \[
  1-|\varphi_a(z)|^2
  =\frac{(1-|a|^2)(1-|z|^2)}{|1-\bar a z|^2}
 \]
-和 $\varphi_a^{-1}=\varphi_{-a}$，知这些变换都满足要求。第 12 章将用 Schwarz 引理证明，所有圆盘的双全纯自同构都已列在这里。
+及 $\varphi_a^{-1}=\varphi_{-a}$ 知，上述变换均为圆盘的自同构。由第 12.1 节的 Schwarz 引理可知，圆盘的全体双全纯自同构均具有此形式。
 
-\begin{example}{上半平面到圆盘}
-取 $p\in\mathbb H$ 使 $T(p)=0$，关于实轴的对称点 $\bar p$ 必为极点。由实轴上的模长得
+\begin{example}{上半平面到单位圆盘的映射}
+设 $T$ 为将 $\mathbb H$ 映到 $\mathbb D$ 上的分式线性变换，$T(p)=0$。由保对称性知 $\bar p$ 为极点。又对实数 $x$ 有 $|T(x)|=1$，故
 \[
  T(z)=e^{i\beta}\frac{z-p}{z-\bar p}.
 \]
-事实上 $|z-p|<|z-\bar p|$ 恰等价于 $\Im z>0$。最常用的是 $p=i,\beta=0$，即 Cayley 变换 $C(z)=(z-i)/(z+i)$，其逆为 $C^{-1}(w)=i(1+w)/(1-w)$。
+由于 $|z-p|<|z-\bar p|$ 等价于 $\Im z>0$，上式确将 $\mathbb H$ 映到 $\mathbb D$ 上。特别地，取 $p=i$，$\beta=0$，即得 Cayley 变换 $C(z)=(z-i)/(z+i)$，其逆为 $C^{-1}(w)=i(1+w)/(1-w)$。
 \end{example}
 
 \subsection{上半平面的自同构}
-由 $C^{-1}\circ(e^{i\theta}\varphi_a)\circ C$ 已可写出上半平面到自身的全部分式线性变换。更便于计算的形式是
+上半平面的自同构可表示为 $C^{-1}\circ(e^{i\theta}\varphi_a)\circ C$。它们恰为下列变换
 \[
  T(z)=\frac{az+b}{cz+d},\allowbreak \qquad a,b,c,d\in\mathbb R,\quad ad-bc>0.
 \]
-事实上 $T$ 把扩充实轴映到自身，取实轴上三个点及其像，由交比公式得系数可同时取实数。再算
+事实上，$T$ 将扩充实轴映到自身。任取扩充实轴上三个互异点及其像，由交比公式知 $T$ 的系数可同时取为实数。又
 \[
  \Im T(z)=\frac{(ad-bc)\Im z}{|cz+d|^2},
 \]
-正好说明行列式为什么要取正号。
+故 $T(\mathbb H)=\mathbb H$ 的充要条件是 $ad-bc>0$。
 
-\subsection{竖带到圆盘}
-设 $S=\{z:a<\Re z<b\}$。将 $S$ 旋转、平移并伸缩为水平带，取指数，再作 Cayley 变换，得到
+\subsection{带形区域到圆盘的共形映射}
+设 $S=\{z:a<\Re z<b\}$，$a,b\in\mathbb R$，$a<b$。作复合映射
 \[
  \zeta=\frac{\pi i(z-a)}{b-a},\qquad
  w=e^\zeta,\allowbreak \qquad F(z)=\frac{w-i}{w+i}.
 \]
-因为 $0<\Im\zeta<\pi$，指数恰好把这条带一一映满上半平面。验算时可看中点 $z=(a+b)/2$，此时 $w=i,F(z)=0$。若要找出全部双全纯映射，只需在 $F$ 后再接一个圆盘自同构。
+仿射变换 $z\mapsto\zeta$ 将 $S$ 映到水平带 $0<\Im\zeta<\pi$，指数函数将此水平带双全纯地映到上半平面。因此 $F:S\to\mathbb D$ 双全纯，且 $F((a+b)/2)=0$。任一双全纯映射 $G:S\to\mathbb D$ 均有分解 $G=T\circ F$，其中 $T=G\circ F^{-1}$ 为圆盘的自同构。
 
-\illustration{strip}{从竖带到圆盘。两条直边先变为正、负实半轴，再变为单位圆的下、上半圆。}
+\illustration{strip}{竖带、上半平面与单位圆盘的边界对应}
