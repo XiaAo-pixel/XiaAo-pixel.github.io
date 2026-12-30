@@ -1,0 +1,14 @@
+\begin{tikzpicture}[diagram,scale=1.15]
+ \fill[region] (-4,0)--(-.94,0) arc (180:0:.94)--(4,0) arc (0:180:4);
+ \draw[axis] (-4.6,0)--(4.68,0) node[right] {$x$};
+ \draw[axis] (0,-.38)--(0,4.48) node[above] {$y$};
+ \draw[pathline,go=.5] (-4,0)--(-.94,0);
+ \draw[pathline,go=.5] (.94,0)--(4,0);
+ \draw[accent,go=.39] (-.94,0) arc (180:0:.94);
+ \draw[pathline,go=.33] (4,0) arc (0:180:4);
+ \node[ochre] at (1.1,1.02) {$\gamma_\rho$};
+ \node[ocean] at (-2.95,3.37) {$\Gamma_R$};
+ \foreach \x/\lab in {-4/{-R},-.94/{-\rho},.94/\rho,4/R}
+  \fill (\x,0) circle (1.25pt) node[below] {$\lab$};
+ \draw[ochre,fill=white] (0,0) circle (1.8pt) node[below right] {$0$};
+\end{tikzpicture}

@@ -1,0 +1,22 @@
+\begin{tikzpicture}[diagram]
+ \fill[region] (-2.17,0) rectangle (2.17,2.53);
+ \draw[pathline,go] (-2.17,0)--(0,0);
+ \draw[accent,go] (0,0)--(2.17,0);
+ \fill (0,0) circle (1.7pt) node[below=3pt] {$a_k$};
+ \node at (0,1.55) {$\mathbb H$};
+ \node[ocean,below] at (-1.37,0) {$\theta_{k-1}$};
+ \node[ochre,below] at (1.37,0) {$\theta_k$};
+ \draw[sea,thick,->] (2.6,1.26)--(4.34,1.26) node[midway,above] {$f$};
+ \begin{scope}[xshift=7.1cm]
+  \fill[region] (-2.16,0)--(0,0)--(60:2.92)--(-2.16,2.529)--cycle;
+  \draw[pathline,go] (-2.16,0)--(0,0);
+  \draw[ink!70,densely dashed] (0,0)--(2.43,0);
+  \draw[accent,go=.7] (0,0)--(60:2.92);
+  \fill (0,0) circle (1.7pt) node[below=3pt] {$w_k$};
+  \draw[sea,->] (60:.86) arc (60:180:.86);
+  \draw[ochre,->] (0:1.15) arc (0:60:1.15);
+  \node[sea] at (119:1.32) {$\alpha_k\pi$};
+  \node[ochre] at (1.99,.69) {$(1-\alpha_k)\pi$};
+  \node at (-1.51,1.84) {$G$};
+ \end{scope}
+\end{tikzpicture}

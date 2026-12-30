@@ -1,0 +1,98 @@
+% 预备知识，供第 2、3、5 章使用
+\chapter{复平面上的点与曲线}
+\section{复数的模与辐角}
+
+\subsection{乘一个复数}
+把 $z=x+iy$ 同平面上的点 $(x,y)$ 等同起来。共轭 $\bar z=x-iy$ 是关于实轴的反射，而 $|z|=\sqrt{z\bar z}$ 是点 $z$ 到原点的距离。以后常用
+\[
+ x=\frac{z+\bar z}{2},\qquad y=\frac{z-\bar z}{2i},\qquad
+ \allowbreak \big||z|-|w|\big|\le |z-w|\le |z|+|w|.
+\]
+右边的不等式由 $\Re(z\bar w)\le |z||w|$ 得到。把 $z=(z-w)+w$ 代入，再交换 $z,w$，就得到左边的不等式。
+
+对 $z\ne0$，写 $z=r(\cos\theta+i\sin\theta)=re^{i\theta}$，其中 $r=|z|$。若 $\theta$ 是一个辐角，则全部辐角为 $\theta+2k\pi$，$k\in\mathbb Z$。把 $(-\pi,\pi]$ 中的那个辐角记作 $\operatorname{Arg}z$。负实轴上虽能取值 $\pi$，从下方趋近时却得到 $-\pi$。以后要用连续的主辐角时，把这条射线连同原点一起去掉。
+
+设 $a=\rho e^{i\alpha}\ne0$。乘以 $a$，长度变为原来的 $\rho$ 倍，方向转过 $\alpha$。用列向量写，这个线性变换的矩阵是
+\[
+ \begin{pmatrix}\Re a&-\Im a\\ \Im a&\Re a\end{pmatrix}
+ =\rho\begin{pmatrix}\cos\alpha&-\sin\alpha\\
+                  \sin\alpha&\cos\alpha\end{pmatrix}.
+\]
+行列式为 $\rho^2$。第 2 章计算全纯函数的微分时，还会遇到这个矩阵。
+
+\begin{example}{方程的根如何排列}
+解 $w^3=-8$。模长必须是 $2$，而 $3\arg w$ 等于 $\pi$ 模 $2\pi$，故三根为 $1+i\sqrt3,-2,1-i\sqrt3$。一般地，$r>0$ 时，方程 $w^n=re^{i\theta}$ 的 $n$ 个根为
+\[
+ w_k=r^{1/n}\exp\left(i\frac{\theta+2k\pi}{n}\right),
+ \allowbreak \qquad k=0,\ldots,n-1.
+\]
+把 $\theta$ 换成 $\theta+2\pi$，根的集合没有变，编号却循环移了一位。
+\end{example}
+
+\subsection{用距离认出圆和直线}
+等式 $|z-a|=|z-b|$（$a\ne b$）给出线段 $ab$ 的中垂线。若把右边乘一个不等于 $1$ 的正常数，轨迹就成了圆。例如
+\[
+ |z-1|=2|z+1|\allowbreak \quad\Longleftrightarrow\quad
+ (x+5/3)^2+y^2=16/9.
+\]
+把等式改成 $|z-1|<2|z+1|$，取 $z=1$ 试一下便知所求是圆外。以后用分式线性变换求区域的像，定下边界以后也常这样选取一边。
+
+\section{区域、道路与单连通性}
+
+\subsection{几个记号}
+记 $B(a,r)=\{z:|z-a|<r\}$，去掉圆心写作 $B^\ast(a,r)$。单位圆盘记作 $\mathbb D$，上半平面记作 $\mathbb H$。平面上非空的连通开集称为\textbf{区域}。$K\Subset D$ 表示 $K$ 的闭包是 $D$ 内的紧集。
+
+区域 $D$ 中的两点总可用有限条线段在 $D$ 内连起来。事实上，固定 $a\in D$，记能从 $a$ 用折线走到的点的全体为 $E$。任取一个含在 $D$ 中的小圆盘，只要它与 $E$ 相交，整个圆盘就在 $E$ 中。所以 $E$ 和 $D\setminus E$ 都是相对开集。由连通性及 $a\in E$，得 $E=D$。
+
+\begin{definition}{曲线与定向}
+道路是连续映射 $\gamma:[a,b]\to D$。若 $\gamma(a)=\gamma(b)$，称为闭路。除了首尾之外没有重合点的闭路称为简单闭曲线（Jordan 曲线）。作积分时，除非特别说明，曲线总取分段 $C^1$ 的。反向道路记作 $-\gamma$，先走 $\gamma_1$ 再走 $\gamma_2$ 记作 $\gamma_1+\gamma_2$，这里要求前一条的终点是后一条的起点。
+\end{definition}
+
+圆周 $\gamma(t)=a+re^{it}$，$0\le t\le2\pi$，按逆时针方向走一周。沿边界行进时让区域留在左手边，称为边界的\textbf{正向}。圆环的外圈逆时针，内圈顺时针。若把内圈也写成逆时针的积分，前面就要添一个负号。
+
+\illustration{orientation}{圆盘和圆环的正向边界。沿箭头走，着色部分总在左侧。}
+
+\subsection{一条闭路能否缩成一点}
+在 $D$ 内把一条道路连续变形到另一条道路，变形中保持两端不动，称为端点固定的同伦。具体说，参数区间取 $[0,1]$，有连续的 $H:[0,1]^2\to D$，$H(t,0)=\gamma_0(t)$，$H(t,1)=\gamma_1(t)$，$H(0,s),H(1,s)$ 分别恒等于两个端点。
+
+若 $D$ 中每条闭路都能在 $D$ 内缩成一点，就称 $D$ \textbf{单连通}。等价地，任意两条同起讫点的道路都端点固定同伦。凸区域内直接取
+\[
+ H(t,s)=(1-s)\gamma_0(t)+s\gamma_1(t).
+\]
+更一般地，若有一点 $a$ 能用直线段连到 $D$ 内所有点，沿这些线段把闭路缩到 $a$ 即可。这类区域称为星形区域。
+
+\begin{example}{挖去一点与割去一条线}
+在 $\mathbb C\setminus\{0\}$ 内沿单位圆走一周，连续记录的辐角增加 $2\pi$。连续变形中只要不碰到 $0$，辐角的总增量只能取 $2\pi$ 的整数倍，因而不会改变。这条闭路缩不到一点。若割去 $(-\infty,0]$，剩下的区域关于 $1$ 是星形的。割线的作用在此已可看出。
+\end{example}
+
+沿道路连续选取辐角及上面用到的不变性，在第 3 章再证。
+
+\section{复数项级数与一致收敛}
+
+\subsection{先看余项}
+$z_n\to z$ 等价于实部、虚部分别收敛到 $\Re z,\Im z$。这是因为
+\[
+ \max\{|\Re w|,|\Im w|\}\allowbreak \le |w|\le |\Re w|+|\Im w|.
+\]
+所以复数列仍满足 Cauchy 收敛准则，复数项级数的绝对收敛也蕴含收敛。后一点直接由 $|\sum_{k=m}^n z_k|\le\sum_{k=m}^n|z_k|$ 可知。
+
+对函数列 $f_n:E\to\mathbb C$，逐点收敛时给定的误差要求可随点而异地满足。若
+\[
+ \sup_{z\in E}|f_n(z)-f(z)|\longrightarrow0,
+\]
+则称 $f_n$ 在 $E$ 上\textbf{一致收敛}于 $f$。若 $E$ 是开集，只要求在其中每个紧集上一致收敛，就称\textbf{内闭一致收敛}。在平面上这等价于每一点附近都有一个一致收敛的邻域，因为紧集只需有限个这样的邻域就能覆盖。
+
+\begin{example}{开圆盘与闭圆盘的差别}
+对 $|z|<1$，有限等比和给出
+\[
+ \frac1{1-z}-\sum_{k=0}^{n}z^k=\frac{z^{n+1}}{1-z}.
+\]
+在 $|z|\le r<1$ 上，余项的模不超过 $r^{n+1}/(1-r)$，故级数内闭一致收敛于 $1/(1-z)$。但在整个开单位圆盘上，通项 $z^n$ 就已经不一致趋于零，因为 $\sup_{|z|<1}|z^n|=1$。
+\end{example}
+
+\subsection{比较判别法}
+若在 $E$ 上有 $|f_n(z)|\le M_n$，且 $\sum M_n<\infty$，则 $\sum f_n$ 在 $E$ 上绝对且一致收敛。只需把任意一段尾和的模用相应的 $\sum M_n$ 的尾和控制。这个判别法也称 Weierstrass 判别法。
+
+例如在 $|z|\le R$ 上有 $|z^n/n!|\le R^n/n!$，而 $\sum R^n/n!$ 由比值判别法收敛。因此 $\sum z^n/n!$ 在复平面上内闭一致收敛。这里允许 $R$ 任意大，但估计时先把它固定，再让 $n\to\infty$。
+
+若 $f_n$ 连续且一致收敛于 $f$，则 $f$ 连续。给定 $\varepsilon>0$，先取 $n$ 使 $\sup|f_n-f|<\varepsilon/3$，再让 $z$ 充分靠近 $a$ 使 $|f_n(z)-f_n(a)|<\varepsilon/3$，把三段误差相加即得。只需讨论一点附近的性质时，内闭一致收敛就够了。

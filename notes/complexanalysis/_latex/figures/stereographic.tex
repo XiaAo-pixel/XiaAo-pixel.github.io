@@ -1,0 +1,10 @@
+\begin{tikzpicture}[diagram,scale=1.65]
+ \draw[axis] (-1.55,0)--(2.45,0) node[right] {$\mathbb C$};
+ \draw[axis] (0,-1.24)--(0,1.3) node[above] {$Z$};
+ \draw[pathline] (0,0) circle (1);
+ \draw[accent] (0,1)--(2,0);
+ \draw[ink!60,densely dashed] (0,0)--(.8,.6)--(.8,0);
+ \foreach \x/\y/\s/\p in {0/1/N/above left,0/0/O/below left,2/0/z/below,.8/.6/P/above right}
+  \fill (\x,\y) circle (.95pt) node[\p] {$\s$};
+ \node[above] at (-1.41,0) {$Z=0$};
+\end{tikzpicture}

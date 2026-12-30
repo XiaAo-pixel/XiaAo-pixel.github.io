@@ -1,0 +1,102 @@
+% 手稿第 24--26 页
+\chapter{最大模原理}
+\section{平均值公式与模的极值}
+
+\subsection{圆心值与平均值}
+设 $f\in H(B(a,R))$。在 Cauchy 积分公式中取 $w=a+re^{it}$，$0<r<R$，则 $dw/(w-a)=i\,dt$，故
+\[
+ f(a)=\frac1{2\pi}\int_0^{2\pi} f(a+re^{it})\,dt.
+\]
+两边乘以 $2\pi r$，再对半径从 $0$ 积到 $\rho<R$，就得到面积平均公式
+\[
+ f(a)=\frac1{\pi\rho^2}\iint_{B(a,\rho)}f(z)\,dx\,dy.
+\]
+分别取实部、虚部，得到调和函数的相应公式，因为圆盘上总能找到共轭调和函数。
+
+\begin{theorem}{最大模原理}
+若 $f$ 在区域 $D$ 内全纯且非常值，则 $|f|$ 在 $D$ 内没有局部极大值。若 $D$ 有界，$f$ 还连续到 $\overline D$，则
+\[
+ |f(z)|<\max_{\zeta\in\partial D}|f(\zeta)|,\qquad z\in D.
+\]
+\end{theorem}
+
+\begin{proof}
+取 $a\in D$ 及其任意小的开圆盘 $B\subset D$。开映射定理说明 $f(B)$ 含有以 $f(a)$ 为中心的一个小圆盘，里面总有模比 $|f(a)|$ 大的点。故 $a$ 不可能是极大值点。第二个断言再用 $\overline D$ 的紧性。
+\end{proof}
+
+也可以直接看均方。将 $f(a+re^{it})=\sum_{n\ge0}c_nr^ne^{int}$ 与其共轭相乘后积分。不同频率的交叉项积分为零，于是
+\[
+ \frac1{2\pi}\int_0^{2\pi}|f(a+re^{it})|^2\,dt
+ \allowbreak =|f(a)|^2+\sum_{n\ge1}|c_n|^2r^{2n}.
+\]
+若 $a$ 是局部极大值点，则充分小的 $r$ 使左边不超过 $|f(a)|^2$，因而所有 $c_n$（$n\ge1$）都为零，$f$ 恒为常数。另一方面，直接用 $\Delta=4\partial_z\partial_{\bar z}$ 求导，得 $\Delta|f|^2=4|f'|^2\ge0$。
+
+\subsection{调和函数的极值}
+若调和函数 $u$ 在 $D$ 内达到最大值 $M$，取一个最大值点 $a$。以 $a$ 为圆心的每个充分小的圆周上，$M-u$ 非负，平均值又是零，所以整圈上 $u=M$。由此可见，最大值点集在 $D$ 中既开又闭，故 $u$ 恒为常数。对 $-u$ 作同样的论证就得到最小值原理。于是有界区域上两个连续到边界的调和函数，只要在边界上相等，在内部也相等。
+
+\subsection{最小模与代数基本定理}
+若 $|f|$ 在 $a$ 有局部极小值且 $f(a)\ne0$，则 $1/f$ 在 $a$ 的某邻域全纯，模在 $a$ 有极大值，故 $f$ 恒为常数。于是非常值全纯函数在内点取得的局部最小模只能为零。这就是\textbf{最小模原理}。
+
+\begin{example}{多项式总有根的另两种证明}
+设 $P$ 为次数 $n\ge1$ 的多项式。因 $|P(z)|\to\infty$，可取 $R$ 使得 $|z|=R$ 时 $|P(z)|>|P(0)|$。$|P|$ 在闭圆盘上必取得最小值，最小值点又不在边界，只好是 $P$ 的零点。
+
+再从球面看，令 $\widehat P(\infty)=\infty$。在无穷远点的坐标下，$1/P(1/\zeta)$ 是 $\zeta^n$ 除以常数项不为零的多项式，故 $\widehat P$ 为球面上的全纯映射。它的像由开映射定理是开集，由紧性又是闭集。球面连通，像只能是整个球面，特别地包含 $0$。
+\end{example}
+
+\section{边界上模为一的函数}
+
+\subsection{为什么会映满圆盘}
+\begin{proposition}{边界对应}
+设 $D$ 为有界区域，$f\in H(D)\cap C(\overline D)$ 非常值，且在 $\partial D$ 上 $|f|=1$，则 $f(D)=\mathbb D$。
+\end{proposition}
+
+\begin{proof}
+最大模原理给出 $f(D)\subset\mathbb D$，开映射定理给出 $f(D)$ 是开集。只需证明它在 $\mathbb D$ 内也相对闭。设 $f(z_j)\to w$ 且 $|w|<1$。由紧性可取子列 $z_{j_k}\to z\in\overline D$，于是 $f(z)=w$。若 $z$ 在边界上，则 $|w|=1$，矛盾。所以 $z\in D$。由单位圆盘连通，结论成立。
+\end{proof}
+
+这里的条件是边界上 $|f|=1$。若写成 $f=1$，则对 $f-1$ 用最大模原理就得到 $f\equiv1$。
+
+\subsection{逐个除去零点}
+\begin{theorem}{有限 Blaschke 乘积}
+若 $f\in H(\mathbb D)\cap C(\overline{\mathbb D})$，在单位圆上 $|f|=1$，则存在 $\beta\in\mathbb R$ 和有限个 $a_j\in\mathbb D$，使
+\[
+ f(z)=e^{i\beta}\prod_{j=1}^m\frac{z-a_j}{1-\bar a_j z}.
+\]
+其中各零点按重数重复，$m=0$ 表示模为一的常数。
+\end{theorem}
+
+\begin{proof}
+边界上没有零点，且 $f$ 连续到边界，故存在 $r<1$ 使 $r\le |z|\le1$ 时 $|f(z)|>1/2$。于是所有零点都在一个紧圆盘里。若有无穷多个不同零点，必有内聚点，与恒等定理矛盾。
+
+列出这些零点 $a_1,\ldots,a_m$，令 $B=\prod_j\varphi_{a_j}$。$B$ 与 $f$ 在每个零点处的阶相同，故 $h=f/B$ 可补成无零点的全纯函数。边界上 $|h|=1$，分别对 $h$ 和 $1/h$ 用最大模原理得 $|h|\equiv1$。因此 $h=e^{i\beta}$。
+\end{proof}
+
+\begin{example}{用一个值定出常数}
+设 $f$ 满足定理的条件，在盘内只有一个二阶零点 $1/2$，并且 $f(0)=-1/4$。则
+\[
+ f(z)=e^{i\beta}\left(\frac{z-1/2}{1-z/2}\right)^2.
+\]
+代入 $z=0$ 得 $e^{i\beta}=-1$。这里只知道零点位置还不够，要把阶数也算在内。
+\end{example}
+
+\subsection{单位圆走一周，像走几周}
+令 $z=e^{it}$，沿圆周连续选取 $\varphi_a(z)$ 的辐角 $\theta(t)$。对 $\varphi_a(e^{it})=e^{i\theta(t)}$ 两边求导再除以 $i\varphi_a(e^{it})$，利用 $z-a=z\overline{(1-\bar a z)}$，有
+\[
+ \theta'(t)=\frac{z\varphi_a'(z)}{\varphi_a(z)}
+ \allowbreak =\frac{1-|a|^2}{|e^{it}-a|^2}>0.
+\]
+每个因子都将单位圆一一映到自身，因而 $\theta$ 恰好增加 $2\pi$。乘积的辐角增量为各因子辐角增量之和，故有 $m$ 个因子的乘积将圆周正向绕 $m$ 周。上式右端就是第 13.1 节的 Poisson 核。
+
+在圆内也能看到这个数。设 $m\ge1$，$|w|<1$，将 $f(z)=w$ 通分得到
+\[
+ e^{i\beta}\prod_{j=1}^m(z-a_j)
+ \allowbreak -w\prod_{j=1}^m(1-\bar a_jz)=0.
+\]
+第一项的最高次系数模为 $1$，第二项的 $m$ 次系数模小于 $1$，所以这是一个 $m$ 次方程。分母的零点在盘外，不会同时是分子的零点。当 $|z|>1$ 且分母不为零时，由
+\[
+ |z-a_j|^2-|1-\bar a_jz|^2
+ \allowbreak =(|z|^2-1)(1-|a_j|^2)>0
+\]
+可知每一个因子的模都大于 $1$。单位圆上的模又恰为 $1$，因此方程的 $m$ 个根全部在盘内。
+
+例如上题中 $w=-1/4$ 的两个原像是 $0,4/5$，而 $w=0$ 只有一个原像 $1/2$，重数为二。把重数算进去，原像数才和 $w$ 无关。第 9.2 节会从辐角增量得到同一个结论。

@@ -1,0 +1,18 @@
+\begin{tikzpicture}[diagram]
+ \draw[axis] (-.35,0)--(3.05,0) node[right] {$x$};
+ \draw[axis] (0,-.3)--(0,3) node[above] {$y$};
+ \draw[pathline,go=.8] (.45,1.55)--(2.7,1.55);
+ \draw[accent,go=.8] (1.55,.45)--(1.55,2.65);
+ \draw (1.55,1.9)--(1.9,1.9)--(1.9,1.55);
+ \fill (1.55,1.55) circle (1.6pt) node[below left] {$1+i$};
+ \draw[->,sea,thick] (3.85,1.55)--(5.65,1.55) node[midway,above] {$w=z^2$};
+ \begin{scope}[shift={(8.45,0)},scale=.85]
+  \draw[axis] (-2.55,0)--(2.55,0) node[right] {$u$};
+  \draw[axis] (0,-.25)--(0,3.96) node[above] {$v$};
+  \draw[pathline,go=.83] plot[domain=.29:1.74,samples=66] ({\x*\x-1},{2*\x});
+  \draw[accent,go=.83] plot[domain=.29:1.74,samples=66] ({1-\x*\x},{2*\x});
+  \draw[densely dashed] (-1.55,.45)--(1.55,3.55) (-1.55,3.55)--(1.55,.45);
+  \draw (.27,2.27)--(0,2.54)--(-.27,2.27);
+  \fill (0,2) circle (1.6pt) node[anchor=west,xshift=9pt,fill=white,inner sep=1pt] {$2i$};
+ \end{scope}
+\end{tikzpicture}

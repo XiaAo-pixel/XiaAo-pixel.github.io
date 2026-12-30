@@ -216,7 +216,7 @@ notes/statistics/ch07-02.md  →  /statistics/ch07-02.html
 notes/statistics/ch07-03.md  →  /statistics/ch07-03.html   ...
 ```
 
-`course` 取值与书对应：`statistics`=数理统计（`/statistics/`）、`optimization`=最优化方法（`/optimization/`）、`stochastic`=应用随机过程（`/stochastic/`）、`ode`=常微分方程（`/ode/`）、`realanalysis`=实变函数（`/realanalysis/`）；新课程按"新增一门课"登记新代号。切分脚本支持 `order: 0` 的"第〇章"（生成 `ch00-xx.md`），章名前缀"第〇章/第零章"也会被正确剥掉。
+`course` 取值与书对应：`statistics`=数理统计（`/statistics/`）、`optimization`=最优化方法（`/optimization/`）、`stochastic`=应用随机过程（`/stochastic/`）、`ode`=常微分方程（`/ode/`）、`realanalysis`=实变函数（`/realanalysis/`）、`complexanalysis`=复变函数（`/complexanalysis/`）；新课程按"新增一门课"登记新代号。切分脚本支持 `order: 0` 的"第〇章"（生成 `ch00-xx.md`），章名前缀"第〇章/第零章"也会被正确剥掉。
 
 **已有笔记**：
 
@@ -226,8 +226,20 @@ notes/statistics/ch07-03.md  →  /statistics/ch07-03.html   ...
 | 最优化方法 | `optimization` | 19 讲 + 附录 A–D / 135 节 |
 | 应用随机过程 | `stochastic` | 4 章 / 33 篇，按教材知识顺序编排，涵盖预备知识、马氏链、跳过程与布朗运动。含 Mermaid 流程图，无 PDF |
 | 实变函数 | `realanalysis` | 6 章（实分析研究动机与集合论、Lebesgue 测度、可测函数及其性质、Lebesgue 积分、微分与不定积分、Lp 空间）/ 32 节，定理/定义等环境带衬底彩盒、8 幅 TikZ 插图；另附 LaTeX 排版的 PDF 打印版与源码包（`realanalysis/latex/`） |
+| 复变函数 | `complexanalysis` | 13 章 / 43 节，含 18 幅 TikZ 插图。PDF 与 LaTeX 源码包在 `complexanalysis/latex/`。 |
 | 国际贸易 | `trade` | 9 章（导论、禀赋模型、李嘉图上下、经验研究、特定要素、H-O、禀赋变化、移民与外包）/ 74 节（含各模型方法地图与总结），另附 LaTeX 排版的 PDF 打印版（`trade/latex/`） |
 | 常微分方程 | `ode` | 5 章（引言、存在唯一性、线性系统、幂级数法、Sturm–Liouville 理论）/ 18 节（英文笔记），另附 LaTeX 排版的 PDF 打印版（`ode/latex/`） |
+
+**复变函数的更新方式**
+
+可像其他课程一样直接编辑 `notes/complexanalysis/_source/` 后按课程切分。如需同步更新打印版，先改 `notes/complexanalysis/_latex/chapters/` 中的中文 LaTeX 和 `figures/` 中的 TikZ 插图。在仓库根目录依次运行以下命令。第二步会从 LaTeX 重写这门课的章节 Markdown，请先合并在网页稿上单独做过的修改。编译需要 XeLaTeX、Python 3.10+ 和 PyMuPDF。
+
+```powershell
+python notes/complexanalysis/_latex/export.py
+python notes/complexanalysis/_latex/to_markdown.py
+pwsh -NoProfile -File split-notes.ps1 -Course complexanalysis
+node scripts/build-note-index-preview.mjs
+```
 
 **应用随机过程的更新方式**
 

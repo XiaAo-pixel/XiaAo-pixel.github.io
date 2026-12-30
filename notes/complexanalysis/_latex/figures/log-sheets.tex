@@ -1,0 +1,22 @@
+\begin{tikzpicture}[diagram]
+ \fill[region] (-2,0) rectangle (2,1.6);
+ \fill[ocean!9] (-2,-1.6) rectangle (2,0);
+ \draw[axis] (0,-2.15)--(0,2.2) node[above] {$\operatorname{Im}z$};
+ \foreach \y/\s in {-1.6/{-2\pi},0/0,1.6/{2\pi}}{
+  \draw[sea] (-2,\y)--(2,\y) node[left,pos=0] {$\s$};}
+ \node at (-1.1,.8) {$L_0$};
+ \node at (-1.1,-.8) {$L_{-1}$};
+ \draw[accent,go=.4] (.85,-1.59)--(.85,0);
+ \draw[accent,go=.4] (.85,0)--(.85,1.59);
+ \draw[->,thick,sea] (2.6,0)--(4.2,0) node[midway,above] {$e^z$};
+ \begin{scope}[xshift=6.7cm]
+  \draw[axis] (-2.1,0)--(2.2,0);
+  \draw[axis] (0,-1.95)--(0,2.08) node[above] {$\operatorname{Im}w$};
+  \draw[pathline,dashed] (0,0)--(2,0);
+  \draw[accent,go=.24] (1.48,.045) arc (2:358:1.48);
+  \draw[accent,go=.75] (1.48,.045) arc (2:358:1.48);
+  \draw[fill=white] (0,0) circle (1.7pt) node[below left] {$0$};
+  \node[above] at (1.82,0) {$0^+$};
+  \node[below] at (1.92,0) {$2\pi^-$};
+ \end{scope}
+\end{tikzpicture}

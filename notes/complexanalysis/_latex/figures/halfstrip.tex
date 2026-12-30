@@ -1,0 +1,23 @@
+\begin{tikzpicture}[diagram]
+ \fill[region] (-2.68,0) rectangle (2.68,2.93);
+ \draw[axis] (0,-.31)--(0,3.2) node[above] {$y$};
+ \draw[axis] (-2.95,0)--(3,0) node[right] {$x$};
+ \draw[pathline,go=.5] (-2.68,0)--(-1,0);
+ \draw[sea,line width=1.05pt,go=.34] (-1,0)--(1,0);
+ \draw[accent,go=.5] (1,0)--(2.68,0);
+ \foreach \p in {-1,0,1}{\fill (\p,0) circle(1.4pt) node[below=3pt] {$\p$};}
+ \node at (1.39,1.85) {$\mathbb H$};
+ \draw[sea,thick,->] (3.25,1.85)--(5.45,1.85) node[midway,above] {$f$};
+ \draw[sea,thick,<-] (3.25,1.04)--(5.45,1.04) node[midway,below] {$\sin w$};
+ \begin{scope}[xshift=7.9cm]
+  \fill[region] (-1.57,0) rectangle (1.57,2.93);
+  \draw[axis] (0,-.31)--(0,3.2) node[above] {$v$};
+  \draw[axis] (-2.1,0)--(2.25,0) node[right] {$u$};
+  \draw[pathline,go=.46] (-1.57,2.93)--(-1.57,0);
+  \draw[accent,go=.54] (1.57,0)--(1.57,2.93);
+  \draw[sea,line width=1.05pt,go=.33] (-1.57,0)--(1.57,0);
+  \foreach \p/\lab in {-1.57/{-\pi/2},0/0,1.57/{\pi/2}}{
+    \fill (\p,0) circle (1.4pt) node[below=3pt] {$\lab$};}
+  \node at (.8,1.85) {$S$};
+ \end{scope}
+\end{tikzpicture}

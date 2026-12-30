@@ -1,0 +1,157 @@
+% 手稿第 2--6 页，合并前两讲
+\chapter{全纯函数与调和函数}
+\section{复可微与 Cauchy–Riemann 方程}
+
+\subsection{从哪一个方向取极限}
+设 $D$ 是区域，$f=u+iv:D\to\mathbb C$，$z_0=x_0+iy_0\in D$。若极限
+\[
+ f'(z_0)=\lim_{h\to0}\frac{f(z_0+h)-f(z_0)}{h}
+\]
+存在，称 $f$ 在 $z_0$ \textbf{复可微}。若 $f$ 在 $D$ 上处处复可微，称它在 $D$ 上\textbf{全纯}，记 $f\in H(D)$。在 $\mathbb C$ 上全纯的函数称为整函数。
+
+\begin{theorem}{Cauchy–Riemann 方程}
+$f$ 在 $z_0$ 复可微，当且仅当 $u,v$ 在 $(x_0,y_0)$ 实可微，且在该点满足
+\[
+ u_x=v_y,\qquad u_y=-v_x.
+\]
+这时 $f'=u_x+iv_x=v_y-iu_y$。
+\end{theorem}
+
+\begin{proof}
+若导数存在，则 $f(z_0+h)-f(z_0)=f'(z_0)h+o(|h|)$。乘一个复常数是实线性变换，故实部、虚部均实可微。再分别取 $h=t$ 和 $h=it$，其中 $t$ 为实数，得到
+\[
+ f'(z_0)=u_x+iv_x\allowbreak =\frac{u_y+iv_y}{i}=v_y-iu_y.
+\]
+反过来，设实可微且满足这两个等式。令 $h=s+it$，则
+\[
+ \begin{aligned}
+ f(z_0+h)-f(z_0)
+ \allowbreak &=(u_x+iv_x)s+(u_y+iv_y)t+o(|h|)\\
+ &=(u_x+iv_x)(s+it)+o(|h|).
+ \end{aligned}
+\]
+除以 $h$ 即得。这里要用实可微性，才能保证沿任意方向趋近时，余项除以 $|h|$ 都趋于零。
+\end{proof}
+
+\begin{example}{只验两个方向还不够}
+令 $u(x,y)$ 在两坐标轴上取 $1$，在别处取 $0$，$v\equiv1$。原点处四个偏导数全为零，沿 $y=x$ 趋向原点时 $u$ 却不趋于 $1$。这个例子连连续性也没有。实际检验时，若已知偏导数在邻域内连续，就可直接用方程。
+\end{example}
+
+对 $f(z)=\bar z$，在任一点差商都是 $\bar h/h$。沿实轴取 $1$，沿虚轴取 $-1$，原点也不例外。换成 $f(z)=|z|^2$，则原点处差商为 $\bar h\to0$，别处方程不成立。只在一点有导数，不能说在这一点的邻域内全纯。
+
+\subsection{把两个方程写成一个}
+记
+\[
+ \partial_z=\tfrac12(\partial_x-i\partial_y),\qquad
+ \partial_{\bar z}=\tfrac12(\partial_x+i\partial_y).
+\]
+则 $\partial_z z=\partial_{\bar z}\bar z=1$，$\partial_z\bar z=\partial_{\bar z}z=0$。对实可微的 $f$，
+\[
+ df=f_z\,dz+f_{\bar z}\,d\bar z,\allowbreak \qquad
+ f_{\bar z}=\tfrac12\big[(u_x-v_y)+i(v_x+u_y)\big].
+\]
+因而全纯的条件就是 $f_{\bar z}=0$，此时 $f'=f_z$。例如 $f(z)=z\bar z$ 给出 $f_{\bar z}=z$，同上面的差商计算相符。
+
+多项式、$e^z=e^x(\cos y+i\sin y)$ 以及分母不为零处的有理函数都全纯。若 $f$ 全纯而只取实值，则 $v=0$，由方程 $\nabla u=0$。沿区域内的折线积分，知 $f$ 为常数。若定义域不连通，只能说在每个连通分支上是常数。
+
+\section{导数的几何意义}
+
+\subsection{保角与面积因子}
+两条光滑曲线 $\gamma,\eta$ 在 $t=0$ 时都经过 $z_0$，且切向量非零。从前一条到后一条的有向角是 $\arg(\eta'(0)/\gamma'(0))$，按模 $2\pi$ 理解。
+
+\begin{proposition}{保角性}
+若 $f\in H(D)$ 且 $f'(z_0)\ne0$，则 $f$ 保持经过 $z_0$ 的两条正则曲线的有向夹角，并把各个方向的长度在一阶近似下放大为原来的 $|f'(z_0)|$ 倍。
+\end{proposition}
+
+\begin{proof}
+像曲线的切向量分别为 $f'(z_0)\gamma'(0)$ 和 $f'(z_0)\eta'(0)$。取比值，公因子约去，辐角不变。又由复可微的定义，在 $|h|=r$ 上一致地有
+\[
+ |f(z_0+h)-f(z_0)|=|f'(z_0)|r+o(r).
+\]
+这就是常说的“无穷小圆仍映为无穷小圆”。
+\end{proof}
+
+\illustration{angles}{平方映射把两条直线变成两条抛物线，在图示交点处仍然正交。}
+
+取列向量的约定，实微分矩阵及其行列式为
+\[
+ Df=\begin{pmatrix}u_x&u_y\\ v_x&v_y\end{pmatrix}
+ =\begin{pmatrix}u_x&-v_x\\ v_x&u_x\end{pmatrix},
+ \allowbreak \qquad J_f=u_x^2+v_x^2=|f'|^2.
+\]
+所以在导数非零处还保定向。若 $f(z)=z^2$，原点的导数为零，夹角为 $\pi/4$ 的两条射线变成夹角为 $\pi/2$ 的两条射线，保角性在此失效。
+
+\subsection{复合与逆映射}
+若 $f:D_1\to D_2$ 和 $g:D_2\to D_3$ 全纯，把两个一阶展开相继代入，得 $(g\circ f)'=(g'\circ f)f'$。若双射 $\varphi:D_1\to D_2$ 与它的逆都全纯，称它为\textbf{双全纯映射}，称 $D_1,D_2$ 全纯等价。此时 $g\mapsto g\circ\varphi$ 把 $H(D_2)$ 一一对应到 $H(D_1)$。
+
+\begin{theorem}{局部反函数}
+若 $f\in H(D)$，$f'(z_0)\ne0$，则在 $z_0$ 的某邻域 $U$ 上，$f:U\to f(U)$ 双全纯，且
+\[
+ (f^{-1})'(w)=\frac1{f'(z)},\qquad w=f(z).
+\]
+\end{theorem}
+
+\begin{proof}
+先假设 $f$ 的一阶偏导数连续。由 $J_f(z_0)>0$ 和实反函数定理，在适当缩小的 $U$ 上有连续可微的逆，且 $f'$ 不为零。令 $w_1=f(z_1)\to w=f(z)$，由逆的连续性 $z_1\to z$，故
+\[
+ \frac{f^{-1}(w_1)-f^{-1}(w)}{w_1-w}
+ \allowbreak =\left(\frac{f(z_1)-f(z)}{z_1-z}\right)^{-1}\allowbreak \longrightarrow\frac1{f'(z)}.
+\]
+第 5 章的 Cauchy 积分公式会说明，全纯函数自动有任意阶连续导数。
+\end{proof}
+
+\section{共轭调和函数}
+
+\subsection{由实部求虚部}
+实函数 $u\in C^2(D)$ 若满足 $\Delta u=u_{xx}+u_{yy}=0$，称为\textbf{调和函数}。若 $u+iv$ 全纯，称 $v$ 是 $u$ 的共轭调和函数。次序有关系，$v$ 的一个共轭调和函数是 $-u$。
+
+暂设 $f=u+iv$ 有二阶连续偏导数。由 Cauchy–Riemann 方程，
+\[
+ \Delta u=v_{yx}-v_{xy}=0,\allowbreak \qquad
+ \Delta v=-u_{yx}+u_{xy}=0.
+\]
+又 $\Delta=4\partial_z\partial_{\bar z}$，故 $\partial_{\bar z}f'=\partial_z\partial_{\bar z}f=0$，导函数也全纯。二阶光滑性的假设同样可由第 5 章去掉。
+
+\begin{theorem}{共轭调和函数的存在性}
+在单连通区域 $D$ 上，每个调和函数 $u$ 都有共轭调和函数 $v$。给定 $v(z_0)$ 后，$v$ 唯一，且
+\[
+ v(z)=v(z_0)+\int_{z_0}^z(-u_y\,dx+u_x\,dy).
+\]
+\end{theorem}
+
+\begin{proof}
+若 $v$ 存在，必有 $dv=-u_y\,dx+u_x\,dy$，所以公式和唯一性都清楚。反过来，要用它定义 $v$，只需证明积分与道路无关。对围成 $\Omega$ 的正向简单闭曲线，Green 公式给出
+\[
+ \int_{\partial\Omega}(-u_y\,dx+u_x\,dy)
+ \allowbreak =\iint_\Omega (u_{xx}+u_{yy})\,dx\,dy=0.
+\]
+这里单连通性保证内部仍在 $D$ 中。一般情形也可先在小圆盘内用矩形的 Green 公式取得局部原函数，再把两条道路间的同伦细分成落在这些圆盘内的小格。每格四边的原函数增量相消，相邻格在公共边上的增量相反，余下的就是两条道路积分之差。最后沿水平、竖直小线段求偏导，得 $v_x=-u_y,v_y=u_x$。
+\end{proof}
+
+\begin{example}{积分常数也可以是函数}
+取 $u=x^2-y^2+2x$。由 $v_x=2y$ 得 $v=2xy+C(y)$，再用 $v_y=2x+2$，得 $C(y)=2y+c$。所以实部为 $u$ 的全纯函数恰为 $z^2+2z+ic$，$c\in\mathbb R$。
+\end{example}
+
+\subsection{两族正交的等值线}
+若 $f=u+iv$ 全纯，则
+\[
+ \nabla v=(-u_y,u_x),\qquad
+ \nabla u\cdot\nabla v=0,\qquad
+ \allowbreak |\nabla u|=|\nabla v|=|f'|.
+\]
+所以在 $f'\ne0$ 处，$u$ 与 $v$ 的等值线互相垂直。以第一象限内的 $u=\log|z|$ 为例，$u$ 的等值线是同心圆弧。写 $z=re^{i\theta}$，取 $0<\theta<\pi/2$，则
+\[
+ du=\frac{x\,dx+y\,dy}{x^2+y^2},\allowbreak \qquad
+ dv=\frac{-y\,dx+x\,dy}{x^2+y^2}=d\theta.
+\]
+取 $v=\theta$，它的等值线是从原点出发的射线。
+
+\illustration{level-curves}{对数映射下，同心圆弧变为竖线，射线变为横线。两图中的黑点互相对应。}
+
+\subsection{一个绕不过去的点}
+在 $\mathbb C\setminus\{0\}$ 上，$u=\log|z|$ 调和。沿单位圆 $x=\cos t,y=\sin t$ 有
+\[
+ \int_{|z|=1}\frac{-y\,dx+x\,dy}{x^2+y^2}
+ =\int_0^{2\pi}dt=2\pi.
+\]
+如果存在单值的 $v$，左边应当等于零。局部的共轭函数就是辐角，走完一周增加的恰好是 $2\pi$。下一章要处理的正是这个多值性。

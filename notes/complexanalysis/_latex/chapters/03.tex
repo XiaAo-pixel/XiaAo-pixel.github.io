@@ -1,0 +1,95 @@
+% 手稿第 6--8 页
+\chapter{多值函数与解析分支}
+\section{平方根、对数与绕数}
+
+\subsection{割线的两岸}
+解 $z^2=w$，$w\ne0$。写 $w=re^{i\theta}$，两根是 $\pm\sqrt r\,e^{i\theta/2}$。让 $w$ 绕原点一周，$\theta$ 增加 $2\pi$，原先选的根就换成了另一个根。
+
+\begin{definition}{解析分支}
+若一个关系对每个 $w$ 给出若干可能的值，在区域 $D$ 上从中选出一个单值全纯函数，称为这个多值函数在 $D$ 上的一个解析分支。
+\end{definition}
+
+沿正实轴割开平面，取 $D=\mathbb C\setminus[0,\infty)$，规定 $0<\theta<2\pi$。上述两根分别落在上、下半平面，给出平方映射的两个逆分支。比如上半平面这一支，在正数 $r$ 的上岸趋于 $\sqrt r$，在下岸趋于 $-\sqrt r$。在 $D$ 中它连续，且由
+\[
+ \frac{\sqrt{w+h}-\sqrt w}{h}=\frac{1}{\sqrt{w+h}+\sqrt w}
+\]
+知它全纯。把割线换到负实轴，规定 $-\pi<\theta<\pi$，取正号的分支就落在右半平面。
+
+\subsection{指数函数的逆}
+由 $e^{u+iv}=r e^{i\theta}$ 得 $u=\log r$，$v=\theta+2k\pi$。在割去正实轴的平面上，对数的各支为
+\[
+ L_k(w)=\log r+i(\theta+2k\pi),\allowbreak \qquad k\in\mathbb Z,\quad 0<\theta<2\pi.
+\]
+指数函数把水平带 $2k\pi<\Im z<2(k+1)\pi$ 双全纯地映到 $D$，逆为 $L_k$，$L_k'(w)=1/w$。若改用负实轴作割线，取虚部在 $(-\pi,\pi)$ 的一支，记作 $\operatorname{Log}w$。
+
+把第 $k$ 张割开平面的下岸同第 $k+1$ 张的上岸粘合。两侧的对数值都趋向 $\log r+2(k+1)\pi i$。向上和向下各接无穷多张，所得的曲面就是对数的 Riemann 面。也可以直接用 $(r,\theta)$ 作点，其中 $r>0$，$\theta\in\mathbb R$。投影 $(r,\theta)\mapsto re^{i\theta}$ 忘掉了圈数，曲面上的 $\log r+i\theta$ 却是单值的。
+
+\illustration{log-sheets}{在对数平面里，相邻两条水平带的公共边对应割线的两岸。每条带经指数映射都盖满同一张割开平面。}
+
+\subsection{沿曲线选取辐角}
+设 $\gamma:[a,b]\to\mathbb C\setminus\{p\}$ 连续。可以找到连续实函数 $\theta(t)$，使 $\gamma(t)-p=|\gamma(t)-p|e^{i\theta(t)}$。事实上，曲线到 $p$ 的距离有正下界，细分参数区间，可使每一小段落在某个不含 $p$ 的圆盘内。各段先选连续辐角，接头处相差 $2\pi$ 的整数倍，逐段补齐即可。两个连续选取之差是连续的离散值函数，必为常数。
+
+\begin{definition}{绕数}
+若 $\gamma(a)=\gamma(b)$，记
+\[
+ \operatorname{Ind}(\gamma,p)=\frac{\theta(b)-\theta(a)}{2\pi}.
+\]
+这是整数，与起始辐角的选择无关。逆时针一周计 $1$，顺时针一周计 $-1$。
+\end{definition}
+
+若另一条闭路 $\eta$ 满足 $|\eta(t)-\gamma(t)|<|\gamma(t)-p|$，则 $(\eta-p)/(\gamma-p)$ 始终在 $B(1,1)$ 内，绕一周的辐角增量为零。两条闭路对 $p$ 的绕数相同。连续变形若避开 $p$，由一致连续性可分成有限次这样的小变动，故绕数不变。
+
+\section{全纯对数与复幂}
+
+\subsection{零点与周期}
+\begin{theorem}{全纯对数的存在条件}
+设 $f\in H(D)$ 且处处不为零。存在 $g\in H(D)$ 使 $e^g=f$，当且仅当对 $D$ 内每条闭路 $\gamma$ 都有 $\operatorname{Ind}(f\circ\gamma,0)=0$。特别地，$D$ 单连通时这样的 $g$ 总存在。
+\end{theorem}
+
+\begin{proof}
+若 $g$ 存在，$\Im g$ 给出 $f$ 的一个连续辐角，沿闭路总增量为零。反之，选定基点 $z_0$ 及 $f(z_0)$ 的一个辐角。沿 $D$ 内的道路把辐角连续延至 $z$。换另一条路，将两路首尾反接，假设保证终值不变，记作 $v(z)$。局部取一小圆盘，使 $f$ 的像落在一个不含零的小圆盘内。在其中 $g=\log|f|+iv$ 与一个局部对数分支复合 $f$ 只差 $2k\pi i$，所以 $g$ 全纯。若 $D$ 单连通，$f\circ\gamma$ 可在不经过零的情形下缩成一点，绕数自然为零。
+\end{proof}
+
+还有一种做法，正好用到上一章的共轭调和函数。由 $f\ne0$，
+\[
+ \partial_z\log|f|=\tfrac12\partial_z\log(f\bar f)=\frac{f'}{2f},
+ \allowbreak \qquad \Delta\log|f|=0.
+\]
+在单连通区域上取 $u=\log|f|$ 的共轭调和函数 $v$。此时 $fe^{-(u+iv)}$ 模恒为 $1$，由 Cauchy–Riemann 方程它是常数（对模的平方求两个偏导即可）。还要把这个常数的辐角加进 $v$，才能得到 $e^{u+iv}=f$。
+
+由 $e^g=f$ 微分得 $g'=f'/f$。在非单连通区域上也可能有对数，例如圆环 $1<|z|<2$ 上 $e^z$ 的一个对数就是 $z$。对 $f(z)=z$，在同一个圆环上却办不到。
+
+\subsection{幂的值有多少个}
+选定 $g$ 后，$e^{g/n}$ 给出 $f$ 的一个全纯 $n$ 次根，其余各支乘以 $e^{2k\pi i/n}$ 得到。对一般 $\alpha\in\mathbb C$，定义 $w^\alpha=\exp(\alpha\log w)$。更换一支对数，幂值乘以 $e^{2k\pi i\alpha}$。故整数幂单值，既约分数 $p/q$ 次幂有 $q$ 个值，非实或实无理数次幂有无穷多个值。
+
+\begin{example}{计算两个虚指数幂}
+用实对数 $\ln2$ 写出所有可能的值，$k\in\mathbb Z$，
+\[
+ \begin{aligned}
+ 2^i&=\exp\big(i(\ln2+2k\pi i)\big)
+     \allowbreak =e^{-2k\pi}\big(\cos(\ln2)+i\sin(\ln2)\big),\\
+ i^i&=\exp\big(i\cdot i(\pi/2+2k\pi)\big)\allowbreak =e^{-\pi/2-2k\pi}.
+ \end{aligned}
+\]
+主值取 $k=0$。第二式的所有值都是正实数。
+\end{example}
+
+\subsection{存在方根是否就有对数}
+若 $f$ 处处非零，存在全纯的 $n$ 次根所需的条件比存在全纯对数弱。只需对每条闭路 $\gamma$ 有
+\[
+ \operatorname{Ind}(f\circ\gamma,0)\in n\mathbb Z.
+\]
+必要性由 $f=h^n$ 时辐角增量乘了 $n$ 倍得到。反过来，选定起点处的辐角，沿路连续延至 $z$，记终值为 $\theta$。即使换路，这个值也只会改变 $2n\pi$ 的整数倍。因此
+\[
+ h(z)=|f(z)|^{1/n}e^{i\theta/n}
+\]
+与道路无关，局部又等于某支全纯对数除以 $n$ 后的指数，故为所求的根。
+
+例如 $f(z)=z^2$ 在去心平面上有全纯平方根 $z$，却没有全纯对数。只要让 $z$ 沿单位圆走一周，$f(z)$ 就绕原点两周，绕数是偶数却不为零。
+
+\subsection{反余弦}
+解 $\cos z=w$，置 $\xi=e^{iz}$，则 $\xi^2-2w\xi+1=0$，所以
+\[
+ z=-i\log\big(w\pm\sqrt{w^2-1}\big).
+\]
+在避开 $\pm1$ 的单连通区域上先选平方根的一支，两根的积为 $1$，故均不为零，再选对数的一支。若要求在 $w=0$ 处取值 $\pi/2$，可在单位圆盘上取 $\sqrt{w^2-1}$ 在零点的值为 $i$，用加号，再令 $\log i=i\pi/2$。由 $-\sin z\,dz/dw=1$ 可验该支在零点的导数为 $-1$。

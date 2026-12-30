@@ -1,0 +1,12 @@
+\begin{tikzpicture}[diagram]
+ \foreach \offset/\a/\lab/\col in {0/.25/{1/4}/ocean,4.34/.5/{1/2}/sea,8.68/.75/{3/4}/ochre}{
+   \begin{scope}[xshift=\offset cm,scale=1.15]
+    \draw[axis] (-1.19,0)--(2,0);
+    \draw[axis] (0,-1.8)--(0,1.85);
+    \draw[\col,line width=1.07pt] plot[domain=0:360,samples=261,smooth] ({cos(\x)+\a*cos(2*\x)},{sin(\x)+\a*sin(2*\x)});
+    \node at (.32,-2.08) {$a=\lab$};
+    \ifdim\a pt=.5pt \fill[\col] (-.5,0) circle (1.55pt);\fi
+    \ifdim\a pt=.75pt \fill[\col] (-.75,0) circle (1.55pt);\fi
+   \end{scope}
+ }
+\end{tikzpicture}

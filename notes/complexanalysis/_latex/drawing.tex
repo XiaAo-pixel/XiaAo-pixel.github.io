@@ -1,0 +1,15 @@
+\usetikzlibrary{arrows.meta,calc,decorations.markings,angles,quotes}
+\definecolor{ink}{HTML}{142F45}
+\definecolor{ocean}{HTML}{25588C}
+\definecolor{sea}{HTML}{08776E}
+\definecolor{ochre}{HTML}{99541D}
+\definecolor{gold}{HTML}{F3BD69}
+\tikzset{
+ diagram/.style={font=\small,color=ink,>=Stealth,line cap=round,line join=round},
+ axis/.style={ink!55,thin,->},
+ pathline/.style={ocean,line width=1.05pt},
+ accent/.style={ochre,line width=1.05pt},
+ region/.style={fill=sea!10},
+ go/.style={postaction={decorate},decoration={markings,mark=at position #1 with {\arrow{Stealth[length=2.2mm,width=1.6mm]}}}},
+ go/.default=.52
+}

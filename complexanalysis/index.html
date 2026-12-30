@@ -1,0 +1,29 @@
+---
+layout: note
+kind: book
+course: complexanalysis
+title: 复变函数
+date: 2026-12-30
+---
+<p class="muted">13 章 · 43 节　<a href="/complexanalysis/latex/notes.pdf">PDF 打印版</a> · <a href="/complexanalysis/latex/notes-src.zip">LaTeX 源码与插图</a></p>
+
+<p>第一章补记复数、道路、单连通性和一致收敛。熟悉这些内容的话，可以从<a href="/complexanalysis/ch02-01.html">复可微与 Cauchy–Riemann 方程</a>读起。</p>
+
+<p>对数沿闭路走一周，函数值会改变多少？这个问题在<a href="/complexanalysis/ch03-01.html">解析分支与绕数</a>里出现，到了<a href="/complexanalysis/ch09-02.html">辐角原理</a>，又能用来数零点和极点。最后两章回到共形映射，讨论怎样把带缝的区域映到上半平面，以及怎样由边界上的值确定一个调和函数。</p>
+
+<p><a href="/courses.html">← 返回课程笔记总览</a></p>
+
+<h2>章节目录</h2>
+{% assign last_order = "" %}
+{% for sec in site.pages %}
+  {% if sec.course == page.course and sec.kind == "note" %}
+    {% if sec.order != last_order %}
+      {% if last_order != "" %}</ul>{% endif %}
+      {% assign last_order = sec.order %}
+<h3>第 {{ sec.order | plus: 0 }} 章　{{ sec.chapter }}</h3>
+<ul class="postlist">
+    {% endif %}
+  <li><a href="{{ sec.url }}">{{ sec.title | split: "·" | last | strip }}</a></li>
+  {% endif %}
+{% endfor %}
+{% if last_order != "" %}</ul>{% endif %}

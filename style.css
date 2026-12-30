@@ -1909,6 +1909,21 @@ body.note-drawer-open .resume-chip { display: none; }
   .crumbs > :nth-child(-n + 2) { display: none; }
 }
 
+/* 复变函数各节的页标题已含完整节名，正文从小标题或首段开始。 */
+body[data-course="complexanalysis"] .page-note .content h1 { text-wrap: balance; }
+body[data-course="complexanalysis"][data-note-kind="note"] .note-date + h3 { display: none; }
+
+/* 复变函数的窄屏正文保留原字号，收窄两侧留白以容纳多行推导。 */
+@media (max-width: 420px) {
+  body[data-course="complexanalysis"] .page-note .content {
+    margin-inline: .35rem;
+    padding-inline: .65rem;
+  }
+  body[data-course="complexanalysis"] .page-note .content > :is(blockquote, .theorem, .proposition, .lemma, .corollary, .example, .definition) {
+    padding-inline: .65rem;
+  }
+}
+
 /* 减少动态效果：抽屉与平滑滚动直接到位 */
 @media (prefers-reduced-motion: reduce) {
   .entry { transition: none; }

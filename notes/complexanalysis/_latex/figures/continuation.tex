@@ -1,0 +1,16 @@
+\begin{tikzpicture}[diagram]
+ \foreach \s/\r in {0/1.42,6.85/.85}{
+  \begin{scope}[xshift=\s cm]
+   \coordinate (z) at (28:1.35);
+   \coordinate (xi) at (28:2.2);
+   \fill[region] (z) circle (\r);
+   \draw[pathline] (0,0) circle (2.2);
+   \draw[sea,thick] (z) circle (\r);
+   \draw[ink!70] (0,0)--(xi);
+   \fill (0,0) circle (1.5pt) node[below left] {$0$};
+   \fill[sea] (z) circle (1.5pt) node[below] {$z_0$};
+   \fill[ochre] (xi) circle (1.9pt) node[above right] {$\xi$};
+   \ifdim\s pt=0pt \node at (0,-2.64) {$\rho>R-|z_0|$};
+   \else \node at (0,-2.64) {$\rho=R-|z_0|$};\fi
+  \end{scope}}
+\end{tikzpicture}

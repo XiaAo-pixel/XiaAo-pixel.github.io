@@ -1,0 +1,19 @@
+\begin{tikzpicture}[diagram]
+\foreach \s in {0,6}{
+ \begin{scope}[xshift=\s cm]
+  \fill[region] (0,0) circle (1.55);
+  \draw[pathline,go=.13] (0,0) circle (1.55);
+  \draw[pathline,go=.63] (0,0) circle (1.55);
+  \fill (0,0) circle (1.3pt) node[below] {$a$};
+  \ifnum\s=0
+   \draw[ink!65] (0,0)--(1.55,0) node[midway,above] {$R$};
+   \node at (0,-1.95) {$|z-a|<R$};
+  \else
+   \fill[white] (0,0) circle (.68);
+   \fill (0,0) circle (1.2pt) node[below] {$a$};
+   \draw[accent,go=.32] (.68,0) arc (0:-360:.68);
+   \draw[accent,go=.82] (.68,0) arc (0:-360:.68);
+   \node at (0,-1.95) {$r<|z-a|<R$};
+  \fi
+ \end{scope}}
+\end{tikzpicture}

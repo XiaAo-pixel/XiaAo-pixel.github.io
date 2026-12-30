@@ -1,0 +1,20 @@
+\begin{tikzpicture}[diagram]
+ \draw[axis] (-.21,0)--(4.22,0) node[right] {$x$};
+ \draw[axis] (0,-.22)--(0,3.94) node[above] {$y$};
+ \foreach \j in {0,1,2,3,4,5}{
+   \pgfmathsetmacro{\rad}{.71*exp(.33*\j)}
+   \draw[pathline] (9:\rad) arc (9:81:\rad);
+   \draw[accent] ({9+14.4*\j}:.71)--({9+14.4*\j}:3.697);
+ }
+ \fill (37.8:1.9107) circle (1.8pt);
+ \draw[sea,->,thick] (4.64,1.9)--(6.42,1.9) node[midway,above] {$\log z$};
+ \begin{scope}[xshift=8.1cm,yshift=-.04cm]
+  \draw[axis] (-1.22,0)--(3.76,0) node[right] {$u$};
+  \draw[axis] (0,-.22)--(0,3.94) node[above] {$v$};
+  \foreach \j in {0,1,2,3,4,5}{
+   \draw[pathline] ({-.82198+.792*\j},.377)--++(0,3.016);
+   \draw[accent] (-.82198,{.377+.6032*\j})--++(3.96,0);
+  }
+  \fill (1.554,1.5834) circle (1.8pt);
+ \end{scope}
+\end{tikzpicture}

@@ -1,0 +1,153 @@
+% 手稿第 19--23 页
+\chapter{幂级数、零点与开映射}
+\section{收敛圆与 Taylor 展开}
+
+\subsection{收敛半径}
+考察 $\sum_{n=0}^\infty a_n(z-a)^n$。如果它在 $z_0\ne a$ 收敛，则通项有界，设 $|a_n(z_0-a)^n|\le M$。对 $|z-a|\le r<|z_0-a|$，
+\[
+ |a_n(z-a)^n|\le M\left(\frac r{|z_0-a|}\right)^n.
+\]
+由比较判别法，级数在这个小闭圆盘上绝对且一致收敛。这是 Abel 引理。
+
+\begin{theorem}{Cauchy–Hadamard 公式}
+幂级数的收敛半径 $R$ 满足
+\[
+ \frac1R=\limsup_{n\to\infty}\sqrt[n]{|a_n|}.
+\]
+右边为 $0$ 时取 $R=\infty$，为 $\infty$ 时取 $R=0$。级数在 $|z-a|<R$ 内绝对收敛，在 $|z-a|>R$ 时发散。
+\end{theorem}
+
+\begin{proof}
+记右边为 $L$。当 $L|z-a|<1$ 时，选 $L|z-a|<q<1$，从某一项起通项的模不超过 $q^n$。当 $L|z-a|>1$ 时，有无穷多项的模大于 $1$。中心 $z=a$ 单独看即可。再用 Abel 引理可知，收敛圆内是内闭一致收敛的。
+\end{proof}
+
+边界上的情形须另判。例如 $\sum z^n$，$\sum_{n\ge1}z^n/n$，$\sum_{n\ge1}z^n/n^2$ 的半径都是 $1$。在单位圆上，第一式处处发散，第三式处处绝对收敛。第二式在 $1$ 处发散，在其余点由几何和有界及 Dirichlet 判别法收敛。
+
+因 $n^{1/n}\to1$，$\sum_{n\ge1}na_n(z-a)^{n-1}$ 的收敛半径不变。对部分和用第 5 章的 Weierstrass 收敛定理，知和函数全纯且可以逐项求导。
+
+\subsection{把 Cauchy 核展开}
+\begin{theorem}{Taylor 展开}
+若 $f\in H(D)$，$a\in D$，则在以 $a$ 为心且包含在 $D$ 内的每个开圆盘上，
+\[
+ f(z)=\sum_{n=0}^{\infty}\frac{f^{(n)}(a)}{n!}(z-a)^n.
+\]
+反过来，一个函数若在每点附近能展成收敛幂级数，它就在该区域全纯。因此在一元复分析中，“全纯”和“解析”可以互用。
+\end{theorem}
+
+\begin{proof}
+选 $\rho<r$，使 $\overline{B(a,r)}\subset D$。在 $|z-a|\le\rho$，$|w-a|=r$ 上，
+\[
+ \frac1{w-z}=\frac1{w-a}\frac1{1-(z-a)/(w-a)}
+ \allowbreak =\sum_{n=0}^\infty\frac{(z-a)^n}{(w-a)^{n+1}}.
+\]
+公比的模不超过 $\rho/r<1$。乘以 $f(w)$ 后仍一致收敛，代入 Cauchy 积分公式逐项积分，得到的系数为
+\[
+ a_n=\frac1{2\pi i}\int_{|w-a|=r}\frac{f(w)}{(w-a)^{n+1}}\,dw
+ \allowbreak =\frac{f^{(n)}(a)}{n!}.
+\]
+让 $\rho,r$ 在允许范围内任意选取即得。反方向由幂级数的逐项求导可知。连续求导再令 $z=a$，还说明展开是唯一的。
+\end{proof}
+
+\begin{example}{换一个展开中心}
+在 $z=1$ 附近，
+\[
+ \frac1{1+z}=\frac12\sum_{n=0}^\infty
+ \left(-\frac{z-1}{2}\right)^n,\allowbreak \qquad |z-1|<2.
+\]
+半径恰是从 $1$ 到极点 $-1$ 的距离。函数在这个圆盘外的许多点也有定义，单凭这一个展开式却算不到那里。
+\end{example}
+
+\subsection{限制在圆周上}
+令 $a=0$，$a_n=b_n+ic_n$，取 $0<r<R$。将 $z=re^{i\theta}$ 代入，得
+\[
+ \begin{aligned}
+ \Re f(re^{i\theta})&=\sum_{n\ge0}r^n(b_n\cos n\theta-c_n\sin n\theta),\\
+ \Im f(re^{i\theta})&=\sum_{n\ge0}r^n(b_n\sin n\theta+c_n\cos n\theta).
+ \end{aligned}
+\]
+这就是两个 Fourier 级数。若只知 $R=1$，不能在上式中径直令 $r=1$。第 13 章讨论圆盘上的边值问题时会再见到这些因子 $r^n$。
+
+\section{零点的阶与恒等定理}
+
+\subsection{取出第一项}
+设 $f(a)=0$。若 Taylor 级数中第一个不为零的系数是 $a_m$，则
+\[
+ f(z)=(z-a)^m g(z),\allowbreak \qquad
+ g(a)=a_m=\frac{f^{(m)}(a)}{m!}\ne0.
+\]
+称 $a$ 为 $f$ 的 $m$ 阶零点。由连续性，在 $a$ 附近 $|g(z)|>|g(a)|/2$，从而这个邻域里再没有别的零点。这里用模作估计，因为 $g$ 一般取复值。
+
+\begin{theorem}{零点孤立定理与恒等定理}
+在区域 $D$ 上，若 $f\in H(D)$ 且 $f\not\equiv0$，则每个零点都有有限阶，且都是孤立的。若 $f,g\in H(D)$ 在一列互异点 $z_n$ 上相等，且 $z_n\to a\in D$，则 $f\equiv g$。
+\end{theorem}
+
+\begin{proof}
+令 $E=\{z\in D:f^{(k)}(z)=0,\ k\ge0\}$。各阶导数都连续，所以 $E$ 在 $D$ 中闭。若 $z\in E$，由 Taylor 展开，$f$ 在 $z$ 的某个圆盘上恒为零，这个圆盘又包含在 $E$ 中，故 $E$ 开。由连通性，若 $f$ 不恒为零，必有 $E=\varnothing$。于是每个零点都能如上分解，因而孤立。将结论用于 $f-g$ 即得后半段。
+\end{proof}
+
+若某一点处 $f^{(k)}(a)=0$ 对一切 $k\ge1$ 成立，把定理用于 $f-f(a)$，可知 $f$ 为常数。实变量中，令 $u(x)=e^{-1/x^2}$（$x\ne0$），$u(0)=0$。各阶导数在 $x\ne0$ 时都是 $1/x$ 的多项式乘以 $e^{-1/x^2}$，所以在原点各阶导数为零，函数却不恒为零。
+
+\begin{example}{聚点落在边界上}
+$f(z)=\sin(\pi/z)$ 在 $0<|z|<1$ 上全纯，$1/n$（$n\ge2$）都是零点，且 $1/n\to0$。由于零点列的极限不在区域内，不能断定 $f\equiv0$。相反，整函数若在每个 $1/n$ 上都等于 $\sin(1/n)$，就只能是 $\sin z$。
+\end{example}
+
+\section{开映射与单叶性}
+
+\subsection{局部写成一个幂}
+\begin{theorem}{局部标准形}
+设 $f\in H(D)$ 非常值，$w_0=f(a)$。若 $a$ 是 $f-w_0$ 的 $m$ 阶零点，则在 $a$ 附近存在双全纯坐标 $\zeta=h(z)$，使 $h(a)=0$ 且
+\[
+ f(z)=w_0+h(z)^m.
+\]
+\end{theorem}
+
+\begin{proof}
+写 $f(z)-w_0=(z-a)^m g(z)$，在 $a$ 的一个小圆盘中 $g$ 无零点。由第 3 章，$g$ 有全纯的 $m$ 次根 $q$。取 $h(z)=(z-a)q(z)$，则 $h'(a)=q(a)\ne0$。用局部反函数定理，缩小邻域后 $h$ 就是所求坐标。
+\end{proof}
+
+将邻域进一步取成 $U=h^{-1}(B(0,\varepsilon))$，于是 $f(U)=B(w_0,\varepsilon^m)$。对其中每个 $w\ne w_0$，方程 $\zeta^m=w-w_0$ 有 $m$ 个不同的解，经 $h^{-1}$ 给出 $U$ 里的 $m$ 个原像。这个说法常称为局部分支覆盖定理。$U$ 一般并非以 $a$ 为中心的圆盘。
+
+\subsection{两个推论}
+\begin{corollary}{开映射定理}
+非常值全纯函数把开集映为开集。
+\end{corollary}
+
+\begin{proof}
+任取开集 $V\subset D$ 及 $a\in V$，将上面的 $U$ 取得足够小，使 $U\subset V$。则 $f(V)$ 包含 $f(a)$ 的一个圆盘，故 $f(a)$ 是内点。
+\end{proof}
+
+\begin{corollary}{单叶函数}
+若 $f$ 在 $D$ 上全纯且为单射（称为单叶），则处处 $f'\ne0$，且 $f^{-1}\in H(f(D))$，有 $(f^{-1})'(f(z))=1/f'(z)$。
+\end{corollary}
+
+\begin{proof}
+若某点 $f'(a)=0$，则局部标准形中 $m\ge2$。在 $f(a)$ 旁边任取一个充分近的不同点，它在 $a$ 附近就有至少两个原像，与单射矛盾。由反函数定理得到的局部逆在交集上相同，合起来就是所求的全纯逆。
+\end{proof}
+
+反过来，$f'$ 处处不为零只保证局部单叶。例如 $e^z$ 从没有临界点，但 $e^{z+2\pi i}=e^z$。限制在宽度不超过 $2\pi$ 的开水平带上，它就是单叶的。
+
+\subsection{一个单叶性判别法}
+\begin{proposition}{凸区域上的导数条件}
+若 $D$ 为凸区域，$f\in H(D)$，且在 $D$ 中处处有 $\Re f'(z)>0$，则 $f$ 单叶。
+\end{proposition}
+
+\begin{proof}
+任取 $z_1\ne z_2$，连接二者的线段仍在 $D$ 中。沿线段积分得
+\[
+ \frac{f(z_2)-f(z_1)}{z_2-z_1}
+ \allowbreak =\int_0^1 f'\big(z_1+t(z_2-z_1)\big)\,dt.
+\]
+右端的实部为正，因而左端不为零。凸性只用来保证这一条线段可走。
+\end{proof}
+
+\begin{example}{二次多项式在圆盘上何时单叶}
+设 $f(z)=z+az^2$，$a\in\mathbb C$。若 $|a|\le1/2$，则在 $|z|<1$ 内
+\[
+ \Re f'(z)=\Re(1+2az)\allowbreak \ge1-2|a||z|>0.
+\]
+若 $|a|>1/2$，则导数在圆盘内的 $-1/(2a)$ 处为零，故不单叶。临界情形 $a=1/2$ 时，零点恰在边界，像曲线在 $f(-1)=-1/2$ 处有尖点。
+\end{example}
+
+\illustration{cardioid}{二次多项式把单位圆映成的曲线。参数增大时，左侧先出现尖点，再出现自交。}
+
+本例也可以不用导数。若 $f(z_1)=f(z_2)$ 且 $z_1\ne z_2$，约去 $z_1-z_2$ 得 $1+a(z_1+z_2)=0$。开单位圆盘中 $|z_1+z_2|<2$，故必须有 $|a|>1/2$。反之，若有此严格不等式，在 $-1/(2a)$ 两旁各取一个与中心等距的点，便有相同的函数值。

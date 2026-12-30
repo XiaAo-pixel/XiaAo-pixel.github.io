@@ -1,0 +1,13 @@
+\begin{tikzpicture}[diagram,scale=1.05]
+ \fill[region] (3:2.48) arc (3:357:2.48)--(-13:.63) arc (-13:-347:.63)--cycle;
+ \draw[axis] (-3.2,0)--(3.54,0) node[right] {$x$};
+ \draw[axis] (0,-2.82)--(0,2.89) node[above] {$y$};
+ \draw[pathline,go=.34] (3:2.48) arc (3:357:2.48);
+ \draw[accent,go=.36] (-13:.63) arc (-13:-347:.63);
+ \draw[pathline,go=.5] (13:.63)--(3:2.48) node[midway,above] {$\arg z=0^+$};
+ \draw[accent,go=.5] (-3:2.48)--(-13:.63) node[midway,below] {$2\pi^-$};
+ \fill (-1.57,0) circle (1.8pt) node[below] {$-1$};
+ \fill (0,0) circle (1.2pt) node[below left] {$0$};
+ \node[above left] at (135:2.48) {$R$};
+ \node[ochre] at (-.84,.65) {$\varepsilon$};
+\end{tikzpicture}

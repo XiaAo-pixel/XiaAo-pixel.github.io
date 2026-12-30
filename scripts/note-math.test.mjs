@@ -4,7 +4,7 @@ import { readdir, readFile } from 'node:fs/promises';
 
 const site = new URL('../', import.meta.url);
 const sections = [];
-for (const course of ['ode', 'optimization', 'realanalysis', 'statistics', 'stochastic']) {
+for (const course of ['complexanalysis', 'ode', 'optimization', 'realanalysis', 'statistics', 'stochastic']) {
   const dir = new URL('notes/' + course + '/', site);
   const names = (await readdir(dir)).filter(name => /^ch\d+-\d+\.md$/.test(name));
   assert.ok(names.length, course);
