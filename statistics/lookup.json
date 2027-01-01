@@ -1,0 +1,13 @@
+---
+layout: null
+---
+{% comment %}仅打开本课检索面板时读取。沿用网页中的课件页码、知识卡、作业和互动锚点。{% endcomment %}
+[
+{% assign comma = false -%}
+{% for sec in site.pages -%}
+{% if sec.course == "statistics" and sec.kind == "note" -%}
+{% if comma %},{% endif %}{"url":{{ sec.url | relative_url | jsonify }},"title":{{ sec.title | jsonify }},"body":{{ sec.content | jsonify }}}
+{% assign comma = true -%}
+{% endif -%}
+{% endfor -%}
+]

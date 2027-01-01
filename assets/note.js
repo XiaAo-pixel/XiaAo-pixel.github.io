@@ -584,7 +584,7 @@
       var first = paragraph.firstElementChild;
       if (!first || first.tagName !== 'STRONG') return;
       if (normalize(first.textContent).indexOf('证明') !== 0) return;
-      if (paragraph.closest('.proof-body') || paragraph.dataset.proofReady) return;
+      if (paragraph.closest('.proof-body, details.derivation') || paragraph.dataset.proofReady) return;
 
       var blockquote = paragraph.closest('blockquote');
       var target = null;          /* 被折叠的节点：整段引理或包装后的 div */

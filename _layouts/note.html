@@ -10,6 +10,11 @@
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/assets/note-finder.css">
   <script src="/assets/note-finder.js" defer></script>
+{% if page.course == "statistics" %}
+  <link rel="stylesheet" href="/statistics/notes.css">
+  <script defer src="/statistics/notes.js"></script>
+  {% if content contains 'data-lab=' %}<script defer src="/statistics/labs.js"></script>{% endif %}
+{% endif %}
   <script>
     MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] } };
   </script>
@@ -94,7 +99,7 @@
       {% assign last_chapter = p.chapter | default: p.title %}
         <details class="chapter-group" data-chapter="{{ p.order }}"{% if p.order == page.order %} open{% endif %}>
           <summary class="book-chapter">
-            <span class="book-chapter-no">第 {{ p.order | plus: 0 }} 章</span>
+            <span class="book-chapter-no">第 {{ p.order | plus: 0 }} {% if page.course == "statistics" %}讲{% else %}章{% endif %}</span>
             <span class="book-chapter-name">{{ last_chapter }}</span>
           </summary>
           <div class="book-sections">
@@ -131,7 +136,7 @@
         {% endif %}
         {% if page.chapter %}
           <span class="crumb-sep" aria-hidden="true">/</span>
-          <span class="crumb-current" aria-current="page">{{ page.chapter }}</span>
+          <span class="crumb-current" aria-current="page">{% if page.course == "statistics" %}第 {{ page.order | plus: 0 }} 讲　{% endif %}{{ page.chapter }}</span>
         {% endif %}
       </nav>
       <div class="note-actions">
@@ -139,12 +144,12 @@
         <button type="button" class="note-action focus-toggle" data-focus-toggle aria-pressed="false">专注阅读</button>
       </div>
     </div>
-    {% if page.course == "complexanalysis" and page.kind == "note" %}
+    {% if page.course == "complexanalysis" or page.course == "statistics" %}
     <h1>{{ page.title | split: "·" | last | strip }}</h1>
     {% else %}
     <h1>{{ page.title }}</h1>
     {% endif %}
-    <p class="muted note-date">{{ page.date | date: "%Y-%m-%d" }}</p>
+    <p class="muted note-date">{{ page.date | date: "%Y-%m-%d" }}{% if page.course == "statistics" %} <button type="button" class="note-action" data-study="all" hidden>查正文与页码</button>{% endif %}</p>
 
     {{ content }}
 

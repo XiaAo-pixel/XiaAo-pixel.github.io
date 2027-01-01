@@ -72,7 +72,9 @@ test('note tables keep their columns and local illustrations resolve at the publ
       figures.add(path);
     }
   }
-  assert.ok(figures.has('statistics/fig/ch09_fig_9_2_5.png'));
+  const statistics = [...figures].filter(path => path.startsWith('statistics/fig/'));
+  assert.equal(statistics.length, 40);
+  assert.ok(statistics.includes('statistics/fig/lecture-09-05.png'));
 });
 
 test('the page outline is built before MathJax scans the document', async () => {

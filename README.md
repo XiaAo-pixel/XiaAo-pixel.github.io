@@ -47,7 +47,7 @@ homepage/
 │   ├── manifest.json    PDF 清单（标题/分类/大小/日期，上传时自动维护）
 │   ├── thumbs/          书架封面缩略图（上传时由 PDF.js 渲染第一页生成）
 │   └── viewer/          自托管的 PDF.js v6 完整阅读器（含 cmaps/标准字体，中文 PDF 无忧）
-├── statistics/          数理统计"在线书"：index.html 封面（/statistics/）+ fig/ 章节插图
+├── statistics/          数理统计封面、fig/ 讲义插图、pdf/ 分讲讲义、全文检索与随堂互动
 ├── optimization/        最优化方法"在线书"：index.html 封面（/optimization/）
 ├── split-notes.ps1      ★ 把"一章一个 .md"按 h2 切成"一节一页"（见下文）
 ├── update-dates.ps1     ★ 一键把全站「最后更新」日期刷成今天（见下文）
@@ -192,11 +192,11 @@ node editor\server.mjs
 
 **为什么**：长笔记一页放一整章太笨重，而一章一个文件写起来最省事——所以源文件仍然一章一个，用脚本按 `##` 切成小节页。
 
-**写新一章（以"数理统计第 7 章"为例）**：
+**写新一章（以数理统计第 7 讲为例）**：
 
-1. 复制 `note-template.md` → 放进 `notes/<课程代号>/_source/`，命名成你能认出的英文名（如 `07_Point_Estimation.md`）；
-2. 改开头 6 行：`title`（章标题，如 `第七章　点估计`）、`course: statistics`、`order: 7`、`date`；`permalink` **不要写**（由脚本生成）；
-3. 用 `##` 分小节写正文（`## 7.1 引言`、`## 7.2 寻找估计量的方法`…），小节内部用 `###` / `####`；支持 LaTeX：行内 `$...$`，行间 `$$...$$`；
+1. 复制 `note-template.md` → 放进 `notes/<课程代号>/_source/`，命名成你能认出的英文名（如 `07_Statistical_Decision_Theory.md`）；
+2. 改开头 6 行，填写 `title`（如 `第七章　统计决策理论`）、`course: statistics`、`order: 7`、`date`。省略 `permalink`，由脚本生成。
+3. 用 `##` 分小节写正文（`## 7.1 导学与复习提示`、`## 7.2 决策规则与损失函数`…），小节内部用 `###` / `####`。行内公式写作 `$$...$$`，行间公式前后各用独占一行的 `$$`。
 4. 在仓库根目录跑一次脚本，把这一章切成小节页：
 
    ```powershell
@@ -209,7 +209,7 @@ node editor\server.mjs
 **切分规则**：每个 `##` 标题 = 一小节 = 一页；正文自带编号（`## 7.1 xxx`）就沿用编号，没有编号就按出现顺序编号；一节里的 `###` / `####` 会下移一级显示（页面上是 h3 / h4），并自动收进侧栏「本节大纲」。文件名与线上地址：
 
 ```
-notes/statistics/_source/07_Point_Estimation.md   ← 源文件（你写，Jekyll 不渲染）
+notes/statistics/_source/07_Statistical_Decision_Theory.md   ← 源文件（你写，Jekyll 不渲染）
         ↓ split-notes.ps1
 notes/statistics/ch07-01.md  →  /statistics/ch07-01.html
 notes/statistics/ch07-02.md  →  /statistics/ch07-02.html
@@ -222,13 +222,19 @@ notes/statistics/ch07-03.md  →  /statistics/ch07-03.html   ...
 
 | 课程 | 代号 | 章 / 节 |
 | --- | --- | --- |
-| 数理统计 | `statistics` | 13 章 / 79 节 |
+| 数理统计 | `statistics` | 10 讲 / 89 节，每讲含导学、分主题讲解、速查与勘误、精选作业。第 2 至 10 讲附原版 PDF。 |
 | 最优化方法 | `optimization` | 19 讲 + 附录 A–D / 135 节 |
 | 应用随机过程 | `stochastic` | 4 章 / 33 篇，按教材知识顺序编排，涵盖预备知识、马氏链、跳过程与布朗运动。含 Mermaid 流程图，无 PDF |
 | 实变函数 | `realanalysis` | 6 章（实分析研究动机与集合论、Lebesgue 测度、可测函数及其性质、Lebesgue 积分、微分与不定积分、Lp 空间）/ 32 节，定理/定义等环境带衬底彩盒、8 幅 TikZ 插图；另附 LaTeX 排版的 PDF 打印版与源码包（`realanalysis/latex/`） |
 | 复变函数 | `complexanalysis` | 13 章 / 43 节，含 18 幅 TikZ 插图。PDF 与 LaTeX 源码包在 `complexanalysis/latex/`。 |
 | 国际贸易 | `trade` | 9 章（导论、禀赋模型、李嘉图上下、经验研究、特定要素、H-O、禀赋变化、移民与外包）/ 74 节（含各模型方法地图与总结），另附 LaTeX 排版的 PDF 打印版（`trade/latex/`） |
 | 常微分方程 | `ode` | 5 章（引言、存在唯一性、线性系统、幂级数法、Sturm–Liouville 理论）/ 18 节（英文笔记），另附 LaTeX 排版的 PDF 打印版（`ode/latex/`） |
+
+**数理统计的更新方式**
+
+每讲在 `notes/statistics/_source/` 中对应一份 Markdown 文件，和其他课程一样使用 `split-notes.ps1 -Course statistics` 切分。课件页码沿用原讲义的 P 编号，PDF 链接里的 `#page=` 则指向 PDF 文件的实际页序。第 1 讲只提供网页笔记。
+
+修改时保留已有的课件锚点（如 `L2-16`）、知识卡（`c11`）、作业（`hw4q6`）和互动（`lab-L3-16`）的 ID，便于跨节跳转。Jekyll 在发布时自动生成本课的 `statistics/lookup.json`，读者打开「查正文与页码」才加载。随堂互动的题面和解释在 Markdown 中，计算与绘图在 `statistics/labs.js` 中。
 
 **复变函数的更新方式**
 
